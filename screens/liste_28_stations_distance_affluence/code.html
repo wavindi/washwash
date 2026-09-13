@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WashNow • 28 Stations Agréées Grand Tunis</title>
+<!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#43474d",
+            "outline": "#74777e",
+            "on-secondary-fixed-variant": "#005142",
+            "surface-container-high": "#dce9ff",
+            "on-primary-fixed-variant": "#314865",
+            "primary-container": "#0a2540",
+            "tertiary-container": "#002830",
+            "surface-variant": "#d3e4fe",
+            "background": "#f8f9ff",
+            "secondary": "#006b59",
+            "primary-fixed-dim": "#b0c8eb",
+            "surface-container": "#e5eeff",
+            "on-secondary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#001c37",
+            "on-tertiary-container": "#0098b2",
+            "error": "#ba1a1a",
+            "primary-fixed": "#d2e4ff",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed": "#002019",
+            "surface": "#f8f9ff",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "inverse-primary": "#b0c8eb",
+            "surface-container-lowest": "#ffffff",
+            "primary": "#000f22",
+            "secondary-container": "#55fcd8",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#768dad",
+            "on-surface": "#0b1c30",
+            "surface-tint": "#49607e",
+            "tertiary-fixed": "#acedff",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "inverse-on-surface": "#eaf1ff",
+            "secondary-fixed-dim": "#27dfbc",
+            "on-secondary-container": "#00725f",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary": "#001115",
+            "on-tertiary-fixed": "#001f26",
+            "surface-container-low": "#eff4ff",
+            "secondary-fixed": "#55fcd8",
+            "surface-dim": "#cbdbf5",
+            "on-tertiary": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-background": "#0b1c30",
+            "surface-bright": "#f8f9ff",
+            "outline-variant": "#c4c6ce",
+            "inverse-surface": "#213145"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gap-xl": "2rem",
+            "gap-md": "1rem",
+            "gutter-desktop": "2rem",
+            "gutter-mobile": "1rem",
+            "section-gap": "3rem",
+            "gap-xs": "0.25rem",
+            "margin-tablet": "2rem",
+            "margin-desktop": "3rem",
+            "margin-mobile": "1rem",
+            "gap-sm": "0.5rem",
+            "gutter-tablet": "1.5rem",
+            "gap-lg": "1.5rem",
+            "touch-min": "3rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Outfit"],
+            "display-lg": ["Outfit"],
+            "currency-display": ["Outfit"],
+            "headline-md": ["Outfit"],
+            "headline-lg-mobile": ["Outfit"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Outfit"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    /* Custom subtle pulsing effect for Driver Pin */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      50% { transform: scale(1.6); opacity: 0.2; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .driver-pulse {
+      animation: pulse-ring 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md antialiased h-full flex flex-col overflow-hidden select-none">
+<!-- ========================================================================= -->
+<!-- 1. TOP APP BAR (Shared Components JSON Anchor)                             -->
+<!-- ========================================================================= -->
+<header class="bg-surface shadow-sm sticky top-0 z-40 w-full">
+<div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-touch-min max-w-7xl mx-auto">
+<!-- Leading Item: Return Arrow + Contextual Titles -->
+<div class="flex items-center gap-sm">
+<button aria-label="Retour" class="w-10 h-10 flex items-center justify-center rounded-xl text-primary hover:bg-surface-container active:scale-95 transition-all duration-150">
+<span class="material-symbols-outlined text-primary text-xl">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<div class="flex items-center gap-xs">
+<h1 class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">28 Stations Agréées</h1>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary-fixed-dim"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Grand Tunis</span>
+</div>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="inline-flex items-center gap-1 bg-surface-container text-on-primary-fixed-variant px-2 py-0.5 rounded-md font-label-sm text-label-sm border border-surface-variant">
+<span class="material-symbols-outlined text-xs text-secondary">verified</span>
+              Pass Flotte &amp; Pro Accepté
+            </span>
+</div>
+</div>
+</div>
+<!-- Trailing Action: View toggle & Filter Action -->
+<div class="flex items-center gap-1">
+<button aria-label="Vue Liste" class="w-10 h-10 flex items-center justify-center rounded-xl text-primary hover:bg-surface-container active:scale-95 transition-all duration-150" title="Afficher la vue liste">
+<span class="material-symbols-outlined text-xl">view_list</span>
+</button>
+<button aria-label="Filtres" class="w-10 h-10 flex items-center justify-center rounded-xl bg-primary-container text-secondary-container hover:bg-primary active:scale-95 transition-all duration-150 shadow-sm" title="Filtres avancés">
+<span class="material-symbols-outlined text-xl">tune</span>
+</button>
+</div>
+</div>
+</header>
+<!-- ========================================================================= -->
+<!-- 2. SEARCH BAR & FLOATING CHIP FILTERS (Fixed Above Canvas)                -->
+<!-- ========================================================================= -->
+<section class="bg-surface/95 backdrop-blur-md z-30 pt-2 pb-2.5 px-margin-mobile border-b border-surface-container-low shadow-sm">
+<div class="max-w-7xl mx-auto space-y-2">
+<!-- Input Search Box -->
+<div class="relative flex items-center">
+<div class="absolute left-3.5 flex items-center pointer-events-none text-outline">
+<span class="material-symbols-outlined text-xl">search</span>
+</div>
+<input class="w-full h-11 pl-10 pr-24 rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm placeholder:text-outline focus:outline-none focus:border-secondary-fixed-dim focus:ring-2 focus:ring-secondary-container transition-all" placeholder="Rechercher station, quartier (Lac 2, Marsa, Ennasr)..." type="text"/>
+<!-- Fast GPS Pin Action inside input -->
+<button class="absolute right-1.5 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container text-primary hover:bg-surface-container-high transition-colors font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-secondary text-sm">my_location</span>
+<span>Près de moi</span>
+</button>
+</div>
+<!-- Horizontal Filter Chips List -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+<!-- Chip 1 (Active) -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-container text-secondary-container font-label-md text-label-md whitespace-nowrap shadow-sm border border-primary-container">
+<span class="material-symbols-outlined text-sm">local_car_wash</span>
+<span>Toutes (28)</span>
+</button>
+<!-- Chip 2 TotalEnergies -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md whitespace-nowrap border border-outline-variant transition-colors">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span>TotalEnergies (8)</span>
+</button>
+<!-- Chip 3 Shell -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md whitespace-nowrap border border-outline-variant transition-colors">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span>Shell (7)</span>
+</button>
+<!-- Chip 4 Agil -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md whitespace-nowrap border border-outline-variant transition-colors">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Agil (6)</span>
+</button>
+<!-- Chip 5 VIP -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md whitespace-nowrap border border-outline-variant transition-colors">
+<span class="material-symbols-outlined text-sm text-secondary">workspace_premium</span>
+<span>VIP Indépendants (7)</span>
+</button>
+<!-- Chip 6 Disponibilité immédiate -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-secondary-fixed-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap border border-outline-variant transition-colors">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>Sans attente</span>
+</button>
+<!-- Chip 7 NFC 24/7 -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md whitespace-nowrap border border-outline-variant transition-colors">
+<span class="material-symbols-outlined text-sm text-outline">contactless</span>
+<span>Borne NFC 24/7</span>
+</button>
+</div>
+</div>
+</section>
+<!-- ========================================================================= -->
+<!-- 3. INTERACTIVE MAP VIEW (Tunis Cartography Visualization)                  -->
+<!-- ========================================================================= -->
+<main class="relative flex-1 w-full bg-slate-100 overflow-hidden">
+<!-- Vector Map Canvas (SVG Urban Layout Grand Tunis: Lac, Marsa, Ariana, Carthage) -->
+<svg class="absolute inset-0 w-full h-full object-cover select-none pointer-events-none" preserveaspectratio="xMidYMid slice" viewbox="0 0 800 1000" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="40" id="urbanGrid" patternunits="userSpaceOnUse" width="40">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="#E2E8F0" stroke-width="0.8"></path>
+</pattern>
+<!-- Water gradient for Lake of Tunis & Marsa Coastline -->
+<lineargradient id="lacTunisGradient" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#C5E3FB" stop-opacity="0.8"></stop>
+<stop offset="100%" stop-color="#A2D2FB" stop-opacity="0.95"></stop>
+</lineargradient>
+</defs>
+<!-- Land Background Fill -->
+<rect fill="#F4F7FB" height="1000" width="800"></rect>
+<rect fill="url(#urbanGrid)" height="1000" width="800"></rect>
+<!-- Coastline & Gulf of Tunis (Mediterranean Sea - North East) -->
+<path d="M 520 0 C 530 80 570 140 640 180 C 720 220 780 280 800 320 L 800 0 Z" fill="#BFE3FD" opacity="0.6"></path>
+<!-- Lac Nord de Tunis (Lagoon geometry) -->
+<path d="M 330 380 C 370 350 490 340 550 400 C 600 450 580 530 520 560 C 440 600 340 580 300 520 C 270 470 290 410 330 380 Z" fill="url(#lacTunisGradient)"></path>
+<text fill="#2563EB" font-family="Plus Jakarta Sans" font-size="12" font-weight="700" letter-spacing="3" opacity="0.4" x="420" y="470">LAC DE TUNIS</text>
+<!-- Highway Arteries (RN9 Tunis-Marsa, GP8, X2, Expressways) -->
+<!-- Route RN9 vers La Marsa -->
+<path d="M 260 550 C 340 450 480 320 620 180" fill="none" stroke="#CBD5E1" stroke-linecap="round" stroke-width="12"></path>
+<path d="M 260 550 C 340 450 480 320 620 180" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-width="8"></path>
+<text fill="#64748B" font-family="Plus Jakarta Sans" font-size="10" font-weight="700" transform="rotate(-40 440 325)" x="440" y="325">RN9 • MARSA</text>
+<!-- Voie Express GP8 Ariana - Ennasr -->
+<path d="M 260 550 C 230 430 220 300 240 120" fill="none" stroke="#CBD5E1" stroke-width="10"></path>
+<path d="M 260 550 C 230 430 220 300 240 120" fill="none" stroke="#FFFFFF" stroke-width="6"></path>
+<!-- Pénétrante Sud / Radès - Megrine -->
+<path d="M 260 550 C 300 680 350 780 430 920" fill="none" stroke="#CBD5E1" stroke-width="10"></path>
+<path d="M 260 550 C 300 680 350 780 430 920" fill="none" stroke="#FFFFFF" stroke-width="6"></path>
+<!-- Secondary Boulevard Routes (Lac 1 / Lac 2 connecting bridge) -->
+<path d="M 330 460 L 530 460" fill="none" stroke="#FFFFFF" stroke-dasharray="6,4" stroke-width="4"></path>
+<path d="M 460 280 C 520 280 600 350 630 420" fill="none" stroke="#E2E8F0" stroke-width="4"></path>
+<!-- Urban District Labels (Grand Tunis Localities) -->
+<text fill="#475569" font-family="Outfit" font-size="13" font-weight="700" x="590" y="160">LA MARSA</text>
+<text fill="#64748B" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" x="610" y="270">Carthage</text>
+<text fill="#334155" font-family="Outfit" font-size="12" font-weight="700" x="450" y="370">Berges du Lac 2</text>
+<text fill="#64748B" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" x="320" y="440">Berges du Lac 1</text>
+<text fill="#475569" font-family="Outfit" font-size="12" font-weight="700" x="180" y="240">Ennasr 2</text>
+<text fill="#64748B" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" x="210" y="340">Ariana Ville</text>
+<text fill="#334155" font-family="Outfit" font-size="12" font-weight="700" x="220" y="490">Centre Urbain Nord</text>
+<text fill="#475569" font-family="Outfit" font-size="13" font-weight="700" x="200" y="600">Tunis Centre</text>
+<text fill="#64748B" font-family="Plus Jakarta Sans" font-size="11" font-weight="600" x="360" y="740">Megrine / Ben Arous</text>
+</svg>
+<!-- Floating Live Controls Layer (Recentrer, Couche Trafic, Zoom) -->
+<div class="absolute right-4 top-4 z-20 flex flex-col gap-2">
+<!-- Live Traffic Layer Toggle -->
+<button class="w-11 h-11 rounded-xl bg-surface-container-lowest shadow-md border border-surface-container flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-all" title="Trafic en temps réel">
+<span class="material-symbols-outlined text-secondary">traffic</span>
+</button>
+<!-- Zoom In / Zoom Out Segmented Block -->
+<div class="bg-surface-container-lowest rounded-xl shadow-md border border-surface-container flex flex-col overflow-hidden">
+<button class="w-11 h-10 flex items-center justify-center text-primary hover:bg-surface-container border-b border-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-base">add</span>
+</button>
+<button class="w-11 h-10 flex items-center justify-center text-primary hover:bg-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-base">remove</span>
+</button>
+</div>
+<!-- Recenter to Driver GPS -->
+<button class="w-11 h-11 rounded-xl bg-primary-container text-secondary-container shadow-lg border border-primary flex items-center justify-center hover:bg-primary active:scale-95 transition-all" title="Ma position">
+<span class="material-symbols-outlined text-xl">near_me</span>
+</button>
+</div>
+<!-- Active Speed & Coverage Chip (Left Top Over Map) -->
+<div class="absolute left-4 top-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-lowest/90 backdrop-blur-md border border-surface-container shadow-sm font-label-md text-label-md text-on-surface">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span class="font-bold">Réseau Opérationnel</span>
+<span class="text-outline text-xs">| Fluide</span>
+</div>
+<!-- ===================================================================== -->
+<!-- INTERACTIVE MAP PINS CLUSTER                                          -->
+<!-- ===================================================================== -->
+<!-- 1. DRIVER CURRENT POSITION (Vous êtes ici - Near Centre Urbain Nord) -->
+<div class="absolute left-[36%] top-[38%] z-20 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex flex-col items-center">
+<div class="relative flex items-center justify-center">
+<!-- Radial Pulsing Waves -->
+<div class="absolute w-12 h-12 rounded-full bg-secondary-fixed-dim driver-pulse"></div>
+<div class="absolute w-8 h-8 rounded-full bg-secondary/30"></div>
+<!-- Center Dot -->
+<div class="w-5 h-5 rounded-full bg-secondary-fixed-dim border-2 border-white shadow-md flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+</div>
+</div>
+<div class="mt-1 px-2 py-0.5 rounded-full bg-primary-container text-white text-[10px] font-bold tracking-tight shadow-sm">
+        Vous êtes ici
+      </div>
+</div>
+<!-- 2. PIN SÉLECTIONNÉ EN VEDETTE : AutoClean Marsa VIP (La Marsa) -->
+<div class="absolute left-[72%] top-[22%] z-30 -translate-x-1/2 -translate-y-full cursor-pointer group">
+<!-- Interactive Tooltip Callout -->
+<div class="mb-1.5 -translate-x-1/2 left-1/2 relative flex flex-col items-center animate-bounce duration-1000">
+<div class="bg-primary-container text-white px-3 py-1.5 rounded-xl shadow-xl border border-secondary-fixed-dim flex items-center gap-2 whitespace-nowrap">
+<div class="w-2 h-2 rounded-full bg-secondary-container animate-ping"></div>
+<div class="flex flex-col text-left">
+<span class="font-headline-sm text-xs text-secondary-container font-bold">AutoClean Marsa VIP</span>
+<span class="text-[10px] text-white/80 font-medium">3 pistes libres • 2.4 km (4 min)</span>
+</div>
+<span class="material-symbols-outlined text-secondary-container text-sm">directions_car</span>
+</div>
+<!-- Little arrow pin anchor -->
+<div class="w-2.5 h-2.5 bg-primary-container rotate-45 -mt-1 border-r border-b border-secondary-fixed-dim"></div>
+</div>
+<!-- Prominent Glowing Pin Icon -->
+<div class="w-11 h-11 rounded-2xl bg-secondary-container border-2 border-primary-container shadow-xl flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-primary font-bold text-2xl">local_car_wash</span>
+</div>
+</div>
+<!-- 3. PIN TotalEnergies (Les Berges du Lac 2) -->
+<div class="absolute left-[58%] top-[42%] z-20 -translate-x-1/2 -translate-y-full cursor-pointer hover:scale-110 transition-transform">
+<div class="relative flex flex-col items-center">
+<div class="w-9 h-9 rounded-xl bg-surface-container-lowest border-2 border-error shadow-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-error text-lg">local_gas_station</span>
+</div>
+<!-- Micro Badge 24/7 -->
+<span class="mt-0.5 px-1 bg-error text-white font-label-sm text-[9px] rounded font-bold shadow-sm">24/7</span>
+</div>
+</div>
+<!-- 4. PIN Shell Express (Ariana Ennasr) -->
+<div class="absolute left-[26%] top-[25%] z-20 -translate-x-1/2 -translate-y-full cursor-pointer hover:scale-110 transition-transform">
+<div class="relative flex flex-col items-center">
+<div class="w-8 h-8 rounded-xl bg-amber-400 border-2 border-white shadow-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-base">ev_station</span>
+</div>
+<span class="mt-0.5 px-1 bg-surface-container-lowest text-primary border border-outline-variant font-label-sm text-[9px] rounded font-bold">Shell</span>
+</div>
+</div>
+<!-- 5. PIN Agil Station (Carthage Amilcar) -->
+<div class="absolute left-[78%] top-[34%] z-20 -translate-x-1/2 -translate-y-full cursor-pointer hover:scale-110 transition-transform">
+<div class="w-8 h-8 rounded-xl bg-surface-container-lowest border-2 border-secondary shadow-md flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-base">water_drop</span>
+</div>
+</div>
+<!-- 6. PIN TotalEnergies Express (Tunis Charguia / Aéroport) -->
+<div class="absolute left-[40%] top-[48%] z-20 -translate-x-1/2 -translate-y-full cursor-pointer hover:scale-110 transition-transform">
+<div class="w-7 h-7 rounded-lg bg-surface-container-lowest border border-error shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-error text-sm">local_car_wash</span>
+</div>
+</div>
+<!-- 7. PIN VIP Detailing (Megrine / Ben Arous) -->
+<div class="absolute left-[46%] top-[70%] z-20 -translate-x-1/2 -translate-y-full cursor-pointer hover:scale-110 transition-transform">
+<div class="w-7 h-7 rounded-lg bg-primary-container border border-secondary-fixed-dim shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary-container text-sm">workspace_premium</span>
+</div>
+</div>
+<!-- ===================================================================== -->
+<!-- 4. BOTTOM SHEET FLOTTANT (Volet Dépliable avec Fiches Détaillées)       -->
+<!-- ===================================================================== -->
+<div class="absolute inset-x-0 bottom-0 z-30 max-h-[512px] bg-surface-container-lowest rounded-t-[28px] shadow-[0_-8px_30px_rgba(10,37,64,0.15)] border-t border-surface-container flex flex-col transition-all duration-300">
+<!-- Drag handle header -->
+<div class="pt-3 pb-2 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing border-b border-surface-container-low/60">
+<div class="w-12 h-1.5 bg-outline-variant/70 rounded-full mb-2"></div>
+<div class="w-full px-margin-mobile flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm font-bold text-primary">Stations recommandées</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-md text-label-md text-on-primary-container font-semibold">3 sur 28</span>
+</div>
+<button class="font-label-md text-label-md text-secondary hover:underline font-bold flex items-center gap-0.5">
+<span>Voir tout</span>
+<span class="material-symbols-outlined text-sm">expand_less</span>
+</button>
+</div>
+</div>
+<!-- Scrollable Station Cards Container -->
+<div class="overflow-y-auto px-margin-mobile pt-3 pb-24 space-y-3.5 no-scrollbar">
+<!-- CARD 1: STATION EN VEDETTE (AutoClean Pro Marsa VIP) -->
+<article class="p-4 rounded-2xl bg-surface-bright border-2 border-secondary-fixed-dim/80 shadow-md relative overflow-hidden transition-all hover:border-secondary">
+<!-- Flotte Recommandation Ribbon -->
+<div class="flex items-center justify-between gap-2 mb-2.5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-label-sm text-label-sm font-bold">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Partenaire Certifié WashNow • 100% Pris en Charge
+            </span>
+<span class="font-label-md text-label-md font-bold text-primary bg-surface-container px-2 py-0.5 rounded-md">
+              Pass VIP
+            </span>
+</div>
+<!-- Header & Title -->
+<div class="flex items-start justify-between gap-2">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">AutoClean Pro Marsa VIP</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-sm text-outline">location_on</span>
+                Boulevard de l'Environnement, Marsa Plage
+              </p>
+</div>
+<!-- Distance & ETA Badge -->
+<div class="text-right">
+<span class="font-headline-sm text-base text-primary font-bold block">2.4 km</span>
+<span class="font-label-sm text-label-sm text-emerald-700 font-semibold bg-emerald-100/60 px-1.5 py-0.5 rounded">~ 4 min</span>
+</div>
+</div>
+<!-- Metas: Note, Heures, Pistes -->
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 pt-2.5 border-t border-surface-container-high/60 text-body-sm font-body-sm">
+<div class="flex items-center gap-1 text-on-surface">
+<span class="material-symbols-outlined text-amber-500 text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-bold text-xs">4.9</span>
+<span class="text-outline text-xs">(342 avis certifiés)</span>
+</div>
+<div class="flex items-center gap-1 text-emerald-700 font-semibold text-xs">
+<span class="material-symbols-outlined text-sm">schedule</span>
+<span>3 pistes actives sans attente</span>
+<span class="text-outline font-normal">• Ferme à 20:00</span>
+</div>
+</div>
+<!-- Equipements inclus -->
+<div class="mt-2.5 flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-[11px]">Haute Pression</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-[11px]">Mousse Active</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-[11px]">Aspiration</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-[11px]">Portique Soft-Wash</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container/40 text-on-secondary-container font-label-sm text-[11px] font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">contactless</span>
+              Borne Flotte NFC
+            </span>
+</div>
+<!-- Actions CTA Buttons -->
+<div class="grid grid-cols-2 gap-2 mt-4 pt-1">
+<button class="h-11 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-label-lg text-label-lg flex items-center justify-center gap-1.5 transition-all border border-outline-variant/60 active:scale-98">
+<span class="material-symbols-outlined text-lg text-primary">navigation</span>
+<span>Itinéraire GPS</span>
+</button>
+<button class="h-11 rounded-xl bg-primary-container hover:bg-primary text-secondary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-1.5 shadow-md active:scale-98 transition-all">
+<span class="material-symbols-outlined text-lg">event_available</span>
+<span>Réserver Piste</span>
+</button>
+</div>
+</article>
+<!-- CARD 2: TotalEnergies Les Berges du Lac 2 -->
+<article class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/80 shadow-sm hover:shadow-md transition-all">
+<div class="flex items-start justify-between gap-2">
+<div class="space-y-1">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+<h3 class="font-headline-sm text-base text-primary font-bold">TotalEnergies Les Berges du Lac 2</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-outline">location_on</span>
+                Rue de la Feuille d'Érable, Tunis
+              </p>
+</div>
+<div class="text-right">
+<span class="font-headline-sm text-sm text-primary font-bold block">5.8 km</span>
+<span class="font-label-sm text-label-sm text-outline">10 min</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-3 pt-2.5 border-t border-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded bg-surface-container text-on-surface">
+<span class="material-symbols-outlined text-sm text-secondary">contactless</span>
+                Borne Automatique 24/7
+              </span>
+<span class="text-xs text-emerald-700 font-bold">Ouvert 24h/24</span>
+</div>
+<button class="h-9 px-3 rounded-lg bg-surface-container-high hover:bg-surface-variant text-primary font-label-md text-label-md font-bold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-sm">directions</span>
+<span>Itinéraire</span>
+</button>
+</div>
+</article>
+<!-- CARD 3: Shell Express Ariana Ennasr -->
+<article class="p-4 rounded-2xl bg-surface-container-lowest border border-outline-variant/80 shadow-sm hover:shadow-md transition-all">
+<div class="flex items-start justify-between gap-2">
+<div class="space-y-1">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+<h3 class="font-headline-sm text-base text-primary font-bold">Shell Express Ariana Ennasr</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-outline">location_on</span>
+                Avenue Hédi Nouira, Ennasr 2
+              </p>
+</div>
+<div class="text-right">
+<span class="font-headline-sm text-sm text-primary font-bold block">7.2 km</span>
+<span class="font-label-sm text-label-sm text-outline">14 min</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-3 pt-2.5 border-t border-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="text-xs text-on-surface-variant font-medium">2 pistes libres • Mousse &amp; Séchage</span>
+</div>
+<button class="h-9 px-3 rounded-lg bg-surface-container-high hover:bg-surface-variant text-primary font-label-md text-label-md font-bold flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-sm">directions</span>
+<span>Itinéraire</span>
+</button>
+</div>
+</article>
+<!-- ===================================================================== -->
+<!-- 5. BANDEAU FLOTTE ET CONFORMITÉ FISCALE TUNISIE                       -->
+<!-- ===================================================================== -->
+<div class="p-3.5 rounded-xl bg-surface-container border border-surface-variant flex items-start gap-2.5 text-on-primary-fixed-variant">
+<span class="material-symbols-outlined text-secondary text-lg mt-0.5">policy</span>
+<div class="text-xs leading-relaxed">
+<strong class="font-bold text-primary block mb-0.5">Facturation Centralisée &amp; Déductibilité TVA 100%</strong>
+            Toutes les 28 stations certifiées émettent automatiquement des justificatifs fiscaux conformes avec 
+            <span class="font-mono bg-white/70 px-1 py-0.2 rounded font-semibold text-primary">Matricule Fiscal 1458920/A/M/C/000</span> pour le compte de 
+            <strong>Ben Salem Consulting SARL</strong>.
+          </div>
+</div>
+</div>
+</div>
+</main>
+<!-- ========================================================================= -->
+<!-- 6. BOTTOM NAVIGATION BAR (Shared Components JSON Anchor)                  -->
+<!-- ========================================================================= -->
+<!-- Exact destinations from JSON: ["Stations", "Réservations", "Véhicules", "Profil"] -->
+<!-- "Stations" is active for this screen -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter-mobile py-gap-xs pb-safe max-w-7xl mx-auto bg-surface-container-lowest shadow-md">
+<!-- Tab 1: Stations (ACTIVE) -->
+<a aria-current="page" class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-fixed rounded-xl px-3 py-1.5 font-bold transition-transform duration-150 active:scale-95" href="#stations">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">local_car_wash</span>
+<span class="font-label-sm text-label-sm mt-0.5">Stations</span>
+</a>
+<!-- Tab 2: Réservations (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#reservations">
+<span class="material-symbols-outlined text-xl">calendar_month</span>
+<span class="font-label-sm text-label-sm mt-0.5">Réservations</span>
+</a>
+<!-- Tab 3: Véhicules (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#vehicules">
+<span class="material-symbols-outlined text-xl">directions_car</span>
+<span class="font-label-sm text-label-sm mt-0.5">Véhicules</span>
+</a>
+<!-- Tab 4: Profil (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#profil">
+<span class="material-symbols-outlined text-xl">person</span>
+<span class="font-label-sm text-label-sm mt-0.5">Profil</span>
+</a>
+</nav>
+</body></html>

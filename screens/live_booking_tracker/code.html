@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>WashNow - Suivi de Réservation en Direct</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with custom theme config -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-lowest": "#ffffff",
+            "on-primary-container": "#768dad",
+            "on-primary-fixed": "#001c37",
+            "surface-container-high": "#dce9ff",
+            "surface-bright": "#f8f9ff",
+            "on-tertiary-fixed": "#001f26",
+            "surface": "#f8f9ff",
+            "surface-container-low": "#eff4ff",
+            "surface-container": "#e5eeff",
+            "primary-container": "#0a2540",
+            "on-surface-variant": "#43474d",
+            "on-secondary-container": "#00725f",
+            "inverse-primary": "#b0c8eb",
+            "error": "#ba1a1a",
+            "tertiary-fixed": "#acedff",
+            "background": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "primary-fixed": "#d2e4ff",
+            "on-secondary-fixed-variant": "#005142",
+            "surface-dim": "#cbdbf5",
+            "error-container": "#ffdad6",
+            "tertiary": "#001115",
+            "surface-tint": "#49607e",
+            "on-primary": "#ffffff",
+            "secondary": "#006b59",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#b0c8eb",
+            "secondary-fixed-dim": "#27dfbc",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "inverse-surface": "#213145",
+            "on-primary-fixed-variant": "#314865",
+            "on-surface": "#0b1c30",
+            "surface-container-highest": "#d3e4fe",
+            "on-background": "#0b1c30",
+            "on-error": "#ffffff",
+            "secondary-container": "#55fcd8",
+            "secondary-fixed": "#55fcd8",
+            "inverse-on-surface": "#eaf1ff",
+            "tertiary-container": "#002830",
+            "outline-variant": "#c4c6ce",
+            "on-secondary": "#ffffff",
+            "outline": "#74777e",
+            "on-secondary-fixed": "#002019",
+            "on-tertiary-container": "#0098b2",
+            "surface-variant": "#d3e4fe",
+            "primary": "#000f22"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "3xl": "1.5rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gap-lg": "1.5rem",
+            "touch-min": "3rem",
+            "gutter-mobile": "1rem",
+            "gap-xl": "2rem",
+            "margin-desktop": "3rem",
+            "gap-sm": "0.5rem",
+            "gutter-desktop": "2rem",
+            "gap-xs": "0.25rem",
+            "margin-tablet": "2rem",
+            "gap-md": "1rem",
+            "margin-mobile": "1rem",
+            "section-gap": "3rem",
+            "gutter-tablet": "1.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Outfit"],
+            "headline-md": ["Outfit"],
+            "display-lg": ["Outfit"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Outfit"],
+            "currency-display": ["Outfit"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Outfit"],
+            "label-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    @keyframes pulse-cyan {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(85, 252, 216, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(85, 252, 216, 0);
+      }
+    }
+    .animate-glow {
+      animation: pulse-cyan 2.4s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-fixed min-h-screen">
+<!-- Top App Bar (Shared Component Anchor) -->
+<header class="sticky top-0 z-40 bg-surface shadow-sm transition-colors duration-150">
+<div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-touch-min max-w-7xl mx-auto">
+<!-- Leading Icon: Back -->
+<button aria-label="Retour" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-surface-container active:scale-95 transition-all text-primary" type="button">
+<span class="material-symbols-outlined text-primary" data-icon="arrow_back">arrow_back</span>
+</button>
+<!-- Center Title & Status Badge -->
+<div class="flex flex-col items-center">
+<span class="font-headline-sm text-headline-sm font-bold text-primary tracking-tight">Suivi de Réservation</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Réf: #WN-2410-8942</span>
+<button class="hover:text-primary transition-colors flex items-center" title="Copier la référence" type="button">
+<span class="material-symbols-outlined text-[14px] text-outline" data-icon="content_copy">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Trailing Action: Share & Help -->
+<div class="flex items-center gap-1">
+<button aria-label="Partager le suivi" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-surface-container active:scale-95 transition-all text-primary" type="button">
+<span class="material-symbols-outlined" data-icon="share">share</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="max-w-xl mx-auto px-margin-mobile pt-3 pb-28 space-y-4">
+<!-- Role Indicator Pill -->
+<div class="flex justify-between items-center px-1">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="water_drop" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+        Client Privilège WashNow
+      </div>
+<div class="flex items-center gap-1.5 text-secondary font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-ping inline-block"></span>
+<span>Mise à jour en direct</span>
+</div>
+</div>
+<!-- Live Progress Hero Card -->
+<section class="bg-primary-container text-on-primary rounded-3xl p-5 shadow-lg relative overflow-hidden">
+<!-- Ambient Background Glow -->
+<div class="absolute -right-16 -top-16 w-52 h-52 bg-secondary-container opacity-15 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Live Header -->
+<div class="flex items-start justify-between relative z-10">
+<div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest/10 backdrop-blur-md border border-white/10 text-secondary-fixed font-label-sm text-label-sm uppercase tracking-wider mb-2">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-glow"></span>
+            En cours de lavage
+          </div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-primary font-bold">
+            Baie N° 2 • Lavage Mousse
+          </h1>
+</div>
+<div class="text-right">
+<div class="font-currency-display text-currency-display text-secondary-fixed font-bold leading-tight">18 <span class="font-headline-sm text-headline-sm">min</span></div>
+<span class="font-label-sm text-label-sm text-on-primary-container">restantes / 45m</span>
+</div>
+</div>
+<!-- Current Operation Sub-detail -->
+<div class="mt-3 p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-secondary-container/20 flex items-center justify-center text-secondary-fixed shrink-0">
+<span class="material-symbols-outlined" data-icon="local_car_wash" style="font-variation-settings: 'FILL' 1;">local_car_wash</span>
+</div>
+<div class="min-w-0">
+<p class="font-body-sm text-body-sm text-on-primary font-medium truncate">Mousse active &amp; lavage haute pression</p>
+<p class="font-label-sm text-label-sm text-on-primary-container">Pris en charge par <span class="text-white font-semibold">Kais M.</span></p>
+</div>
+</div>
+<!-- Step Timeline -->
+<div class="mt-6 pt-5 border-t border-white/10 relative z-10">
+<div class="space-y-4">
+<!-- Step 1: Completed -->
+<div class="flex items-start gap-3 relative">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]" data-icon="check">check</span>
+</div>
+<div class="w-0.5 h-7 bg-secondary my-1"></div>
+</div>
+<div class="pt-0.5 flex-1 flex justify-between items-center">
+<span class="font-label-lg text-label-lg text-on-primary">Réservation Confirmée</span>
+<span class="font-label-sm text-label-sm text-on-primary-container">10:15</span>
+</div>
+</div>
+<!-- Step 2: Completed -->
+<div class="flex items-start gap-3 relative">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]" data-icon="check">check</span>
+</div>
+<div class="w-0.5 h-7 bg-secondary-fixed my-1"></div>
+</div>
+<div class="pt-0.5 flex-1 flex justify-between items-center">
+<span class="font-label-lg text-label-lg text-on-primary">Arrivée &amp; Diagnostic au Centre</span>
+<span class="font-label-sm text-label-sm text-on-primary-container">10:28</span>
+</div>
+</div>
+<!-- Step 3: ACTIVE -->
+<div class="flex items-start gap-3 relative">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center animate-glow ring-4 ring-secondary-container/20">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+</div>
+<div class="w-0.5 h-7 bg-white/20 my-1"></div>
+</div>
+<div class="pt-0.5 flex-1 flex justify-between items-center">
+<div>
+<span class="font-label-lg text-label-lg text-secondary-fixed font-bold">Lavage &amp; Soins Haute Précision</span>
+<p class="font-label-sm text-label-sm text-on-primary-container mt-0.5">En cours dans la Baie N° 2 (Phase 2/3)</p>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-secondary/30 text-secondary-fixed font-semibold">En direct</span>
+</div>
+</div>
+<!-- Step 4: Next -->
+<div class="flex items-start gap-3 relative">
+<div class="flex flex-col items-center">
+<div class="w-6 h-6 rounded-full bg-white/10 text-on-primary-container flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-white/30"></span>
+</div>
+</div>
+<div class="pt-0.5 flex-1 flex justify-between items-center">
+<div>
+<span class="font-label-lg text-label-lg text-on-primary-container font-normal">Contrôle Qualité &amp; Clés au comptoir</span>
+<p class="font-label-sm text-label-sm text-white/40">Prêt estimé à 11:15</p>
+</div>
+<span class="font-label-sm text-label-sm text-white/30">11:15</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Action: Digital Pass Expansion -->
+<div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-fixed" data-icon="qr_code_2">qr_code_2</span>
+<span class="font-label-md text-label-md text-white font-medium">Pass Digital Retrait: #8942</span>
+</div>
+<button class="px-3 py-1.5 rounded-xl bg-surface-container-lowest text-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 hover:bg-surface-container-high transition-colors active:scale-95" type="button">
+<span>Afficher Pass</span>
+<span class="material-symbols-outlined text-[16px]" data-icon="open_in_new">open_in_new</span>
+</button>
+</div>
+</section>
+<!-- Bento Grid Section: Live Inspection Cam & Station Overview -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<!-- Live Bay Preview Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-surface-container shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-error animate-pulse"></span>
+<span class="font-headline-sm text-headline-sm font-semibold text-primary">Baie N° 2 en direct</span>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-medium">Caméra 04</span>
+</div>
+<!-- Camera Visual Preview -->
+<div class="relative rounded-xl overflow-hidden aspect-video bg-primary-container flex items-center justify-center">
+<img class="w-full h-full object-cover opacity-80" data-alt="A modern, high-tech automotive detailing wash bay inside a spotless garage. A sleek grey car is enveloped in thick, snow-white foam bubbles under bright industrial LED linear lights with soft electric cyan reflections on wet polished concrete floors. The atmosphere is clinical, professional, and pristine with clean water mist in the air." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwzpovyE32zJ2tW8Mm3WZQp4gpzbANKBeuuXqSh-OFul6r8fTyR8tzhH_UIulIQIHSHYZ-4PbTuj3mN8ct6LfMAsvM-kxpTPSEAHHeisrTQPph1wdR4ayE34EU2JOdxt-ViovXuajRo2rpV3MKjHBJ1UdACLqrxpivAbKMwPpWVnpGmwON4PFP8HZSvNthfFhsJrXwV6ouDiD72g43FoOoah3wRmMkbegvlIwy2-d6VZlCyt8UO-C4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-container/80 via-transparent to-transparent"></div>
+<div class="absolute bottom-2 left-3 right-3 flex justify-between items-center text-white">
+<span class="font-label-sm text-label-sm flex items-center gap-1 font-mono">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span> REC • 10:42:18
+            </span>
+<span class="font-label-sm text-label-sm bg-black/40 px-2 py-0.5 rounded backdrop-blur-md">Application Soin Mousse</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2.5 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="verified_user">verified_user</span>
+          Rinçage osmosé sans traces &amp; cire brillante dès 10:55.
+        </p>
+</div>
+<!-- Vehicle Card & Tunisian Registration Plate -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-surface-container shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Véhicule Pris en Charge</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-primary mt-0.5">Volkswagen Golf 8</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Gris Dauphin Métallisé</span>
+</div>
+<div class="w-12 h-12 rounded-2xl bg-surface-container-low flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[28px]" data-icon="directions_car">directions_car</span>
+</div>
+</div>
+<!-- Official Tunisian Number Plate Layout -->
+<div class="mt-4 p-2.5 rounded-xl bg-surface-bright border-2 border-outline-variant/60 flex items-center justify-between shadow-inner">
+<div class="font-headline-md text-headline-md font-bold text-primary tracking-wider font-mono">218</div>
+<div class="px-3 py-0.5 rounded bg-primary text-white font-headline-sm text-headline-sm font-bold tracking-widest text-center" dir="rtl">
+            تونس
+          </div>
+<div class="font-headline-md text-headline-md font-bold text-primary tracking-wider font-mono">5420</div>
+</div>
+<!-- Specialist Detailing Expert Pill -->
+<div class="mt-3 pt-3 border-t border-surface-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center font-bold font-label-md text-label-md">
+              KM
+            </div>
+<div>
+<p class="font-label-md text-label-md font-bold text-primary">Kais M.</p>
+<p class="font-label-sm text-label-sm text-secondary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+                4.95 • Spécialiste Pro
+              </p>
+</div>
+</div>
+<button aria-label="Contacter le spécialiste" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="chat">chat</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Station Location & Quick Directions -->
+<section class="bg-surface-container-lowest rounded-2xl p-4 border border-surface-container shadow-sm">
+<div class="flex items-start justify-between">
+<div class="space-y-0.5">
+<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]" data-icon="storefront">storefront</span>
+            Centre Partenaire Officiel
+          </div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-primary">AutoShine Detailing Lac</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-outline" data-icon="location_on">location_on</span>
+            Rue du Lac d'Annecy, Les Berges du Lac 1, Tunis
+          </p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-primary font-bold">
+          1.8 km
+        </span>
+</div>
+<!-- Quick Action Buttons: Call / Maps / Chat -->
+<div class="grid grid-cols-3 gap-2 mt-4">
+<a class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-outline-variant/60 font-label-sm text-label-sm font-semibold text-primary hover:bg-surface-container active:scale-95 transition-all" href="tel:+21671000000">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="call">call</span>
+<span>Appeler</span>
+</a>
+<a class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-primary-container text-white font-label-sm text-label-sm font-semibold hover:bg-primary active:scale-95 transition-all shadow-sm" href="https://maps.google.com" rel="noopener" target="_blank">
+<span class="material-symbols-outlined text-[18px] text-secondary-fixed" data-icon="navigation">navigation</span>
+<span>Itinéraire</span>
+</a>
+<button class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-outline-variant/60 font-label-sm text-label-sm font-semibold text-primary hover:bg-surface-container active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="chat_bubble">chat_bubble</span>
+<span>Message</span>
+</button>
+</div>
+</section>
+<!-- Services Selected & Payment Status Summary -->
+<section class="bg-surface-container-lowest rounded-2xl p-4 border border-surface-container shadow-sm space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm font-bold text-primary">Prestations &amp; Règlement</h3>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+          2 services
+        </span>
+</div>
+<!-- Service item list -->
+<div class="divide-y divide-surface-container space-y-2 pt-1">
+<div class="flex justify-between items-center pt-2">
+<div>
+<p class="font-label-lg text-label-lg font-semibold text-primary">Lavage Intégral &amp; Finition Brillance</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Carrosserie, jantes décontaminées, habitacle &amp; vitres</p>
+</div>
+<span class="font-label-lg text-label-lg font-bold text-primary whitespace-nowrap">45.000 DT</span>
+</div>
+<div class="flex justify-between items-center pt-2">
+<div>
+<div class="flex items-center gap-1.5">
+<p class="font-label-lg text-label-lg font-semibold text-primary">Traitement Anti-Pluie Pare-brise</p>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container text-[10px] font-bold">EXTRA</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hydrophobe longue durée céramique nano</p>
+</div>
+<span class="font-label-lg text-label-lg font-bold text-primary whitespace-nowrap">8.000 DT</span>
+</div>
+</div>
+<!-- Total & Payment Condition -->
+<div class="mt-4 pt-3 border-t-2 border-dashed border-surface-container flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-outline block">Mode de paiement sélectionné</span>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="material-symbols-outlined text-[18px] text-secondary" data-icon="payments">payments</span>
+<span class="font-label-md text-label-md font-semibold text-primary">Règlement au retrait (Espèces / TPE)</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Total TTC</span>
+<div class="font-currency-display text-currency-display font-bold text-primary leading-tight">53.000 <span class="font-headline-sm text-headline-sm">DT</span></div>
+</div>
+</div>
+</section>
+<!-- Operational Assurance / Policy Banner -->
+<div class="rounded-2xl bg-surface-container-low p-3.5 border border-surface-container-high/60 flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px] shrink-0 mt-0.5" data-icon="info">info</span>
+<div class="space-y-0.5">
+<p class="font-label-md text-label-md font-bold text-primary">Garantie Qualité Sans Rayure WashNow</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          Chaque véhicule bénéficie d'une double inspection avant remise des clés. Modification et assistance disponibles 24/7.
+        </p>
+</div>
+</div>
+<!-- Quick Help & Cancel Triggers -->
+<div class="flex items-center justify-center gap-4 pt-2">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="help_outline">help_outline</span>
+        Besoin d'aide ?
+      </button>
+<span class="text-outline-variant">•</span>
+<button class="font-label-md text-label-md text-error hover:underline transition-colors" type="button">
+        Modifier ou Annuler
+      </button>
+</div>
+</main>
+<!-- Bottom Navigation Bar (Shared Component Anchor) -->
+<!-- Contextual State: Exact Match Priority "Réservations" is ACTIVE -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter-mobile py-gap-xs pb-safe max-w-7xl mx-auto shadow-md bg-surface-container-lowest transition-colors duration-150">
+<!-- Tab 1: Stations (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="local_car_wash">local_car_wash</span>
+<span class="font-label-sm text-label-sm mt-0.5">Stations</span>
+</a>
+<!-- Tab 2: Réservations (ACTIVE) -->
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-fixed rounded-xl px-3 py-1.5 font-bold hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month" style="font-variation-settings: 'FILL' 1;">calendar_month</span>
+<span class="font-label-sm text-label-sm mt-0.5">Réservations</span>
+</a>
+<!-- Tab 3: Véhicules (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="directions_car">directions_car</span>
+<span class="font-label-sm text-label-sm mt-0.5">Véhicules</span>
+</a>
+<!-- Tab 4: Profil (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm mt-0.5">Profil</span>
+</a>
+</nav>
+</body></html>

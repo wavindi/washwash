@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WashNow - Réservation Station • Golf 8 Sélectionnée</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f8f9ff",
+            "primary-fixed": "#d2e4ff",
+            "on-primary": "#ffffff",
+            "surface-dim": "#cbdbf5",
+            "inverse-primary": "#b0c8eb",
+            "surface-container": "#e5eeff",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-surface-variant": "#43474d",
+            "surface-tint": "#49607e",
+            "surface-variant": "#d3e4fe",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#eff4ff",
+            "tertiary": "#001115",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "on-primary-fixed-variant": "#314865",
+            "secondary-fixed": "#55fcd8",
+            "on-tertiary-container": "#0098b2",
+            "primary-fixed-dim": "#b0c8eb",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#d3e4fe",
+            "secondary-container": "#55fcd8",
+            "on-secondary": "#ffffff",
+            "on-background": "#0b1c30",
+            "on-primary-fixed": "#001c37",
+            "outline": "#74777e",
+            "error": "#ba1a1a",
+            "on-secondary-container": "#00725f",
+            "tertiary-container": "#002830",
+            "secondary-fixed-dim": "#27dfbc",
+            "surface-bright": "#f8f9ff",
+            "tertiary-fixed": "#acedff",
+            "surface": "#f8f9ff",
+            "on-surface": "#0b1c30",
+            "inverse-surface": "#213145",
+            "on-tertiary": "#ffffff",
+            "primary": "#000f22",
+            "on-tertiary-fixed": "#001f26",
+            "secondary": "#006b59",
+            "on-secondary-fixed-variant": "#005142",
+            "outline-variant": "#c4c6ce",
+            "on-error": "#ffffff",
+            "primary-container": "#0a2540",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#768dad",
+            "on-secondary-fixed": "#002019",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-container-high": "#dce9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gap-xl": "2rem",
+            "touch-min": "3rem",
+            "gap-lg": "1.5rem",
+            "gap-xs": "0.25rem",
+            "margin-desktop": "3rem",
+            "gap-md": "1rem",
+            "gutter-tablet": "1.5rem",
+            "gutter-mobile": "1rem",
+            "margin-mobile": "1rem",
+            "margin-tablet": "2rem",
+            "gutter-desktop": "2rem",
+            "section-gap": "3rem",
+            "gap-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Outfit"],
+            "headline-md": ["Outfit"],
+            "label-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "currency-display": ["Outfit"],
+            "headline-lg-mobile": ["Outfit"],
+            "display-lg": ["Outfit"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-lg": ["Outfit"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-fill {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    .plate-font {
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "tnum";
+      letter-spacing: 0.08em;
+    }
+    .active-cyan-glow {
+      box-shadow: 0 0 0 2px #27dfbc, 0 8px 20px -4px rgba(39, 223, 188, 0.35);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md antialiased min-h-screen pb-44 selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- Top Navigation Shell (Shared Component Anchor) -->
+<header class="sticky top-0 z-40 bg-surface shadow-sm transition-all duration-200">
+<div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-touch-min max-w-7xl mx-auto">
+<div class="flex items-center gap-sm">
+<button aria-label="Retour" class="w-10 h-10 flex items-center justify-center rounded-xl text-primary hover:bg-surface-container active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="text-headline-sm font-headline-sm font-bold text-primary tracking-tight">AutoClean Pro Marsa</span>
+<span class="material-symbols-outlined text-secondary text-[18px] material-symbols-fill" data-icon="verified" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            Station certifiée WashNow Gold
+          </span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="Partager" class="w-10 h-10 flex items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined" data-icon="share">share</span>
+</button>
+<button aria-label="Enregistrer en favori" class="w-10 h-10 flex items-center justify-center rounded-xl text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined" data-icon="bookmark_border">bookmark_border</span>
+</button>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop pt-gap-md space-y-gap-lg">
+<!-- Hero Station Preview Card -->
+<section class="bg-surface-container-lowest rounded-2xl overflow-hidden border border-surface-variant shadow-sm transition-all">
+<div class="flex flex-col md:flex-row items-stretch">
+<div class="relative h-44 md:h-auto md:w-80 shrink-0 bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A clean, high-end automotive detailing bay facility in La Marsa Tunis, featuring polished epoxy floors, deep sapphire navy architectural elements, vibrant cyan accent lighting, and modern high-pressure wash nozzles with sleek misting equipment in bright light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5t5aSOZ35jf7BoHGzmpSemd3CeYZP2skREoJraB9F6NWkI7Gu_udWSb0yUhzzABLn_dwU_hWhzDNRAQoADvvzXJkQTsdBrHE0c33ym0jS969WeILgkWmZT9CrcjgZdaMfHuYZHs1GFpl9deCmL3ZROA0ctY2pAuaBKeY1_IChJ1Fi8Nsv2wJszB-k9S3FSHWy5eLTEANYDkv9JDg5XUH9NebZf8lwW3kr8D7fm9xsSo8Eo2_Yut3b"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent md:hidden"></div>
+<div class="absolute bottom-3 left-3 md:hidden flex items-center gap-1 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-full text-primary">
+<span class="material-symbols-outlined text-amber-500 text-[16px] material-symbols-fill" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-label-sm font-label-sm font-bold">4.9 (184 avis)</span>
+</div>
+<span class="absolute top-3 left-3 bg-secondary text-on-secondary text-label-sm font-label-sm px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed animate-pulse"></span>
+            3 pistes actives
+          </span>
+</div>
+<div class="p-4 md:p-6 flex-1 flex flex-col justify-between">
+<div class="space-y-2">
+<div class="hidden md:flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="bg-surface-container-high text-primary-container px-2.5 py-0.5 rounded-full text-label-sm font-label-sm">Premium Partner</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">• La Marsa Plage, Tunis</span>
+</div>
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-amber-500 text-[18px] material-symbols-fill" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-label-md font-label-md font-bold">4.9</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">(184 avis)</span>
+</div>
+</div>
+<h2 class="text-headline-sm font-headline-sm text-primary tracking-tight">AutoClean Pro Marsa &amp; Detailing Lounge</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex flex-wrap items-center gap-y-1 gap-x-4">
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="near_me">near_me</span>
+                1.8 km de votre position
+              </span>
+<span class="inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="schedule">schedule</span>
+                Ouvert jusqu'à 20:00
+              </span>
+<span class="inline-flex items-center gap-1 text-secondary font-semibold">
+<span class="material-symbols-outlined text-[16px]" data-icon="bolt">bolt</span>
+                Temps d'attente estimé : &lt; 5 min
+              </span>
+</p>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-variant/60 flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="local_cafe">local_cafe</span>
+              Salon d'attente climatisé &amp; Wi-Fi fibre gratuit
+            </span>
+<button class="text-secondary hover:underline font-bold flex items-center gap-0.5">
+              Détails station
+              <span class="material-symbols-outlined text-[14px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 1: Véhicule sélectionné (LAPI / Garage) -->
+<section class="space-y-3">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="w-2 h-5 rounded-full bg-secondary-fixed-dim"></span>
+<h3 class="text-headline-sm font-headline-sm text-primary">Véhicule sélectionné</h3>
+<span class="bg-secondary-container/30 text-on-secondary-container px-2 py-0.5 rounded-full text-label-sm font-label-sm border border-secondary-fixed/50">LAPI Synchronisé</span>
+</div>
+<button class="text-label-md font-label-md text-primary font-bold hover:text-secondary transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="cached">cached</span>
+          Changer
+        </button>
+</div>
+<!-- Active Vehicle Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 md:p-5 border-2 border-secondary-fixed shadow-sm relative overflow-hidden">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-start gap-3.5">
+<div class="w-14 h-14 rounded-xl bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[32px] material-symbols-fill" data-icon="directions_car" style="font-variation-settings: 'FILL' 1;">directions_car</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2 flex-wrap">
+<h4 class="text-headline-sm font-headline-sm text-primary">Volkswagen Golf 8 (2022)</h4>
+<span class="bg-surface-container-high text-primary-container text-label-sm font-label-sm px-2 py-0.5 rounded-md font-semibold">Gris Dauphin</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1.5">
+<span>Berline Compacte</span>
+<span>•</span>
+<span class="text-secondary font-semibold">Tarif Standard appliqué</span>
+</p>
+</div>
+</div>
+<!-- Tunisian License Plate Component -->
+<div class="flex flex-col items-start sm:items-end gap-1.5 self-start sm:self-center">
+<div class="bg-primary-container text-white px-3.5 py-1.5 rounded-lg border-2 border-primary shadow-sm flex items-center gap-3 plate-font">
+<span class="text-label-lg font-bold tracking-widest text-primary-fixed">218</span>
+<div class="flex flex-col items-center justify-center leading-none px-1 border-x border-primary-fixed-dim/40">
+<span class="text-[10px] font-bold text-secondary-fixed">تونس</span>
+</div>
+<span class="text-label-lg font-bold tracking-widest text-white">5420</span>
+</div>
+<span class="text-label-sm font-label-sm text-secondary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px] material-symbols-fill" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+              Vérifié LAPI / ATTT
+            </span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-surface-variant/50 flex items-center justify-between">
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="local_gas_station">local_gas_station</span>
+            Essence 1.5 TSI • Finition R-Line
+          </span>
+<button class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary flex items-center gap-0.5">
+            Fiche véhicule
+            <span class="material-symbols-outlined text-[14px]" data-icon="arrow_forward_ios">arrow_forward_ios</span>
+</button>
+</div>
+</div>
+</section>
+<!-- SECTION 2: Formules de Lavage -->
+<section class="space-y-3">
+<div class="flex items-center justify-between px-1">
+<div>
+<h3 class="text-headline-sm font-headline-sm text-primary">Formules recommandées</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Adaptées au gabarit Berline Compacte</p>
+</div>
+<span class="text-label-sm font-label-sm bg-surface-container px-2.5 py-1 rounded-full text-on-surface-variant font-medium">3 options disponibles</span>
+</div>
+<div class="space-y-3">
+<!-- Option 1: Lavage Intégral Premium (Selected) -->
+<label class="block relative cursor-pointer group">
+<input checked="" class="peer sr-only" name="wash_formula" type="radio" value="premium"/>
+<div class="p-4 md:p-5 rounded-2xl bg-surface-container-lowest border-2 border-surface-variant transition-all peer-checked:border-secondary-fixed peer-checked:active-cyan-glow peer-checked:bg-surface-bright">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full border-2 border-outline-variant flex items-center justify-center mt-0.5 peer-checked:border-secondary-fixed group-has-[:checked]:border-secondary peer-checked:bg-secondary">
+<div class="w-2.5 h-2.5 rounded-full bg-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"></div>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm text-primary">Lavage Intégral Premium</span>
+<span class="bg-secondary-container text-on-secondary-container text-label-sm font-label-sm px-2 py-0.5 rounded-full font-bold">Populaire</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Extérieur mousse active pH neutre, séchage microfibre anti-rayures, aspiration injecteur/extracteur habitacle, dégraissage jantes &amp; brillant pneus.
+                  </p>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="text-currency-display font-currency-display text-primary block">35.000 <span class="text-label-md font-label-md">DT</span></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-end gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="timer">timer</span>
+                  ~45 min
+                </span>
+</div>
+</div>
+<div class="mt-3.5 pt-3 border-t border-surface-variant/60 flex flex-wrap items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="bg-surface-container px-2.5 py-1 rounded-md">Mousse Snow Foam pH 7</span>
+<span class="bg-surface-container px-2.5 py-1 rounded-md">Nettoyage vitres cristal</span>
+<span class="bg-surface-container px-2.5 py-1 rounded-md">Soufflette fentes</span>
+</div>
+</div>
+</label>
+<!-- Option 2: Lavage Express Extérieur -->
+<label class="block relative cursor-pointer group">
+<input class="peer sr-only" name="wash_formula" type="radio" value="express"/>
+<div class="p-4 md:p-5 rounded-2xl bg-surface-container-lowest border border-surface-variant transition-all hover:border-outline-variant peer-checked:border-secondary-fixed peer-checked:active-cyan-glow">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full border-2 border-outline-variant flex items-center justify-center mt-0.5 group-has-[:checked]:border-secondary group-has-[:checked]:bg-secondary">
+<div class="w-2.5 h-2.5 rounded-full bg-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"></div>
+</div>
+<div>
+<span class="text-headline-sm font-headline-sm text-primary">Lavage Express Extérieur</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Prélavage haute pression, shampoing lustrant, rinçage osmosé sans trace et séchage automatique ventilé express.
+                  </p>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="text-currency-display font-currency-display text-primary block">15.000 <span class="text-label-md font-label-md">DT</span></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-end gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="timer">timer</span>
+                  ~20 min
+                </span>
+</div>
+</div>
+</div>
+</label>
+<!-- Option 3: Detailing & Traitement Céramique Express -->
+<label class="block relative cursor-pointer group">
+<input class="peer sr-only" name="wash_formula" type="radio" value="ceramic"/>
+<div class="p-4 md:p-5 rounded-2xl bg-surface-container-lowest border border-surface-variant transition-all hover:border-outline-variant peer-checked:border-secondary-fixed peer-checked:active-cyan-glow">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full border-2 border-outline-variant flex items-center justify-center mt-0.5 group-has-[:checked]:border-secondary group-has-[:checked]:bg-secondary">
+<div class="w-2.5 h-2.5 rounded-full bg-white opacity-0 group-has-[:checked]:opacity-100 transition-opacity"></div>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm text-primary">Detailing &amp; Céramique Express</span>
+<span class="bg-primary-container text-white text-label-sm font-label-sm px-2 py-0.5 rounded-full">Haute Précision</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Décontamination ferreuse carrosserie, pose scellant céramique SiO2 hydrophobe 3 mois, rénovation des plastiques extérieurs.
+                  </p>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="text-currency-display font-currency-display text-primary block">70.000 <span class="text-label-md font-label-md">DT</span></span>
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-end gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="timer">timer</span>
+                  ~90 min
+                </span>
+</div>
+</div>
+</div>
+</label>
+</div>
+</section>
+<!-- SECTION 3: Options & Soins Additionnels -->
+<section class="space-y-3">
+<h3 class="text-headline-sm font-headline-sm text-primary px-1">Options &amp; Soins Additionnels</h3>
+<div class="bg-surface-container-lowest rounded-2xl border border-surface-variant p-4 md:p-5 space-y-4">
+<!-- Toggle 1 (Active) -->
+<label class="flex items-center justify-between gap-4 cursor-pointer">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary text-[24px] mt-0.5 material-symbols-fill" data-icon="shield" style="font-variation-settings: 'FILL' 1;">shield</span>
+<div>
+<span class="text-label-lg font-label-lg text-primary block font-bold">Cire de protection céramique déperlante</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Effet miroir immédiat &amp; rejet d'eau longue durée (+10.000 DT)</span>
+</div>
+</div>
+<div class="relative inline-flex items-center cursor-pointer shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</div>
+</label>
+<div class="h-px bg-surface-variant"></div>
+<!-- Toggle 2 (Inactive) -->
+<label class="flex items-center justify-between gap-4 cursor-pointer">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-[24px] mt-0.5" data-icon="sanitizer">sanitizer</span>
+<div>
+<span class="text-label-lg font-label-lg text-primary block font-bold">Traitement antibactérien habitacle &amp; clim</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Nébulisation à sec assainissante &amp; neutralisateur d'odeurs (+8.000 DT)</span>
+</div>
+</div>
+<div class="relative inline-flex items-center cursor-pointer shrink-0">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</div>
+</label>
+<!-- Automated Garage Policy Tag -->
+<div class="mt-2 bg-surface-container-low p-3 rounded-xl border border-secondary-fixed/40 flex items-center gap-2 text-label-sm font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-secondary text-[18px] material-symbols-fill" data-icon="lock" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span><strong>Consigne garage Golf 8 :</strong> Séchage microfibre neuve uniquement • Zéro parfum de synthèse synthétique.</span>
+</div>
+</div>
+</section>
+<!-- SECTION 4: Opérateur & Baie de Lavage -->
+<section class="space-y-3">
+<div class="flex items-center justify-between px-1">
+<h3 class="text-headline-sm font-headline-sm text-primary">Choix de l'Opérateur</h3>
+<span class="text-label-sm font-label-sm text-secondary font-semibold">Baie n°2 réservée</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Operator 1: Premier disponible -->
+<button class="p-3.5 rounded-xl border-2 border-secondary-fixed bg-surface-bright text-left active-cyan-glow transition-all flex items-center justify-between" type="button">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[20px]" data-icon="bolt">bolt</span>
+</div>
+<div>
+<span class="text-label-md font-label-md font-bold text-primary block">Premier disponible</span>
+<span class="text-label-sm font-label-sm text-secondary">Attribution auto</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary material-symbols-fill" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</button>
+<!-- Operator 2: Anis B. -->
+<button class="p-3.5 rounded-xl border border-surface-variant bg-surface-container-lowest text-left hover:border-outline-variant transition-all flex items-center justify-between" type="button">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary font-bold text-label-md">
+              AB
+            </div>
+<div>
+<span class="text-label-md font-label-md font-bold text-primary block">Anis B.</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px] text-amber-500 material-symbols-fill" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+                4.95 (Expert céramique)
+              </span>
+</div>
+</div>
+</button>
+<!-- Operator 3: Mehdi K. -->
+<button class="p-3.5 rounded-xl border border-surface-variant bg-surface-container-lowest text-left hover:border-outline-variant transition-all flex items-center justify-between" type="button">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary font-bold text-label-md">
+              MK
+            </div>
+<div>
+<span class="text-label-md font-label-md font-bold text-primary block">Mehdi K.</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px] text-amber-500 material-symbols-fill" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+                4.88 (Soins habitacle)
+              </span>
+</div>
+</div>
+</button>
+</div>
+</section>
+<!-- SECTION 5: Date & Créneau horaire -->
+<section class="space-y-3">
+<div class="flex items-center justify-between px-1">
+<h3 class="text-headline-sm font-headline-sm text-primary">Date &amp; Créneau horaire</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Fuseau : Tunis (GMT+1)</span>
+</div>
+<!-- Day selector tabs -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+<button class="px-5 py-2.5 rounded-xl bg-primary-container text-white text-label-md font-label-md font-bold shrink-0 shadow-sm" type="button">
+          Aujourd'hui 24 Oct
+        </button>
+<button class="px-5 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-variant text-on-surface-variant hover:text-primary text-label-md font-label-md shrink-0" type="button">
+          Demain 25 Oct
+        </button>
+<button class="px-5 py-2.5 rounded-xl bg-surface-container-lowest border border-surface-variant text-on-surface-variant hover:text-primary text-label-md font-label-md shrink-0" type="button">
+          Samedi 26 Oct
+        </button>
+</div>
+<!-- Time slot blocks -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+<!-- 14:00 (Complet) -->
+<button class="p-3 rounded-xl border border-surface-variant bg-surface-container-high/40 text-outline cursor-not-allowed opacity-50 flex flex-col items-center justify-center relative overflow-hidden" disabled="" type="button">
+<span class="text-headline-sm font-headline-sm line-through">14:00</span>
+<span class="text-label-sm font-label-sm">Complet</span>
+</button>
+<!-- 14:30 (Choisi) -->
+<button class="p-3 rounded-xl border-2 border-secondary-fixed bg-surface-bright text-primary font-bold active-cyan-glow flex flex-col items-center justify-center" type="button">
+<span class="text-headline-sm font-headline-sm text-primary">14:30</span>
+<span class="text-label-sm font-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            Créneau Choisi
+          </span>
+</button>
+<!-- 15:15 (Libre) -->
+<button class="p-3 rounded-xl border border-surface-variant bg-surface-container-lowest text-primary hover:border-secondary-fixed flex flex-col items-center justify-center transition-colors" type="button">
+<span class="text-headline-sm font-headline-sm">15:15</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Libre</span>
+</button>
+<!-- 16:00 (Libre) -->
+<button class="p-3 rounded-xl border border-surface-variant bg-surface-container-lowest text-primary hover:border-secondary-fixed flex flex-col items-center justify-center transition-colors" type="button">
+<span class="text-headline-sm font-headline-sm">16:00</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Libre</span>
+</button>
+</div>
+</section>
+<!-- SECTION 6: Mode de Paiement & Facturation -->
+<section class="space-y-3">
+<div class="flex items-center justify-between px-1">
+<h3 class="text-headline-sm font-headline-sm text-primary">Mode de Paiement</h3>
+<span class="text-label-sm font-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="lock">lock</span>
+          Paiement crypté SSL
+        </span>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl border border-surface-variant divide-y divide-surface-variant overflow-hidden">
+<!-- Radio 1: Paiement sur place -->
+<label class="p-4 flex items-center justify-between cursor-pointer hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]" data-icon="payments">payments</span>
+</div>
+<div>
+<span class="text-label-lg font-label-lg text-primary block font-bold">Paiement sur place au centre</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Espèces ou TPE direct après vérification</span>
+</div>
+</div>
+<input checked="" class="w-5 h-5 text-secondary border-outline-variant focus:ring-secondary" name="payment_method" type="radio" value="onsite"/>
+</label>
+<!-- Radio 2: Portefeuille WashNow Pay -->
+<label class="p-4 flex items-center justify-between cursor-pointer hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[22px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-label-lg font-label-lg text-primary font-bold">Portefeuille WashNow Pay</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm px-2 py-0.5 rounded font-bold">Instantané</span>
+</div>
+<span class="text-body-sm font-body-sm text-secondary font-semibold">Solde disponible : 45.000 DT</span>
+</div>
+</div>
+<input class="w-5 h-5 text-secondary border-outline-variant focus:ring-secondary" name="payment_method" type="radio" value="wallet"/>
+</label>
+<!-- Radio 3: Flouci / Konnect -->
+<label class="p-4 flex items-center justify-between cursor-pointer hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]" data-icon="qr_code_scanner">qr_code_scanner</span>
+</div>
+<div>
+<span class="text-label-lg font-label-lg text-primary block font-bold">Flouci / Konnect</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Paiement instantané mobile tunisien</span>
+</div>
+</div>
+<input class="w-5 h-5 text-secondary border-outline-variant focus:ring-secondary" name="payment_method" type="radio" value="flouci"/>
+</label>
+<!-- Radio 4: Carte Bancaire CIB / e-Dinar -->
+<label class="p-4 flex items-center justify-between cursor-pointer hover:bg-surface-container-low transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]" data-icon="credit_card">credit_card</span>
+</div>
+<div>
+<span class="text-label-lg font-label-lg text-primary block font-bold">Carte Bancaire CIB / e-Dinar</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">GIE Monétique Tunisie sécurisé</span>
+</div>
+</div>
+<input class="w-5 h-5 text-secondary border-outline-variant focus:ring-secondary" name="payment_method" type="radio" value="card"/>
+</label>
+</div>
+</section>
+</main>
+<!-- Sticky Mobile Checkout Bar -->
+<div class="fixed bottom-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-2xl border-t border-surface-variant/70">
+<div class="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop py-3.5 space-y-2.5">
+<!-- Summary Line -->
+<div class="flex items-center justify-between">
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider block">Montant Total à régler</span>
+<div class="flex items-baseline gap-1.5">
+<span class="text-currency-display font-currency-display text-primary">45.000</span>
+<span class="text-headline-sm font-headline-sm text-primary">DT</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant ml-2">(35.000 DT Lavage + 10.000 DT Cire)</span>
+</div>
+</div>
+<div class="text-right">
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Durée estimée</span>
+<span class="text-label-lg font-label-lg text-primary font-bold flex items-center justify-end gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="timelapse">timelapse</span>
+            ~45 min
+          </span>
+</div>
+</div>
+<!-- Reassurance Banner -->
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant bg-surface-container-low px-3 py-1.5 rounded-lg">
+<span class="flex items-center gap-1.5 font-medium text-secondary">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified_user">verified_user</span>
+          Garantie Sans Rayure
+        </span>
+<span>Annulation gratuite jusqu'à 2h avant</span>
+</div>
+<!-- Primary Action CTA -->
+<button class="w-full h-touch-min bg-primary-container text-white font-headline-sm text-headline-sm rounded-xl hover:bg-primary active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary-container/20 group" type="button">
+<span>Confirmer la Réservation (45.000 DT)</span>
+<span class="material-symbols-outlined text-[20px] text-secondary-fixed group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</body></html>

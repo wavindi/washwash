@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-slate-900/60" dir="ltr" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>WashNow Partner — File d'Approbation</title>
+<!-- Google Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "outline-variant": "#c4c6ce",
+            "surface-tint": "#49607e",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "secondary-fixed": "#55fcd8",
+            "on-secondary-container": "#00725f",
+            "primary-fixed-dim": "#b0c8eb",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#768dad",
+            "on-error-container": "#93000a",
+            "inverse-primary": "#b0c8eb",
+            "tertiary-fixed": "#acedff",
+            "on-error": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "error": "#ba1a1a",
+            "on-primary-fixed-variant": "#314865",
+            "surface": "#f8f9ff",
+            "surface-container-low": "#eff4ff",
+            "tertiary-container": "#002830",
+            "on-primary-fixed": "#001c37",
+            "outline": "#74777e",
+            "primary-container": "#0a2540",
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-surface-variant": "#43474d",
+            "error-container": "#ffdad6",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "surface-container": "#e5eeff",
+            "secondary-container": "#55fcd8",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#0098b2",
+            "primary-fixed": "#d2e4ff",
+            "tertiary": "#001115",
+            "on-secondary-fixed": "#002019",
+            "surface-bright": "#f8f9ff",
+            "primary": "#000f22",
+            "on-tertiary-fixed": "#001f26",
+            "on-secondary-fixed-variant": "#005142",
+            "on-surface": "#0b1c30",
+            "secondary": "#006b59",
+            "inverse-surface": "#213145",
+            "secondary-fixed-dim": "#27dfbc",
+            "on-background": "#0b1c30"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "touch-min": "3rem",
+            "gap-md": "1rem",
+            "margin-desktop": "3rem",
+            "gutter-tablet": "1.5rem",
+            "margin-tablet": "2rem",
+            "margin-mobile": "1rem",
+            "gap-xl": "2rem",
+            "gutter-desktop": "2rem",
+            "gap-lg": "1.5rem",
+            "gap-xs": "0.25rem",
+            "gutter-mobile": "1rem",
+            "section-gap": "3rem",
+            "gap-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Outfit"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Outfit"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "display-lg": ["Outfit"],
+            "headline-lg": ["Outfit"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "currency-display": ["Outfit"],
+            "headline-md": ["Outfit"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="h-full font-body-md text-on-surface antialiased bg-slate-900/70 flex flex-col justify-end md:justify-center md:items-center p-0 md:p-6 overflow-hidden">
+<!-- Main Mobile Modal Sheet / Desktop Centered Canvas -->
+<main class="w-full max-w-lg bg-background rounded-t-[28px] md:rounded-[28px] shadow-2xl flex flex-col max-h-[848px] h-[813px] md:h-[880px] overflow-hidden relative animate-in slide-in-from-bottom duration-300">
+<!-- Top Modal Drag Handle & Partner Context Indicator -->
+<div class="w-full pt-2.5 pb-1 flex flex-col items-center justify-center bg-surface-container-lowest shrink-0 border-b border-outline-variant/30">
+<div class="w-12 h-1.5 bg-outline-variant/70 rounded-full mb-2"></div>
+<div class="w-full px-4 pb-2 flex items-center justify-between">
+<!-- Partner Badge -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-surface-bright text-label-sm font-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[15px] text-secondary-fixed" data-icon="storefront">storefront</span>
+<span>WashNow Partner • Tunis Lac 2</span>
+</div>
+<!-- Role Badge & Gold Status -->
+<div class="flex items-center gap-1 bg-surface-container px-2 py-0.5 rounded-full text-on-surface-variant text-label-sm">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-semibold text-primary">SLA 98.4% (Or)</span>
+</div>
+</div>
+</div>
+<!-- Header Section -->
+<header class="px-4 py-3 bg-surface-container-lowest flex items-start justify-between gap-2 shrink-0">
+<div>
+<div class="flex items-center gap-2">
+<h1 class="font-headline-md text-headline-md text-primary tracking-tight">Demandes &amp; Approbations</h1>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold animate-pulse">
+            3 En attente
+          </span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="timer">timer</span>
+          Temps de réponse moyen conseillé: <strong class="text-primary font-semibold">&lt; 5 min</strong>
+</p>
+</div>
+<button aria-label="Fermer" class="w-10 h-10 rounded-full bg-surface-container hover:bg-surface-variant flex items-center justify-center text-on-surface transition-all active:scale-95 shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+</button>
+</header>
+<!-- Segmented Filter Tabs -->
+<nav class="px-4 pt-1 pb-2.5 bg-surface-container-lowest shrink-0 border-b border-outline-variant/30 overflow-x-auto no-scrollbar">
+<div class="flex items-center gap-2 min-w-max">
+<button class="px-3.5 py-1.5 rounded-full bg-primary-container text-surface-container-lowest font-label-md text-label-md shadow-sm flex items-center gap-1.5">
+<span>En Attente</span>
+<span class="bg-secondary-container text-on-secondary-container px-1.5 py-0.2 rounded-full text-[10px] font-bold">3</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-on-surface font-label-md text-label-md flex items-center gap-1.5">
+<span>Acceptées</span>
+<span class="bg-surface-container-highest text-on-surface-variant px-1.5 py-0.2 rounded-full text-[10px]">12</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-on-surface font-label-md text-label-md flex items-center gap-1.5">
+<span>Refusées</span>
+<span class="bg-surface-container-highest text-on-surface-variant px-1.5 py-0.2 rounded-full text-[10px]">2</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-variant text-on-surface font-label-md text-label-md">
+          Historique
+        </button>
+</div>
+</nav>
+<!-- Urgent SLA Banner & Fast Mode Switch -->
+<section class="px-4 py-3 bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200/60 shrink-0">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-start gap-2">
+<div class="w-8 h-8 rounded-full bg-amber-500/15 flex items-center justify-center text-amber-700 shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]" data-icon="electric_bolt" data-weight="fill" style="font-variation-settings: 'FILL' 1;">electric_bolt</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="text-label-sm font-label-sm text-amber-800 uppercase tracking-wider bg-amber-200/70 px-1.5 py-0.5 rounded">SLA Prioritaire</span>
+<span class="text-label-sm font-label-sm text-amber-900 font-bold">2 demandes expirent sous 8 min</span>
+</div>
+<p class="text-label-md font-label-md text-amber-950 mt-0.5 leading-tight">
+              Répondez immédiatement pour préserver votre <strong class="font-semibold text-amber-900">Badge Partenaire Or</strong>.
+            </p>
+</div>
+</div>
+</div>
+<!-- Quick Automation Switch -->
+<div class="mt-2.5 pt-2 border-t border-amber-200/50 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-amber-800" data-icon="smart_toy">smart_toy</span>
+<span class="text-label-md font-label-md text-amber-900">Attribution auto de baie disponible</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</section>
+<!-- Scrollable Booking Queue List -->
+<div class="flex-1 overflow-y-auto px-4 py-3 space-y-3.5 custom-scrollbar bg-background">
+<!-- CARD 1: VIP Client (Urgent) -->
+<article class="bg-surface-container-lowest border-2 border-secondary/40 rounded-2xl p-3.5 shadow-sm relative overflow-hidden">
+<!-- Accent line indicator -->
+<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-secondary to-secondary-fixed"></div>
+<!-- Header: Client & SLA Timer -->
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-full bg-primary-container text-surface-container-lowest flex items-center justify-center font-bold text-headline-sm font-headline-sm shadow-sm">
+              YB
+            </div>
+<div>
+<div class="flex items-center gap-1.5">
+<h2 class="text-label-lg font-label-lg text-primary font-bold">Yassine Ben Salem</h2>
+<span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[11px]" data-icon="stars" data-weight="fill" style="font-variation-settings: 'FILL' 1;">stars</span> VIP
+                </span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">14 réservations WashNow</p>
+</div>
+</div>
+<!-- Countdown Pill -->
+<div class="text-right">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-error font-label-sm font-bold text-label-sm">
+<span class="material-symbols-outlined text-[13px] animate-spin" data-icon="hourglass_top">hourglass_top</span>
+<span>04:12</span>
+</div>
+<span class="block text-[10px] text-on-surface-variant mt-0.5">Urgence SLA</span>
+</div>
+</div>
+<!-- Phone & Quick Actions -->
+<div class="flex items-center justify-between py-1.5 px-2.5 bg-surface-container-low rounded-xl mb-2.5 text-label-md font-label-md">
+<span class="text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline" data-icon="call">call</span>
+            +216 98 412 331
+          </span>
+<div class="flex items-center gap-2">
+<a class="text-primary hover:text-secondary font-semibold flex items-center gap-0.5" href="tel:+21698412331">
+<span>Appeler</span>
+</a>
+<span class="text-outline-variant">•</span>
+<a class="text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-0.5" href="https://wa.me/21698412331">
+<span>WhatsApp</span>
+</a>
+</div>
+</div>
+<!-- Vehicle Details with Tunisian Plate -->
+<div class="flex items-center justify-between gap-2 p-2 bg-surface-container rounded-xl mb-2.5">
+<div class="flex items-center gap-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[20px]" data-icon="directions_car">directions_car</span>
+</div>
+<div>
+<p class="text-label-md font-label-md text-primary font-bold">Mercedes Classe A</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Gris Montagne • Berline compacte</p>
+</div>
+</div>
+<!-- Tunisian License Plate Badge -->
+<div class="flex items-center border border-slate-700 bg-slate-900 text-white rounded px-2 py-0.5 shadow-inner">
+<span class="font-bold text-[12px] tracking-wider font-mono">234</span>
+<span class="text-[10px] text-slate-300 mx-1.5 font-bold">تونس</span>
+<span class="font-bold text-[12px] tracking-wider font-mono">8812</span>
+</div>
+</div>
+<!-- Slot & Formule Specification -->
+<div class="grid grid-cols-2 gap-2 mb-2.5 text-label-md">
+<div class="p-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50">
+<span class="text-label-sm text-on-surface-variant block">Créneau demandé</span>
+<div class="font-bold text-primary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-secondary" data-icon="schedule">schedule</span>
+              Aujourd'hui 15:30
+            </div>
+<span class="text-[11px] text-secondary font-semibold">Dans 45 minutes</span>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-lowest border border-outline-variant/50">
+<span class="text-label-sm text-on-surface-variant block">Formule choisie</span>
+<div class="font-bold text-primary truncate mt-0.5">Lavage Intégral</div>
+<div class="flex items-baseline justify-between mt-0.5">
+<span class="text-[11px] text-on-surface-variant">+ Jantes céram.</span>
+<span class="font-bold text-primary font-currency-display text-label-lg">45.000 DT</span>
+</div>
+</div>
+</div>
+<!-- Payment & Bay Recommendation -->
+<div class="space-y-1.5 mb-3">
+<div class="flex items-center justify-between text-label-sm">
+<span class="text-emerald-700 font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified_user">verified_user</span>
+              Payé en ligne (Flouci / Carte GNT)
+            </span>
+<span class="text-on-surface-variant">Garanti</span>
+</div>
+<!-- Bay Selector Pill -->
+<div class="p-2 rounded-xl bg-surface-container-high border border-outline-variant/40 flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="garage">garage</span>
+<div>
+<p class="text-label-md font-label-md text-primary font-semibold">Baie 1 (Kais M.)</p>
+<span class="text-[11px] text-secondary font-medium">Libre dès 15:15 • Aucun conflit</span>
+</div>
+</div>
+<button class="text-primary text-label-sm font-semibold flex items-center" type="button">
+              Modifier
+              <span class="material-symbols-outlined text-[16px]" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="grid grid-cols-3 gap-2">
+<button class="col-span-2 h-11 rounded-xl bg-primary-container hover:bg-slate-900 text-surface-container-lowest font-label-lg text-label-lg flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary-fixed" data-icon="check_circle">check_circle</span>
+<span>Accepter (Baie 1)</span>
+</button>
+<button class="col-span-1 h-11 rounded-xl border border-outline-variant hover:bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="event_busy">event_busy</span>
+<span>Décaler</span>
+</button>
+</div>
+</article>
+<!-- CARD 2: New Customer (Express Request) -->
+<article class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-3.5 shadow-sm relative">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-primary flex items-center justify-center font-bold text-headline-sm font-headline-sm">
+              MK
+            </div>
+<div>
+<div class="flex items-center gap-1.5">
+<h2 class="text-label-lg font-label-lg text-primary font-bold">Meriem Khemir</h2>
+<span class="px-1.5 py-0.2 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Nouveau client</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">1ère réservation</p>
+</div>
+</div>
+<!-- Timer -->
+<div class="text-right">
+<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-label-sm font-bold text-label-sm">
+<span class="material-symbols-outlined text-[13px]" data-icon="timer">timer</span>
+<span>07:45</span>
+</div>
+</div>
+</div>
+<!-- Phone Info -->
+<div class="flex items-center justify-between py-1.5 px-2.5 bg-surface-container-low rounded-xl mb-2.5 text-label-md font-label-md">
+<span class="text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline" data-icon="call">call</span>
+            +216 22 550 114
+          </span>
+<span class="text-label-sm text-on-surface-variant">Client contactable</span>
+</div>
+<!-- Vehicle Details -->
+<div class="flex items-center justify-between gap-2 p-2 bg-surface-container rounded-xl mb-2.5">
+<div class="flex items-center gap-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[20px]" data-icon="directions_car">directions_car</span>
+</div>
+<div>
+<p class="text-label-md font-label-md text-primary font-bold">Kia Sportage</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Blanc Glacier • SUV Moyen</p>
+</div>
+</div>
+<!-- Plate -->
+<div class="flex items-center border border-slate-700 bg-slate-900 text-white rounded px-2 py-0.5 shadow-inner">
+<span class="font-bold text-[12px] font-mono">211</span>
+<span class="text-[10px] text-slate-300 mx-1.5 font-bold">تونس</span>
+<span class="font-bold text-[12px] font-mono">3094</span>
+</div>
+</div>
+<!-- Slot & Service -->
+<div class="grid grid-cols-2 gap-2 mb-2 text-label-md">
+<div class="p-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40">
+<span class="text-label-sm text-on-surface-variant block">Créneau demandé</span>
+<div class="font-bold text-primary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-secondary" data-icon="schedule">schedule</span>
+              Aujourd'hui 16:15
+            </div>
+<span class="text-[11px] text-on-surface-variant">Durée: 25 min</span>
+</div>
+<div class="p-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40">
+<span class="text-label-sm text-on-surface-variant block">Express Extérieur</span>
+<div class="font-bold text-primary mt-0.5 truncate">+ Mousse Active</div>
+<span class="font-bold text-primary font-currency-display text-label-lg">20.000 DT</span>
+</div>
+</div>
+<!-- Bay & Payment -->
+<div class="p-2 rounded-xl bg-surface-container-low mb-3 flex items-center justify-between text-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="task_alt">task_alt</span>
+<span class="text-primary font-medium">Baie 3 (Youssef T.) — Créneau libre 100%</span>
+</div>
+<span class="text-on-surface-variant font-medium">Espèces au guichet</span>
+</div>
+<!-- Actions -->
+<div class="grid grid-cols-2 gap-2">
+<button class="h-10 rounded-xl bg-primary-container hover:bg-slate-900 text-surface-container-lowest font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary-fixed" data-icon="check">check</span>
+<span>Accepter (16:15)</span>
+</button>
+<button class="h-10 rounded-xl border border-outline-variant hover:bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-all" type="button">
+<span>Refuser</span>
+</button>
+</div>
+</article>
+<!-- CARD 3: High-Value Detailing Booking -->
+<article class="bg-surface-container-lowest border border-outline-variant/60 rounded-2xl p-3.5 shadow-sm relative">
+<div class="flex items-start justify-between gap-2 mb-2">
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-full bg-primary-container/10 text-primary flex items-center justify-center font-bold text-headline-sm font-headline-sm">
+              TB
+            </div>
+<div>
+<div class="flex items-center gap-1.5">
+<h2 class="text-label-lg font-label-lg text-primary font-bold">Tarak Bouazizi</h2>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant text-[10px] font-bold">Régulier</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">+216 55 901 888</p>
+</div>
+</div>
+<!-- Detailing Badge -->
+<div class="px-2 py-1 rounded-lg bg-teal-50 border border-teal-200/70 text-right">
+<span class="block text-[10px] uppercase font-bold text-teal-800 tracking-wide">Premium Pack</span>
+<span class="font-currency-display font-bold text-primary text-label-lg">120.000 DT</span>
+</div>
+</div>
+<!-- Vehicle Details -->
+<div class="flex items-center justify-between gap-2 p-2 bg-surface-container rounded-xl mb-2.5">
+<div class="flex items-center gap-2">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[20px]" data-icon="directions_car">directions_car</span>
+</div>
+<div>
+<p class="text-label-md font-label-md text-primary font-bold">BMW Série 5 (Pack M)</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Carrosserie Berline Luxe</p>
+</div>
+</div>
+<!-- Tunisian Plate -->
+<div class="flex items-center border border-slate-700 bg-slate-900 text-white rounded px-2 py-0.5 shadow-inner">
+<span class="font-bold text-[12px] font-mono">240</span>
+<span class="text-[10px] text-slate-300 mx-1.5 font-bold">تونس</span>
+<span class="font-bold text-[12px] font-mono">1120</span>
+</div>
+</div>
+<!-- Detail Package Information -->
+<div class="p-2.5 rounded-xl bg-surface-container-low border border-outline-variant/30 mb-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-md font-label-md font-bold text-primary">Rénovation &amp; Traitement Céramique</span>
+<span class="text-label-sm font-semibold text-secondary">Blocage 1h30</span>
+</div>
+<p class="text-label-sm text-on-surface-variant leading-snug">
+            Décontamination carrosserie complète, lustrage de finition et protection hydrophobe 6 mois.
+          </p>
+<div class="mt-2 flex items-center justify-between text-label-sm pt-1.5 border-t border-outline-variant/20">
+<span class="text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-secondary" data-icon="person_pin">person_pin</span>
+              Baie 2 (Spécialiste Anis B.)
+            </span>
+<span class="text-emerald-700 font-semibold">Acompte 80 DT validé</span>
+</div>
+</div>
+<!-- Slot Time -->
+<div class="flex items-center justify-between text-label-md mb-3 px-1">
+<span class="text-on-surface-variant">Créneau: <strong class="text-primary font-bold">Aujourd'hui 17:00</strong></span>
+<span class="text-on-surface-variant">Fin estimée: <strong class="text-primary">18:30</strong></span>
+</div>
+<!-- Action Buttons -->
+<div class="grid grid-cols-2 gap-2">
+<button class="h-10 rounded-xl bg-primary-container hover:bg-slate-900 text-surface-container-lowest font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary-fixed" data-icon="event_available">event_available</span>
+<span>Accepter &amp; Bloquer 1h30</span>
+</button>
+<button class="h-10 rounded-xl border border-outline-variant hover:bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-all" type="button">
+<span>Refuser</span>
+</button>
+</div>
+</article>
+</div>
+<!-- Pinned Bottom Modal Action Bar -->
+<footer class="p-4 bg-surface-container-lowest border-t border-outline-variant/40 shrink-0 space-y-2">
+<div class="flex items-center justify-between text-label-sm text-on-surface-variant mb-1">
+<span>Capacité restante aujourd'hui: <strong class="text-primary font-bold">4 créneaux libres</strong></span>
+<button class="text-secondary font-semibold hover:underline" type="button">Gérer indisponibilités</button>
+</div>
+<div class="grid grid-cols-1 gap-2">
+<button class="w-full h-12 rounded-xl bg-secondary-container hover:bg-secondary-fixed-dim text-on-secondary-container font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md active:scale-98 transition-all font-bold" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="done_all">done_all</span>
+<span>Accepter les 3 demandes compatibles</span>
+<span class="bg-primary-container text-surface-bright text-[11px] px-2 py-0.5 rounded-full ml-1 font-bold">185.000 DT</span>
+</button>
+</div>
+</footer>
+</main>
+<script>
+    // Simple micro-interactions for demo fluidity
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        if (this.getAttribute('aria-label') === 'Fermer') {
+          const main = document.querySelector('main');
+          main.classList.add('opacity-40', 'translate-y-8', 'transition-all');
+          setTimeout(() => {
+            main.classList.remove('opacity-40', 'translate-y-8');
+          }, 600);
+        }
+      });
+    });
+  </script>
+</body></html>

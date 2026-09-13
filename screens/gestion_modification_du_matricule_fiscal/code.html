@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WashNow - Matricule Fiscal &amp; Facturation Pro</title>
+<!-- Google Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS with configuration -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary": "#ffffff",
+            "on-surface-variant": "#43474d",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "tertiary-fixed": "#acedff",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-container": "#0098b2",
+            "tertiary": "#001115",
+            "on-secondary-fixed-variant": "#005142",
+            "inverse-surface": "#213145",
+            "surface-container": "#e5eeff",
+            "on-primary-fixed-variant": "#314865",
+            "surface-tint": "#49607e",
+            "surface-bright": "#f8f9ff",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed": "#002019",
+            "primary-fixed-dim": "#b0c8eb",
+            "primary-container": "#0a2540",
+            "on-tertiary-fixed": "#001f26",
+            "secondary": "#006b59",
+            "on-primary-fixed": "#001c37",
+            "inverse-primary": "#b0c8eb",
+            "tertiary-container": "#002830",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#55fcd8",
+            "error-container": "#ffdad6",
+            "background": "#f8f9ff",
+            "on-primary-container": "#768dad",
+            "secondary-container": "#55fcd8",
+            "on-error": "#ffffff",
+            "on-surface": "#0b1c30",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "surface-variant": "#d3e4fe",
+            "surface-container-low": "#eff4ff",
+            "on-background": "#0b1c30",
+            "primary-fixed": "#d2e4ff",
+            "outline": "#74777e",
+            "on-secondary-container": "#00725f",
+            "primary": "#000f22",
+            "surface-dim": "#cbdbf5",
+            "surface": "#f8f9ff",
+            "secondary-fixed-dim": "#27dfbc",
+            "outline-variant": "#c4c6ce",
+            "surface-container-high": "#dce9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gap-sm": "0.5rem",
+            "gutter-tablet": "1.5rem",
+            "gap-xs": "0.25rem",
+            "gutter-mobile": "1rem",
+            "gap-lg": "1.5rem",
+            "gap-xl": "2rem",
+            "margin-tablet": "2rem",
+            "touch-min": "3rem",
+            "margin-mobile": "1rem",
+            "margin-desktop": "3rem",
+            "gap-md": "1rem",
+            "gutter-desktop": "2rem",
+            "section-gap": "3rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Outfit"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Outfit"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "currency-display": ["Outfit"],
+            "display-lg": ["Outfit"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Outfit"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Outfit"]
+          },
+          "fontSize": {
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md min-h-screen antialiased flex flex-col pb-36">
+<!-- TopAppBar Component (from JSON anchor) -->
+<header class="fixed top-0 left-0 w-full z-50 flex items-center justify-between px-margin-mobile h-touch-min bg-surface dark:bg-primary-container shadow-sm dark:shadow-none">
+<div class="flex items-center gap-sm">
+<button aria-label="Retour au profil" class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container dark:hover:bg-inverse-surface active:scale-95 transition-transform duration-150 text-primary dark:text-inverse-primary" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<div>
+<div class="flex items-center gap-xs">
+<span class="text-headline-sm font-headline-sm text-primary dark:text-inverse-primary">Facturation Pro</span>
+<span class="inline-flex items-center gap-1 bg-surface-container-highest text-primary font-label-sm text-label-sm px-2 py-0.5 rounded-full">
+<span class="material-symbols-outlined text-secondary" data-icon="verified_user" style="font-size: 14px;">verified_user</span>
+<span>Régime DGI</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-xs">
+<button aria-label="Partager les coordonnées" class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container dark:hover:bg-inverse-surface active:scale-95 transition-transform duration-150 text-primary dark:text-inverse-primary" type="button">
+<span class="material-symbols-outlined" data-icon="share">share</span>
+</button>
+</div>
+</header>
+<!-- Main Container -->
+<main class="w-full max-w-md mx-auto px-margin-mobile pt-16 flex-1 flex flex-col gap-lg mt-2">
+<!-- 1. Enterprise Certificate Card / Summary Hero -->
+<section class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-surface-variant/50 relative overflow-hidden">
+<!-- Watermark Background Decal -->
+<div class="absolute -right-8 -top-8 text-surface-container-high opacity-40 pointer-events-none select-none">
+<span class="material-symbols-outlined" data-icon="account_balance" style="font-size: 140px;">account_balance</span>
+</div>
+<div class="relative z-10 flex flex-col gap-md">
+<div class="flex items-start justify-between gap-2">
+<div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm border border-secondary/20 mb-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+              Matricule Validé DGI &amp; RNE
+            </span>
+<h1 class="text-headline-sm font-headline-sm text-primary">BEN SALEM CONSULTING SARL</h1>
+<p class="text-label-md font-label-md text-on-surface-variant">Dossier WashNow Pro : <span class="font-bold text-primary">WN-TN-74829</span></p>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<!-- Official Tunisian Fiscal Plate Presentation -->
+<div class="bg-primary-container text-surface rounded-xl p-4 border border-outline/30 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-primary-container tracking-wider">MATRICULE FISCAL OFFICIEL (MF)</span>
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded bg-secondary/20 text-secondary-fixed border border-secondary-fixed/40">تونس • TN</span>
+</div>
+<div class="flex items-center justify-between font-currency-display text-currency-display text-surface-bright tracking-tight py-1 font-mono">
+<span>1458920</span>
+<span class="text-secondary-fixed">/</span>
+<span>A</span>
+<span class="text-secondary-fixed">/</span>
+<span>M</span>
+<span class="text-secondary-fixed">/</span>
+<span>C</span>
+<span class="text-secondary-fixed">/</span>
+<span class="text-on-primary-container">000</span>
+</div>
+<div class="pt-2 border-t border-outline/20 flex flex-col gap-1 text-label-sm font-label-sm text-surface-container-highest">
+<div class="flex items-center justify-between">
+<span>Assujetti TVA (Régime Réel 19%)</span>
+<span class="text-secondary-fixed font-bold">Actif</span>
+</div>
+<div class="flex items-center justify-between text-on-primary-container">
+<span>Droit de Timbre : Non exonéré</span>
+<span>Dernière synchro : 12 Mars 2025</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. Interactive Editing Form -->
+<section class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-surface-variant/50 flex flex-col gap-md">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-headline-sm font-headline-sm text-primary">Modifier les coordonnées fiscales</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Conformité aux règles de facturation électronique</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="edit_note">edit_note</span>
+</div>
+<!-- Segmented Control Entity Type -->
+<div class="flex flex-col gap-1.5">
+<label class="text-label-md font-label-md text-on-surface">Type d'entité juridique</label>
+<div class="grid grid-cols-3 gap-xs bg-surface-container-low p-1 rounded-xl border border-surface-variant">
+<button class="py-2 px-1 text-center font-label-sm text-label-sm rounded-lg bg-primary-container text-surface-bright shadow-sm font-bold transition" type="button">
+            Société (Morale)
+          </button>
+<button class="py-2 px-1 text-center font-label-sm text-label-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition" type="button">
+            Patente / Indép.
+          </button>
+<button class="py-2 px-1 text-center font-label-sm text-label-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition" type="button">
+            Exonéré / Diplo.
+          </button>
+</div>
+</div>
+<!-- Guided Modular Fiscal Code Breakdown -->
+<div class="flex flex-col gap-sm">
+<label class="text-label-md font-label-md text-on-surface flex items-center justify-between">
+<span>Composition du Matricule Fiscal Tunisien</span>
+<span class="text-label-sm font-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined" data-icon="task_alt" style="font-size: 14px;">task_alt</span> Format valide
+          </span>
+</label>
+<!-- 5-part segmented inputs -->
+<div class="grid grid-cols-12 gap-1.5 items-end">
+<!-- 1. Identifiant 7 chiffres -->
+<div class="col-span-4">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-1">Identifiant (7)</span>
+<input class="w-full text-center h-12 bg-surface-bright border border-outline-variant rounded-xl font-mono text-label-lg font-label-lg text-primary focus:border-secondary focus:ring-1 focus:ring-secondary" maxlength="7" type="text" value="1458920"/>
+</div>
+<!-- 2. Clé de contrôle -->
+<div class="col-span-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-1">Clé (1)</span>
+<input class="w-full text-center h-12 bg-surface-bright border border-outline-variant rounded-xl font-mono text-label-lg font-label-lg text-primary uppercase focus:border-secondary focus:ring-1 focus:ring-secondary" maxlength="1" type="text" value="A"/>
+</div>
+<!-- 3. Code TVA -->
+<div class="col-span-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-1">TVA</span>
+<select class="w-full h-12 px-1 bg-surface-bright border border-outline-variant rounded-xl font-mono text-label-md font-label-md text-primary focus:border-secondary focus:ring-1 focus:ring-secondary">
+<option selected="" value="M">M</option>
+<option value="P">P</option>
+<option value="N">N</option>
+<option value="B">B</option>
+</select>
+</div>
+<!-- 4. Catégorie -->
+<div class="col-span-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-1">Cat.</span>
+<select class="w-full h-12 px-1 bg-surface-bright border border-outline-variant rounded-xl font-mono text-label-md font-label-md text-primary focus:border-secondary focus:ring-1 focus:ring-secondary">
+<option selected="" value="C">C</option>
+<option value="P">P</option>
+<option value="N">N</option>
+</select>
+</div>
+<!-- 5. Etablissement -->
+<div class="col-span-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant block mb-1">Établ.</span>
+<input class="w-full text-center h-12 bg-surface-bright border border-outline-variant rounded-xl font-mono text-label-lg font-label-lg text-primary focus:border-secondary focus:ring-1 focus:ring-secondary" maxlength="3" type="text" value="000"/>
+</div>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="info" style="font-size: 16px;">info</span>
+          M = Assujetti Obligatoire (19%) • C = Personne Morale • 000 = Siège
+        </p>
+</div>
+<!-- Live Dynamic Preview Bar -->
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" data-icon="qr_code">qr_code</span>
+<div>
+<div class="text-label-sm font-label-sm text-on-surface-variant">Aperçu direct normalisé :</div>
+<div class="font-mono text-label-lg font-label-lg font-bold text-primary tracking-wider">1458920/A/M/C/000</div>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-1 bg-secondary/15 text-secondary rounded font-label-sm text-label-sm font-bold">
+          Syntaxe conforme
+        </span>
+</div>
+<!-- Billing Specifics Fields -->
+<div class="space-y-3 pt-2">
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1">Raison Sociale / Dénomination officielle</label>
+<input class="w-full h-12 px-3 bg-surface-bright border border-outline-variant rounded-xl text-body-md font-body-md text-primary focus:border-secondary focus:ring-1 focus:ring-secondary" type="text" value="Ben Salem Consulting SARL"/>
+</div>
+<div class="grid grid-cols-1 gap-3">
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1">Numéro Registre de Commerce (RNE / RC)</label>
+<div class="relative">
+<input class="w-full h-12 px-3 pl-10 bg-surface-bright border border-outline-variant rounded-xl font-mono text-label-lg font-label-lg text-primary focus:border-secondary focus:ring-1 focus:ring-secondary" type="text" value="B0118392023"/>
+<span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant" data-icon="badge">badge</span>
+</div>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1">Adresse légale du siège social</label>
+<div class="relative">
+<textarea class="w-full p-3 pl-10 bg-surface-bright border border-outline-variant rounded-xl text-body-sm font-body-sm text-primary focus:border-secondary focus:ring-1 focus:ring-secondary resize-none" rows="2">Immeuble Les Arcades, Rue du Lac de Constance, Les Berges du Lac 1, 1053 Tunis</textarea>
+<span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant" data-icon="location_on">location_on</span>
+</div>
+</div>
+<div>
+<label class="block text-label-md font-label-md text-on-surface mb-1">Email envoi automatique factures comptables</label>
+<div class="relative">
+<input class="w-full h-12 px-3 pl-10 bg-surface-bright border border-outline-variant rounded-xl text-body-sm font-body-sm text-primary focus:border-secondary focus:ring-1 focus:ring-secondary" type="email" value="comptabilite@bensalem-consulting.tn"/>
+<span class="material-symbols-outlined absolute left-3 top-3 text-on-surface-variant" data-icon="mail">mail</span>
+</div>
+</div>
+</div>
+<!-- Toggle for Fleet Auto Application -->
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container border border-surface-variant mt-2">
+<div class="pr-2">
+<span class="text-label-md font-label-md text-primary font-bold block">Application automatique WashNow Flotte</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Facturer d'office toutes les réservations de la société sous ce matricule</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<!-- Document Attachment Zone -->
+<div class="p-3.5 rounded-xl border border-dashed border-outline-variant hover:border-secondary transition bg-surface-bright flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+</div>
+<div>
+<p class="text-label-md font-label-md text-primary font-bold">Attestation d'immatriculation (RNE / Patente)</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Format PDF, PNG, JPG (Max. 5 Mo)</p>
+</div>
+</div>
+<button class="px-3 py-1.5 bg-surface-container text-primary hover:bg-surface-container-high rounded-lg text-label-sm font-label-sm font-bold border border-outline-variant/60 active:scale-95 transition-transform duration-150" type="button">
+            Joindre
+          </button>
+</div>
+</div>
+</section>
+<!-- 3. Pro Deductibility & Legal Benefits Section (Bento / Cards) -->
+<section class="flex flex-col gap-sm">
+<h3 class="text-headline-sm font-headline-sm text-primary px-1">Avantages &amp; Déductibilité Pro WashNow</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-sm">
+<!-- Bento item 1 -->
+<div class="bg-surface-container-low p-4 rounded-xl border border-surface-variant/80 flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary/15 flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+</div>
+<div class="flex-1">
+<h4 class="text-label-lg font-label-lg text-primary font-bold">Factures 100% Déductibles</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">Récupération immédiate de la TVA (19%) et déductibilité totale des frais de lavage du parc auto au titre de l'IS/IRPP.</p>
+</div>
+</div>
+<!-- Bento item 2 -->
+<div class="bg-surface-container-low p-4 rounded-xl border border-surface-variant/80 flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary/15 flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="shield">shield</span>
+</div>
+<div class="flex-1">
+<h4 class="text-label-lg font-label-lg text-primary font-bold">Cachet Électronique Visible (CEV)</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">Chaque facture WashNow comporte le QR Code fiscal tunisien certifié garantissant son authenticité auprès du fisc.</p>
+</div>
+</div>
+<!-- Bento item 3 -->
+<div class="bg-surface-container-low p-4 rounded-xl border border-surface-variant/80 flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary/15 flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="table_view">table_view</span>
+</div>
+<div class="flex-1">
+<h4 class="text-label-lg font-label-lg text-primary font-bold">Rapports Mensuels Consolidés</h4>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">Export unifié Excel et récapitulatif comptable envoyé le 1er de chaque mois pour votre expert-comptable.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Action Buttons & Security Badge -->
+<section class="flex flex-col gap-sm pt-2 mb-6">
+<button class="w-full h-touch-min bg-primary-container hover:bg-primary text-on-primary rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-secondary-fixed" data-icon="save">save</span>
+<span>Enregistrer et Valider le Matricule</span>
+</button>
+<button class="w-full h-11 bg-transparent hover:bg-surface-container text-primary rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 border border-outline-variant/60 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+<span>Télécharger Attestation Fiscale WashNow</span>
+</button>
+<p class="text-center text-label-sm font-label-sm text-on-surface-variant flex items-center justify-center gap-1.5 px-4 pt-1">
+<span class="material-symbols-outlined text-secondary" data-icon="lock" style="font-size: 16px;">lock</span>
+        Données chiffrées (AES-256) vérifiées auprès du Registre National des Entreprises (RNE).
+      </p>
+</section>
+</main>
+<!-- BottomNavBar Component (from JSON anchor) -->
+<!-- Contextual lock: Active navigation tab is set to 'Profil' (index 3) per user journey requirements -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-margin-mobile py-2 bg-surface dark:bg-primary-container shadow-lg dark:shadow-none">
+<!-- Item 0: Stations -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-3 py-1.5 active:scale-95 transition-transform duration-150 hover:bg-surface-container-high dark:hover:bg-inverse-surface rounded-xl" href="#stations">
+<span class="material-symbols-outlined" data-icon="local_car_wash">local_car_wash</span>
+<span class="text-label-md font-label-md mt-0.5">Stations</span>
+</a>
+<!-- Item 1: Réservations -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-3 py-1.5 active:scale-95 transition-transform duration-150 hover:bg-surface-container-high dark:hover:bg-inverse-surface rounded-xl" href="#reservations">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="text-label-md font-label-md mt-0.5">Réservations</span>
+</a>
+<!-- Item 2: Véhicules -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant px-3 py-1.5 active:scale-95 transition-transform duration-150 hover:bg-surface-container-high dark:hover:bg-inverse-surface rounded-xl" href="#vehicules">
+<span class="material-symbols-outlined" data-icon="directions_car">directions_car</span>
+<span class="text-label-md font-label-md mt-0.5">Véhicules</span>
+</a>
+<!-- Item 3: Profil (Active) -->
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-xl px-3 py-1.5 active:scale-95 transition-transform duration-150 shadow-sm" href="#profil">
+<span class="material-symbols-outlined" data-icon="person" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="text-label-md font-label-md mt-0.5">Profil</span>
+</a>
+</nav>
+</body></html>

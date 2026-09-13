@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WashNow - Gestion de Flotte Automobile</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container": "#e5eeff",
+            "surface-container-highest": "#d3e4fe",
+            "on-error-container": "#93000a",
+            "primary-container": "#0a2540",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "on-secondary-fixed-variant": "#005142",
+            "on-error": "#ffffff",
+            "surface-dim": "#cbdbf5",
+            "outline-variant": "#c4c6ce",
+            "tertiary-fixed": "#acedff",
+            "on-tertiary-container": "#0098b2",
+            "surface-tint": "#49607e",
+            "on-background": "#0b1c30",
+            "surface-container-high": "#dce9ff",
+            "secondary": "#006b59",
+            "surface": "#f8f9ff",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#001c37",
+            "on-surface-variant": "#43474d",
+            "primary-fixed-dim": "#b0c8eb",
+            "surface-variant": "#d3e4fe",
+            "inverse-surface": "#213145",
+            "primary-fixed": "#d2e4ff",
+            "secondary-fixed-dim": "#27dfbc",
+            "on-secondary-fixed": "#002019",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#00725f",
+            "surface-container-low": "#eff4ff",
+            "secondary-fixed": "#55fcd8",
+            "tertiary": "#001115",
+            "inverse-primary": "#b0c8eb",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#314865",
+            "primary": "#000f22",
+            "on-tertiary-fixed": "#001f26",
+            "error-container": "#ffdad6",
+            "secondary-container": "#55fcd8",
+            "tertiary-container": "#002830",
+            "outline": "#74777e",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "background": "#f8f9ff",
+            "on-surface": "#0b1c30",
+            "on-primary-container": "#768dad",
+            "surface-bright": "#f8f9ff",
+            "slate-card": "#ffffff",
+            "fleet-cyan": "#00d4b2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "2xl": "1rem",
+            "3xl": "1.25rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gap-sm": "0.5rem",
+            "gap-lg": "1.5rem",
+            "gutter-mobile": "1rem",
+            "gap-md": "1rem",
+            "margin-tablet": "2rem",
+            "margin-desktop": "3rem",
+            "margin-mobile": "1rem",
+            "section-gap": "3rem",
+            "gap-xl": "2rem",
+            "gap-xs": "0.25rem",
+            "gutter-tablet": "1.5rem",
+            "touch-min": "3rem",
+            "gutter-desktop": "2rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-sm": ["Outfit"],
+            "headline-md": ["Outfit"],
+            "body-md": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "display-lg": ["Outfit"],
+            "currency-display": ["Outfit"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Outfit"],
+            "headline-lg": ["Outfit"]
+          },
+          "fontSize": {
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
+    .plate-font {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .custom-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen pb-28 selection:bg-secondary-container selection:text-on-secondary-fixed">
+<!-- Top App Bar (Shared Components standard integration) -->
+<header class="sticky top-0 z-40 bg-surface shadow-sm w-full">
+<div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-touch-min max-w-7xl mx-auto">
+<div class="flex items-center space-x-3">
+<button aria-label="Retour" class="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors duration-150 active:scale-95 text-primary">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<div>
+<div class="flex items-center space-x-2">
+<h1 class="text-headline-sm font-headline-sm font-bold text-primary tracking-tight">WashNow</h1>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-primary-container text-white">
+<span class="material-symbols-outlined text-[13px] mr-1 text-secondary-container">shield_person</span>
+              Flotte Pro
+            </span>
+</div>
+<p class="text-label-md font-label-md text-on-surface-variant flex items-center">
+<span class="truncate max-w-[170px]">Ben Salem Consulting</span>
+<span class="mx-1 font-bold">•</span>
+<span class="text-secondary font-bold">12 véhicules</span>
+</p>
+</div>
+</div>
+<div class="flex items-center space-x-2">
+<!-- Notification Fleet Alert Icon -->
+<button aria-label="Alertes Flotte" class="relative w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors duration-150 active:scale-95 text-primary">
+<span class="material-symbols-outlined text-primary">notifications</span>
+<span class="absolute -top-1 -right-1 w-5 h-5 bg-error text-white font-label-sm rounded-full flex items-center justify-center shadow-sm text-[10px]">
+            2
+          </span>
+</button>
+<!-- Export Dropdown / Action -->
+<button aria-label="Exporter Rapport" class="w-10 h-10 flex items-center justify-center rounded-xl bg-primary-container text-white hover:bg-inverse-surface transition-colors duration-150 active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-secondary-container">ios_share</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Container -->
+<main class="max-w-7xl mx-auto px-gutter-mobile md:px-margin-desktop pt-4 space-y-5">
+<!-- Enterprise Profile Header Chip -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div class="flex items-start space-x-3.5">
+<div class="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center text-white shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-secondary-container text-2xl">apartment</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm text-primary">Ben Salem Consulting SARL</h2>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-primary border border-surface-container-highest">Grand Tunis</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-label-md font-label-md text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-outline">badge</span>
+              MF: <strong class="text-on-background">1458920/A/M/C/000</strong>
+</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-secondary">verified</span>
+              Contrat Flotte Entreprise Actif
+            </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-surface-container">
+<span class="text-label-sm font-label-sm text-on-surface-variant">Cycle : <strong>01 - 31 Octobre 2024</strong></span>
+<button class="text-label-md font-label-md text-secondary font-bold hover:underline flex items-center gap-0.5">
+<span>Gérer le compte</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Monthly KPI Bento Grid -->
+<section aria-labelledby="fleet-summary" class="space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="text-headline-sm font-headline-sm text-primary flex items-center gap-2" id="fleet-summary">
+<span class="material-symbols-outlined text-secondary">monitoring</span>
+          Synthèse Mensuelle de Flotte
+        </h3>
+<span class="text-label-sm font-label-sm bg-surface-container text-on-surface-variant px-2.5 py-1 rounded-full">
+          Octobre 2024
+        </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+<!-- Card 1: Véhicules & État de propreté -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Flotte Active</p>
+<h4 class="text-currency-display font-currency-display text-primary mt-1">12 <span class="text-headline-sm font-headline-sm font-normal text-on-surface-variant">Véhicules</span></h4>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">directions_car</span>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-surface-container flex items-center justify-between text-label-sm font-label-sm">
+<span class="flex items-center text-secondary font-bold">
+<span class="w-2 h-2 rounded-full bg-secondary mr-1.5"></span>
+              9 Propres &amp; Validés
+            </span>
+<span class="flex items-center text-error font-bold">
+<span class="w-2 h-2 rounded-full bg-error mr-1.5 animate-pulse"></span>
+              3 À laver
+            </span>
+</div>
+</div>
+<!-- Card 2: Budget Consommé & TVA -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start">
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Budget Consommé (HT)</p>
+<div class="flex items-baseline gap-1 mt-1">
+<h4 class="text-currency-display font-currency-display text-primary">660.000</h4>
+<span class="text-label-sm font-label-sm font-bold text-on-surface-variant">TND HT</span>
+</div>
+</div>
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-md bg-surface-container font-bold text-primary">
+                82% alloué
+              </span>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-container-highest rounded-full h-2 mt-3 overflow-hidden">
+<div class="bg-primary h-2 rounded-full" style="width: 82.5%"></div>
+</div>
+</div>
+<div class="mt-3 pt-2.5 border-t border-surface-container flex justify-between items-center text-label-sm font-label-sm">
+<span class="text-on-surface-variant">Budget total : 800.000 TND</span>
+<span class="text-secondary font-semibold" title="TVA 19% Déductible">TVA déd.: +125.400 DT</span>
+</div>
+</div>
+<!-- Card 3: Prestations & Fréquence -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm relative overflow-hidden flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Prestations Réalisées</p>
+<h4 class="text-currency-display font-currency-display text-primary mt-1">22 <span class="text-headline-sm font-headline-sm font-normal text-on-surface-variant">Lavages</span></h4>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">local_car_wash</span>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-surface-container flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>Ratio : <strong class="text-on-background">1.8 lavage / véhicule</strong></span>
+<span class="text-secondary font-bold flex items-center">
+<span class="material-symbols-outlined text-sm mr-0.5">trending_up</span> +14% m/m
+            </span>
+</div>
+</div>
+<!-- Card 4: Économies Négociées B2B -->
+<div class="bg-primary-container text-white rounded-2xl p-4 shadow-md relative overflow-hidden flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div>
+<p class="text-label-md font-label-md text-primary-fixed-dim uppercase tracking-wider">Économie Tarif B2B Flotte</p>
+<h4 class="text-currency-display font-currency-display text-secondary-container mt-1">-18% <span class="text-body-sm font-body-sm text-white">vs comptoir</span></h4>
+</div>
+<div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-secondary-container">
+<span class="material-symbols-outlined">savings</span>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-label-sm font-label-sm text-primary-fixed-dim">
+<span>Gain net : <strong class="text-white">145.200 TND</strong></span>
+<span class="inline-flex items-center text-secondary-container font-bold">
+              Pack Flotte VIP
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- Quick Action Launcher for Fleet Manager -->
+<section aria-labelledby="fleet-actions" class="space-y-2.5">
+<h3 class="text-headline-sm font-headline-sm text-primary" id="fleet-actions">Actions Rapides Gestionnaire</h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+<!-- Add vehicle -->
+<button class="bg-surface-container-lowest hover:bg-surface-container transition-colors duration-150 active:scale-95 border border-outline-variant/30 rounded-2xl p-3.5 text-left flex flex-col justify-between h-28 shadow-sm">
+<div class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">add</span>
+</div>
+<div>
+<p class="text-label-lg font-label-lg text-primary font-bold leading-tight">+ Véhicule</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Scan carte grise</p>
+</div>
+</button>
+<!-- Driver Assignment -->
+<button class="bg-surface-container-lowest hover:bg-surface-container transition-colors duration-150 active:scale-95 border border-outline-variant/30 rounded-2xl p-3.5 text-left flex flex-col justify-between h-28 shadow-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">badge</span>
+</div>
+<div>
+<p class="text-label-lg font-label-lg text-primary font-bold leading-tight">Chauffeurs</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Badges &amp; cartes virtuelles</p>
+</div>
+</button>
+<!-- Quotas & Limits Rules -->
+<button class="bg-surface-container-lowest hover:bg-surface-container transition-colors duration-150 active:scale-95 border border-outline-variant/30 rounded-2xl p-3.5 text-left flex flex-col justify-between h-28 shadow-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">tune</span>
+</div>
+<div>
+<p class="text-label-lg font-label-lg text-primary font-bold leading-tight">Quotas &amp; Règles</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Plafonds par catégorie</p>
+</div>
+</button>
+<!-- Global Fleet Invoice -->
+<button class="bg-surface-container-lowest hover:bg-surface-container transition-colors duration-150 active:scale-95 border border-outline-variant/30 rounded-2xl p-3.5 text-left flex flex-col justify-between h-28 shadow-sm">
+<div class="w-9 h-9 rounded-xl bg-surface-container text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-xl">receipt_long</span>
+</div>
+<div>
+<p class="text-label-lg font-label-lg text-primary font-bold leading-tight">Facture Unique</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Relevé certifié DGI</p>
+</div>
+</button>
+</div>
+</section>
+<!-- Urgent Fleet Attention Banner (Queue) -->
+<section class="bg-surface-container-lowest rounded-2xl border-l-4 border-l-error border border-outline-variant/30 p-4 shadow-sm">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-start space-x-3">
+<div class="w-10 h-10 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">warning</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="text-label-lg font-label-lg font-bold text-primary">Alerte Entretien Flotte Prioritaire</h4>
+<span class="px-2 py-0.2 rounded-full text-[10px] font-bold uppercase bg-error/10 text-error">2 véhicules en retard</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">
+              Véhicules dépassant le seuil de 21 jours sans lavage pro (image de marque &amp; propreté habitacle).
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-2 self-end sm:self-center">
+<button class="px-3.5 py-2 rounded-xl bg-primary hover:bg-inverse-surface text-white text-label-md font-label-md transition-colors active:scale-95 flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-sm text-secondary-container">calendar_month</span>
+<span>Planifier Lavage Groupé</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Vehicle Inventory List with Category Filters -->
+<section class="space-y-3">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<h3 class="text-headline-sm font-headline-sm text-primary">Véhicules de la Flotte</h3>
+<span class="text-label-sm font-label-sm bg-surface-container-highest px-2 py-0.5 rounded-full text-on-surface-variant font-bold">12 Total</span>
+</div>
+<!-- Search Bar Input for Tunisian Plates or Drivers -->
+<div class="relative w-full sm:w-72">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant text-xl">search</span>
+<input class="w-full pl-10 pr-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-xl text-body-sm focus:outline-none focus:ring-2 focus:ring-secondary-fixed-dim text-primary" placeholder="Plaque (ex: 245 TUN) ou chauffeur..." type="text"/>
+</div>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+<button class="px-4 py-2 rounded-full text-label-md font-label-md bg-primary text-white font-bold whitespace-nowrap shadow-sm">
+          Tous les véhicules (12)
+        </button>
+<button class="px-4 py-2 rounded-full text-label-md font-label-md bg-surface-container hover:bg-surface-container-high text-primary whitespace-nowrap transition-colors">
+          Utilitaires SAV (4)
+        </button>
+<button class="px-4 py-2 rounded-full text-label-md font-label-md bg-surface-container hover:bg-surface-container-high text-primary whitespace-nowrap transition-colors">
+          Équipe Commerciale (5)
+        </button>
+<button class="px-4 py-2 rounded-full text-label-md font-label-md bg-surface-container hover:bg-surface-container-high text-primary whitespace-nowrap transition-colors">
+          Direction &amp; Cadres (3)
+        </button>
+<button class="px-4 py-2 rounded-full text-label-md font-label-md bg-surface-container hover:bg-surface-container-high text-error font-semibold whitespace-nowrap transition-colors flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+          Non conformes (3)
+        </button>
+</div>
+<!-- Vehicle Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+<!-- Vehicle 1: Peugeot Partner (Commercial) -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-3">
+<div>
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-primary">Peugeot Partner Tepee</span>
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">Commercial</span>
+</div>
+<!-- Tunisian Plate Badge -->
+<div class="inline-flex items-center bg-primary-container text-white px-2.5 py-1 rounded-lg mt-1.5 shadow-sm border border-slate-700">
+<span class="plate-font text-sm text-secondary-container tracking-wider">245</span>
+<span class="mx-1.5 text-xs text-outline-variant">تونس</span>
+<span class="plate-font text-sm text-white tracking-wider">8912</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-[#ECFDF5] text-[#047857] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#047857]"></span>
+                Propre &amp; Conforme
+              </span>
+</div>
+<!-- Details List -->
+<div class="grid grid-cols-2 gap-2 mt-3 text-body-sm font-body-sm bg-surface-container-low p-2.5 rounded-xl">
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Chauffeur assigné</span>
+<strong class="text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-base text-secondary">person</span>
+                  Sami K.
+                </strong>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Quota mensuel</span>
+<span class="font-bold text-primary">2 / 2 lavages (100%)</span>
+</div>
+<div class="col-span-2 pt-1 border-t border-surface-container text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
+<span>Dernier passage : <strong>Il y a 4 jours</strong></span>
+<span class="text-primary font-medium">AutoClean Pro Marsa</span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Buttons -->
+<div class="flex items-center justify-between pt-1">
+<span class="text-label-sm font-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-base">task_alt</span>
+              Propreté Validée
+            </span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container text-label-md font-label-md text-primary transition-colors">
+                Historique
+              </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-label-md font-label-md text-primary font-bold transition-colors">
+                Gérer
+              </button>
+</div>
+</div>
+</div>
+<!-- Vehicle 2: VW Golf 8 (Direction) -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-3">
+<div>
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-primary">Volkswagen Golf 8</span>
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-full bg-surface-container text-primary font-bold">Direction</span>
+</div>
+<!-- Tunisian Plate Badge -->
+<div class="inline-flex items-center bg-primary-container text-white px-2.5 py-1 rounded-lg mt-1.5 shadow-sm border border-slate-700">
+<span class="plate-font text-sm text-secondary-container tracking-wider">218</span>
+<span class="mx-1.5 text-xs text-outline-variant">تونس</span>
+<span class="plate-font text-sm text-white tracking-wider">5420</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-[#ECFDF5] text-[#047857] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#047857]"></span>
+                Récemment lavé
+              </span>
+</div>
+<!-- Details List -->
+<div class="grid grid-cols-2 gap-2 mt-3 text-body-sm font-body-sm bg-surface-container-low p-2.5 rounded-xl">
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Chauffeur assigné</span>
+<strong class="text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-base text-secondary">verified_user</span>
+                  Mehdi Ben Salem
+                </strong>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Quota mensuel</span>
+<span class="font-bold text-primary">1 / 3 lavages (Restant: 2)</span>
+</div>
+<div class="col-span-2 pt-1 border-t border-surface-container text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
+<span>Dernier passage : <strong>Aujourd'hui 11:15</strong></span>
+<span class="text-primary font-medium">Station Total Marsa</span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Buttons -->
+<div class="flex items-center justify-between pt-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-base text-secondary">local_activity</span>
+              Pack VIP Intérieur/Extérieur
+            </span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container text-label-md font-label-md text-primary transition-colors">
+                Historique
+              </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-label-md font-label-md text-primary font-bold transition-colors">
+                Gérer
+              </button>
+</div>
+</div>
+</div>
+<!-- Vehicle 3: Citroën Berlingo Pro (Urgent Alert) -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border-2 border-error/40 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-3 relative">
+<div>
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-primary">Citroën Berlingo Pro</span>
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">Technicien SAV</span>
+</div>
+<!-- Tunisian Plate Badge -->
+<div class="inline-flex items-center bg-primary-container text-white px-2.5 py-1 rounded-lg mt-1.5 shadow-sm border border-slate-700">
+<span class="plate-font text-sm text-secondary-container tracking-wider">232</span>
+<span class="mx-1.5 text-xs text-outline-variant">تونس</span>
+<span class="plate-font text-sm text-white tracking-wider">1405</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-[#FEF2F2] text-[#B91C1C] font-bold animate-pulse">
+<span class="w-1.5 h-1.5 rounded-full bg-[#B91C1C]"></span>
+                Lavage Requis (Alerte)
+              </span>
+</div>
+<!-- Details List -->
+<div class="grid grid-cols-2 gap-2 mt-3 text-body-sm font-body-sm bg-error-container/20 p-2.5 rounded-xl border border-error/20">
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Chauffeur assigné</span>
+<strong class="text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-base text-outline">engineering</span>
+                  Karim B.
+                </strong>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Quota mensuel</span>
+<span class="font-bold text-error">0 / 2 lavages (En retard)</span>
+</div>
+<div class="col-span-2 pt-1 border-t border-error/20 text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
+<span class="text-error font-bold">Dernier passage : Il y a 24 jours</span>
+<span class="text-on-surface-variant">Dépassé de +3 jours</span>
+</div>
+</div>
+</div>
+<!-- Bottom Urgent Actions -->
+<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+<button class="flex-1 py-2 px-3 rounded-xl bg-primary text-white text-label-md font-label-md font-bold hover:bg-inverse-surface transition-colors flex items-center justify-center gap-1 shadow-sm active:scale-95">
+<span class="material-symbols-outlined text-sm text-secondary-container">calendar_add_on</span>
+              Réserver pour lui
+            </button>
+<button class="py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-primary text-label-md font-label-md font-bold transition-colors flex items-center gap-1 active:scale-95">
+<span class="material-symbols-outlined text-sm text-secondary">sms</span>
+              Rappel SMS
+            </button>
+</div>
+</div>
+<!-- Vehicle 4: Hyundai Tucson (In progress) -->
+<div class="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/30 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between space-y-3">
+<div>
+<div class="flex justify-between items-start">
+<div>
+<div class="flex items-center gap-2">
+<span class="text-headline-sm font-headline-sm font-bold text-primary">Hyundai Tucson</span>
+<span class="text-label-sm font-label-sm px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">Chef de projet</span>
+</div>
+<!-- Tunisian Plate Badge -->
+<div class="inline-flex items-center bg-primary-container text-white px-2.5 py-1 rounded-lg mt-1.5 shadow-sm border border-slate-700">
+<span class="plate-font text-sm text-secondary-container tracking-wider">229</span>
+<span class="mx-1.5 text-xs text-outline-variant">تونس</span>
+<span class="plate-font text-sm text-white tracking-wider">6780</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-[#FFFBEB] text-[#B45309] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#B45309] animate-ping"></span>
+                En cours de lavage
+              </span>
+</div>
+<!-- Details List -->
+<div class="grid grid-cols-2 gap-2 mt-3 text-body-sm font-body-sm bg-surface-container-low p-2.5 rounded-xl">
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Chauffeur assigné</span>
+<strong class="text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-base text-secondary">person</span>
+                  Yassine T.
+                </strong>
+</div>
+<div>
+<span class="text-label-sm font-label-sm text-on-surface-variant block">Quota mensuel</span>
+<span class="font-bold text-primary">1 / 2 utilisé</span>
+</div>
+<div class="col-span-2 pt-1 border-t border-surface-container text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
+<span>Station : <strong>AutoShine Lac 2</strong></span>
+<span class="text-secondary font-bold">Fin estimée : 16:45</span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Buttons -->
+<div class="flex items-center justify-between pt-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-base text-secondary">hourglass_top</span>
+              Travail en baie n°3
+            </span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container text-label-md font-label-md text-primary transition-colors">
+                Historique
+              </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-label-md font-label-md text-primary font-bold transition-colors">
+                Détails
+              </button>
+</div>
+</div>
+</div>
+</div>
+<!-- View All Vehicles Link -->
+<div class="text-center pt-2">
+<button class="text-body-sm font-body-sm text-primary font-bold hover:underline inline-flex items-center gap-1">
+<span>Voir l'ensemble des 12 véhicules de la flotte</span>
+<span class="material-symbols-outlined text-lg">expand_more</span>
+</button>
+</div>
+</section>
+<!-- Fleet Expense Control & Settings Module -->
+<section class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 p-5 shadow-sm space-y-4">
+<div class="flex items-center justify-between border-b border-surface-container pb-3">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary">admin_panel_settings</span>
+<h3 class="text-headline-sm font-headline-sm text-primary">Contrôle des Dépenses &amp; Paramètres Flotte</h3>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-bold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> Synchronisé DGI
+        </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Billing Scheme -->
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex items-center space-x-2 text-primary font-bold text-label-lg font-label-lg mb-1">
+<span class="material-symbols-outlined text-secondary text-lg">receipt</span>
+<span>Facturation Groupée</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+              Centralisation sur Matricule Fiscal <strong class="text-primary">1458920/A/M/C/000</strong>. Zéro avance de frais conducteur avec bon de lavage dématérialisé.
+            </p>
+</div>
+<span class="text-label-sm font-label-sm text-secondary font-semibold mt-2 block">Paiement fin de mois à 30j</span>
+</div>
+<!-- Authorized Stations Network -->
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex items-center space-x-2 text-primary font-bold text-label-lg font-label-lg mb-1">
+<span class="material-symbols-outlined text-secondary text-lg">location_on</span>
+<span>Réseau Partenaire Agréé</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+              Accès illimité au réseau certifié WashNow Grand Tunis (<strong class="text-primary">28 stations partenaires</strong> : Lac, Marsa, Ennasr, Centre Urbain Nord).
+            </p>
+</div>
+<a class="text-label-sm font-label-sm text-secondary font-bold hover:underline mt-2 inline-flex items-center" href="#">
+            Consulter la carte réseau
+            <span class="material-symbols-outlined text-xs ml-0.5">open_in_new</span>
+</a>
+</div>
+<!-- Export Accounting -->
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-container flex flex-col justify-between">
+<div>
+<div class="flex items-center space-x-2 text-primary font-bold text-label-lg font-label-lg mb-1">
+<span class="material-symbols-outlined text-secondary text-lg">file_download</span>
+<span>Exports Comptables</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+              Téléchargement des justificatifs fiscaux avec mentions légales, plaques d'immatriculation et taux de TVA 19% séparé.
+            </p>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<button class="flex-1 py-1.5 px-2.5 rounded-lg bg-primary-container text-white text-label-sm font-label-sm font-bold hover:bg-inverse-surface transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-xs text-secondary-container">download</span>
+              Relevé (.XLSX)
+            </button>
+<button class="flex-1 py-1.5 px-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-label-sm font-label-sm font-bold transition-colors flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-xs">picture_as_pdf</span>
+              Facture PDF
+            </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Derived exactly from Shared Components JSON) -->
+<nav aria-label="Navigation Principale" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter-mobile py-gap-xs pb-safe max-w-7xl mx-auto shadow-md bg-surface-container-lowest border-none">
+<!-- Tab 1: Stations -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">local_car_wash</span>
+<span class="text-label-sm font-label-sm">Stations</span>
+</a>
+<!-- Tab 2: Réservations -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="text-label-sm font-label-sm">Réservations</span>
+</a>
+<!-- Tab 3: Véhicules (ACTIVE: Fleets/Vehicles Tab) -->
+<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-fixed rounded-xl px-3 py-1.5 font-bold hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">directions_car</span>
+<span class="text-label-sm font-label-sm">Véhicules</span>
+</a>
+<!-- Tab 4: Profil -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container-high transition-colors duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-label-sm font-label-sm">Profil</span>
+</a>
+</nav>
+</body></html>

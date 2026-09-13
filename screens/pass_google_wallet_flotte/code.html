@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Pass Google Wallet • Carte Flotte WashNow</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Outfit & Plus Jakarta Sans + Noto Sans Arabic for Tunisian Plate -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@700;900&amp;family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#b0c8eb",
+            "secondary-fixed-dim": "#27dfbc",
+            "inverse-surface": "#213145",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed": "#002019",
+            "on-secondary-fixed-variant": "#005142",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-container-highest": "#d3e4fe",
+            "surface": "#f8f9ff",
+            "primary-container": "#0a2540",
+            "surface-container-high": "#dce9ff",
+            "on-tertiary-container": "#0098b2",
+            "surface-bright": "#f8f9ff",
+            "tertiary-fixed": "#acedff",
+            "tertiary-container": "#002830",
+            "outline-variant": "#c4c6ce",
+            "on-background": "#0b1c30",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "outline": "#74777e",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "surface-variant": "#d3e4fe",
+            "secondary": "#006b59",
+            "on-primary-fixed-variant": "#314865",
+            "on-tertiary-fixed": "#001f26",
+            "primary-fixed-dim": "#b0c8eb",
+            "secondary-fixed": "#55fcd8",
+            "surface-container": "#e5eeff",
+            "surface-dim": "#cbdbf5",
+            "error": "#ba1a1a",
+            "surface-tint": "#49607e",
+            "on-primary-fixed": "#001c37",
+            "background": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-surface": "#0b1c30",
+            "on-primary-container": "#768dad",
+            "on-tertiary": "#ffffff",
+            "on-surface-variant": "#43474d",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "primary": "#000f22",
+            "on-secondary-container": "#00725f",
+            "secondary-container": "#55fcd8",
+            "tertiary": "#001115",
+            "surface-container-low": "#eff4ff",
+            "on-error-container": "#93000a",
+            "primary-fixed": "#d2e4ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gap-lg": "1.5rem",
+            "gap-xl": "2rem",
+            "gap-md": "1rem",
+            "gutter-tablet": "1.5rem",
+            "touch-min": "3rem",
+            "margin-desktop": "3rem",
+            "margin-tablet": "2rem",
+            "gutter-desktop": "2rem",
+            "gap-sm": "0.5rem",
+            "margin-mobile": "1rem",
+            "gap-xs": "0.25rem",
+            "section-gap": "3rem",
+            "gutter-mobile": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Outfit", "sans-serif"],
+            "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Outfit", "sans-serif"],
+            "label-md": ["Plus Jakarta Sans", "sans-serif"],
+            "body-md": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-md": ["Outfit", "sans-serif"],
+            "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-lg-mobile": ["Outfit", "sans-serif"],
+            "display-lg": ["Outfit", "sans-serif"],
+            "currency-display": ["Outfit", "sans-serif"],
+            "plate-arabic": ["Noto Sans Arabic", "sans-serif"]
+          },
+          "fontSize": {
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      display: inline-block;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+      white-space: nowrap;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    /* Tuned elevation & NFC pulse */
+    @keyframes pulse-wave {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.1); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    .animate-nfc-pulse {
+      animation: pulse-wave 2.2s infinite ease-in-out;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-[#121316] text-on-surface antialiased min-h-screen flex justify-center selection:bg-secondary-fixed selection:text-primary">
+<!-- Mobile Device Simulation Frame (Google Pixel standard 412px view) -->
+<div class="w-full max-w-[420px] min-h-screen bg-[#1A1C1E] text-[#E2E2E6] flex flex-col relative pb-12 shadow-2xl overflow-x-hidden">
+<!-- 1. Android Status Bar -->
+<div class="w-full h-10 px-6 pt-2 flex items-center justify-between text-[#C4C7C5] select-none text-[13px] font-medium tracking-tight">
+<div class="flex items-center space-x-1.5">
+<span class="font-semibold text-white">9:41</span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-[17px]">network_wifi</span>
+<span class="material-symbols-outlined text-[17px]">signal_cellular_4_bar</span>
+<span class="material-symbols-outlined text-[19px]">battery_full</span>
+</div>
+</div>
+<!-- 2. Google Wallet App Header (Android Material You) -->
+<header class="w-full px-4 py-2 flex items-center justify-between sticky top-0 bg-[#1A1C1E]/90 backdrop-blur-md z-40">
+<button aria-label="Fermer" class="w-10 h-10 rounded-full flex items-center justify-center text-[#E2E2E6] hover:bg-white/10 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[24px]">close</span>
+</button>
+<div class="flex items-center space-x-2">
+<!-- Google Wallet Geometric SVG Mark -->
+<svg class="w-5 h-5" fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M42 21H18C14.6863 21 12 23.6863 12 27V39C12 42.3137 14.6863 45 18 45H42C43.6569 45 45 43.6569 45 42V24C45 22.3431 43.6569 21 42 21Z" fill="#4285F4"></path>
+<path d="M38 15H14C10.6863 15 8 17.6863 8 21V33C8 36.3137 10.6863 39 14 39H38C39.6569 39 41 37.6569 41 36V18C41 16.3431 39.6569 15 38 15Z" fill="#34A853"></path>
+<path d="M34 9H10C6.68629 9 4 11.6863 4 15V27C4 30.3137 6.68629 33 10 33H34C35.6569 33 37 31.6569 37 30V12C37 10.3431 35.6569 9 34 9Z" fill="#FBBC04"></path>
+<path d="M30 3H6C2.68629 3 0 5.68629 0 9V21C0 24.3137 2.68629 27 6 27H30C31.6569 27 33 25.6569 33 24V6C33 4.34315 31.6569 3 30 3Z" fill="#EA4335"></path>
+</svg>
+<span class="font-headline-sm text-[17px] font-semibold tracking-tight text-white">Google Wallet</span>
+</div>
+<div class="flex items-center space-x-1">
+<button aria-label="Favori" class="w-10 h-10 rounded-full flex items-center justify-center text-[#C4C7C5] hover:bg-white/10 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">star</span>
+</button>
+<button aria-label="Partager" class="w-10 h-10 rounded-full flex items-center justify-center text-[#C4C7C5] hover:bg-white/10 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">share</span>
+</button>
+<button aria-label="Plus d'options" class="w-10 h-10 rounded-full flex items-center justify-center text-[#C4C7C5] hover:bg-white/10 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Main Pass Canvas Area -->
+<main class="flex-1 px-4 pt-2 flex flex-col space-y-4">
+<!-- 3. NFC Contactless Payment Prompt Pill (Material 3 style) -->
+<div class="w-full flex items-center justify-center pt-1 pb-1">
+<div class="inline-flex items-center space-x-2.5 px-4 py-2 bg-[#2D3033] border border-[#44474A]/60 rounded-full shadow-md text-[#E2E2E6]">
+<div class="relative flex items-center justify-center w-6 h-6">
+<span class="absolute w-5 h-5 rounded-full bg-secondary-fixed/20 animate-nfc-pulse"></span>
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]">contactless</span>
+</div>
+<span class="font-label-md text-label-md font-medium text-white tracking-normal">
+            Maintenez près du terminal de borne
+          </span>
+</div>
+</div>
+<!-- 4. Google Wallet Fleet Card Hero Container (Material 3 Card Surface) -->
+<div class="w-full rounded-[24px] bg-gradient-to-b from-[#0A2540] via-[#081E34] to-[#051424] text-white shadow-xl border border-[#1E3A5F] overflow-hidden relative">
+<!-- Ambient Glow & Technical Watermark -->
+<div class="absolute -top-16 -right-16 w-48 h-48 bg-secondary-fixed/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="absolute bottom-4 -left-12 w-36 h-36 bg-[#00D4B2]/5 rounded-full blur-xl pointer-events-none"></div>
+<!-- Top Card Header: Brand, Tier & Quota Solde -->
+<div class="p-5 border-b border-white/10 relative z-10">
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-2.5">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-primary-container shadow-md">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">local_car_wash</span>
+</div>
+<div>
+<div class="flex items-center space-x-2">
+<span class="font-headline-sm text-headline-sm font-bold tracking-tight text-white">WashNow</span>
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed/20 border border-secondary-fixed/40 text-secondary-fixed font-label-sm text-[10px] tracking-wider font-bold uppercase">
+                    PASS FLOTTE B2B
+                  </span>
+</div>
+<p class="font-label-sm text-label-sm text-primary-fixed-dim tracking-tight">Réseau Intelligent de Bornes</p>
+</div>
+</div>
+<!-- Solde Quota Highlight Pill -->
+<div class="text-right">
+<span class="inline-block px-2.5 py-1 rounded-lg bg-[#00D4B2]/20 border border-[#00D4B2]/40 text-[#55fcd8] font-label-md text-label-md font-bold">
+                1 lavage restant
+              </span>
+<p class="font-label-sm text-[10px] text-primary-fixed-dim/80 mt-0.5">Quota Octobre 2024</p>
+</div>
+</div>
+<!-- Issuing Company Fleet Info -->
+<div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[12px]">
+<div>
+<span class="text-primary-fixed-dim font-label-sm text-[11px] block">Entreprise adhérente</span>
+<span class="font-label-lg text-label-lg font-semibold text-white">Ben Salem Consulting SARL</span>
+</div>
+<div class="text-right">
+<span class="text-primary-fixed-dim font-label-sm text-[11px] block">Matricule Fiscal</span>
+<span class="font-mono text-[11px] text-white/90">1458920/A/M/C/000</span>
+</div>
+</div>
+</div>
+<!-- Driver & Assigned Vehicle Specifications -->
+<div class="p-5 space-y-4 relative z-10 bg-black/15">
+<!-- Row 1: Conducteur & Formule -->
+<div class="grid grid-cols-2 gap-4">
+<div>
+<span class="text-primary-fixed-dim font-label-sm text-[11px] uppercase tracking-wider block">Conducteur habilité</span>
+<p class="font-headline-sm text-[16px] font-semibold text-white leading-tight mt-0.5">Sami Khelifi</p>
+<span class="text-[11px] text-secondary-fixed-dim font-label-md">Commercial • Grand Tunis</span>
+</div>
+<div>
+<span class="text-primary-fixed-dim font-label-sm text-[11px] uppercase tracking-wider block">Formule affectée</span>
+<p class="font-headline-sm text-[16px] font-semibold text-white leading-tight mt-0.5">Lavage Intégral Pro</p>
+<span class="text-[11px] text-secondary-fixed-dim font-label-md">Plafond 60 DT / passage</span>
+</div>
+</div>
+<!-- Row 2: Assigned Vehicle + Authentic Tunisian License Plate -->
+<div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+<div>
+<span class="text-primary-fixed-dim font-label-sm text-[11px] uppercase tracking-wider block">Véhicule de service</span>
+<p class="font-label-lg text-label-lg font-semibold text-white">Peugeot Partner Tepee</p>
+<span class="text-[11px] text-[#A0AEC0] font-label-sm">1.6 HDi • Flotte Utilitaires</span>
+</div>
+<!-- Stylized Authentic Tunisian License Plate (Black background, crisp white font, Arabic calligraphic "تونس") -->
+<div class="inline-flex items-center bg-[#111111] text-white border-2 border-[#333333] rounded-md px-3 py-1 shadow-inner select-none font-mono">
+<span class="text-[16px] font-bold tracking-widest text-white">245</span>
+<span class="mx-2 font-plate-arabic text-[15px] font-bold text-white px-1 leading-none">تونس</span>
+<span class="text-[16px] font-bold tracking-widest text-white">8912</span>
+</div>
+</div>
+<!-- Bottom micro-badge: 100% Employeur -->
+<div class="flex items-center space-x-2 pt-1 text-emerald-400">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-normal text-secondary-fixed">
+              Prise en charge 100% Employeur (Zéro avance conducteur)
+            </span>
+</div>
+</div>
+<!-- 5. High-Contrast QR Code / Optical Reader Section (Authentic Wallet Layout) -->
+<div class="bg-white text-primary p-5 text-center flex flex-col items-center justify-center relative">
+<!-- Subtle cut-out notches on card sides for ticket feel -->
+<div class="absolute -top-3 -left-3 w-6 h-6 rounded-full bg-[#1A1C1E]"></div>
+<div class="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-[#1A1C1E]"></div>
+<div class="w-full flex items-center justify-between pb-2 border-b border-gray-100 mb-3 text-[12px] font-label-md text-on-surface-variant">
+<span class="flex items-center gap-1 font-semibold text-[#0A2540]">
+<span class="material-symbols-outlined text-[16px] text-secondary">qr_code_2</span>
+              Borne Automatique &amp; Station-Service
+            </span>
+<span class="text-[11px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full font-bold">Code Actif</span>
+</div>
+<!-- QR Code Vector / Visual Generator Simulation with embedded wash logo -->
+<div class="relative p-2.5 bg-white border border-gray-200 rounded-2xl shadow-sm inline-block">
+<svg class="w-48 h-48" fill="none" viewbox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+<!-- Background -->
+<rect fill="#FFFFFF" height="160" width="160"></rect>
+<!-- Corner 1: Top-Left Finder -->
+<rect fill="#0A2540" height="36" rx="4" width="36" x="10" y="10"></rect>
+<rect fill="#FFFFFF" height="24" rx="2" width="24" x="16" y="16"></rect>
+<rect fill="#0A2540" height="12" width="12" x="22" y="22"></rect>
+<!-- Corner 2: Top-Right Finder -->
+<rect fill="#0A2540" height="36" rx="4" width="36" x="114" y="10"></rect>
+<rect fill="#FFFFFF" height="24" rx="2" width="24" x="120" y="16"></rect>
+<rect fill="#0A2540" height="12" width="12" x="126" y="22"></rect>
+<!-- Corner 3: Bottom-Left Finder -->
+<rect fill="#0A2540" height="36" rx="4" width="36" x="10" y="114"></rect>
+<rect fill="#FFFFFF" height="24" rx="2" width="24" x="16" y="120"></rect>
+<rect fill="#0A2540" height="12" width="12" x="22" y="126"></rect>
+<!-- Synthetic QR Grid Matrices (Clean, balanced) -->
+<!-- Top-to-center tracks -->
+<rect fill="#0A2540" height="6" width="6" x="52" y="12"></rect>
+<rect fill="#0A2540" height="6" width="12" x="64" y="12"></rect>
+<rect fill="#0A2540" height="6" width="6" x="82" y="12"></rect>
+<rect fill="#0A2540" height="6" width="14" x="94" y="12"></rect>
+<rect fill="#0A2540" height="6" width="12" x="52" y="24"></rect>
+<rect fill="#0A2540" height="6" width="6" x="70" y="24"></rect>
+<rect fill="#0A2540" height="6" width="18" x="82" y="24"></rect>
+<rect fill="#0A2540" height="6" width="6" x="52" y="36"></rect>
+<rect fill="#0A2540" height="6" width="12" x="64" y="36"></rect>
+<rect fill="#0A2540" height="6" width="6" x="88" y="36"></rect>
+<rect fill="#0A2540" height="6" width="8" x="100" y="36"></rect>
+<!-- Left mid -->
+<rect fill="#0A2540" height="12" width="6" x="12" y="52"></rect>
+<rect fill="#0A2540" height="6" width="12" x="24" y="52"></rect>
+<rect fill="#0A2540" height="6" width="6" x="30" y="64"></rect>
+<rect fill="#0A2540" height="6" width="18" x="12" y="76"></rect>
+<rect fill="#0A2540" height="6" width="12" x="36" y="76"></rect>
+<rect fill="#0A2540" height="6" width="6" x="12" y="88"></rect>
+<rect fill="#0A2540" height="6" width="12" x="24" y="88"></rect>
+<rect fill="#0A2540" height="6" width="18" x="12" y="100"></rect>
+<!-- Center mid details -->
+<rect fill="#0A2540" height="6" width="18" x="52" y="52"></rect>
+<rect fill="#0A2540" height="6" width="6" x="76" y="52"></rect>
+<rect fill="#0A2540" height="6" width="18" x="88" y="52"></rect>
+<rect fill="#0A2540" height="12" width="6" x="52" y="64"></rect>
+<rect fill="#0A2540" height="6" width="12" x="64" y="70"></rect>
+<rect fill="#0A2540" height="6" width="12" x="82" y="64"></rect>
+<!-- Center Car Wash Emblem Logo Pill in QR Code -->
+<rect fill="#0A2540" height="36" rx="8" width="36" x="62" y="62"></rect>
+<circle cx="80" cy="80" fill="#00D4B2" r="14"></circle>
+<path d="M74 81C74 77.6863 76.6863 75 80 75C83.3137 75 86 77.6863 86 81C86 84.3137 83.3137 87 80 87C76.6863 87 74 84.3137 74 81Z" fill="#0A2540"></path>
+<path d="M80 72L82.5 75.5H77.5L80 72Z" fill="#0A2540"></path>
+<!-- Right mid -->
+<rect fill="#0A2540" height="6" width="18" x="114" y="52"></rect>
+<rect fill="#0A2540" height="6" width="12" x="138" y="52"></rect>
+<rect fill="#0A2540" height="12" width="6" x="120" y="64"></rect>
+<rect fill="#0A2540" height="6" width="18" x="132" y="64"></rect>
+<rect fill="#0A2540" height="6" width="12" x="114" y="82"></rect>
+<rect fill="#0A2540" height="6" width="18" x="132" y="82"></rect>
+<rect fill="#0A2540" height="12" width="6" x="120" y="94"></rect>
+<!-- Bottom right area -->
+<rect fill="#0A2540" height="6" width="18" x="52" y="114"></rect>
+<rect fill="#0A2540" height="12" width="6" x="76" y="114"></rect>
+<rect fill="#0A2540" height="6" width="18" x="88" y="114"></rect>
+<rect fill="#0A2540" height="6" width="6" x="114" y="114"></rect>
+<rect fill="#0A2540" height="6" width="12" x="126" y="114"></rect>
+<rect fill="#0A2540" height="6" width="6" x="144" y="114"></rect>
+<rect fill="#0A2540" height="12" width="6" x="52" y="126"></rect>
+<rect fill="#0A2540" height="6" width="18" x="64" y="132"></rect>
+<rect fill="#0A2540" height="6" width="12" x="88" y="126"></rect>
+<rect fill="#0A2540" height="6" width="18" x="120" y="126"></rect>
+<rect fill="#0A2540" height="6" width="18" x="52" y="144"></rect>
+<rect fill="#0A2540" height="6" width="12" x="76" y="144"></rect>
+<rect fill="#0A2540" height="6" width="12" x="94" y="144"></rect>
+<rect fill="#0A2540" height="6" width="6" x="114" y="144"></rect>
+<rect fill="#0A2540" height="6" width="24" x="126" y="144"></rect>
+</svg>
+</div>
+<!-- Code Identifier & Usage guidance -->
+<div class="mt-3">
+<span class="font-mono text-headline-sm text-[16px] font-bold tracking-wider text-primary">
+              WN-FLT-8912-2024
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-[280px] mx-auto mt-1 leading-snug">
+              Présentez ce QR Code ou validez par NFC sans contact sur borne partenaire WashNow
+            </p>
+</div>
+<!-- Bottom Action within Code box -->
+<div class="mt-3 pt-2.5 border-t border-gray-100 w-full flex items-center justify-around text-[13px] font-medium text-secondary">
+<button class="flex items-center space-x-1.5 py-1 px-2.5 rounded-lg hover:bg-secondary-container/20 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">fullscreen</span>
+<span class="font-label-md">Plein écran</span>
+</button>
+<div class="h-3 w-px bg-gray-200"></div>
+<button class="flex items-center space-x-1.5 py-1 px-2.5 rounded-lg hover:bg-secondary-container/20 active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+<span class="font-label-md">Actualiser le code</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 6. Google Wallet Quick Action Chips (Horizontal Material Scroll) -->
+<div class="w-full flex items-center space-x-2 overflow-x-auto py-1 no-scrollbar">
+<a class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-full bg-[#2A2D32] border border-[#3E4247] text-[#E2E2E6] hover:bg-[#35393F] active:scale-95 transition whitespace-nowrap text-label-md font-label-md font-medium shadow-sm" href="#">
+<span class="material-symbols-outlined text-secondary-fixed text-[18px]">open_in_new</span>
+<span>Ouvrir l'application</span>
+</a>
+<a class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-full bg-[#2A2D32] border border-[#3E4247] text-[#E2E2E6] hover:bg-[#35393F] active:scale-95 transition whitespace-nowrap text-label-md font-label-md font-medium shadow-sm" href="#">
+<span class="material-symbols-outlined text-secondary-fixed text-[18px]">directions</span>
+<span>Itinéraire stations (28)</span>
+</a>
+<a class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-full bg-[#2A2D32] border border-[#3E4247] text-[#E2E2E6] hover:bg-[#35393F] active:scale-95 transition whitespace-nowrap text-label-md font-label-md font-medium shadow-sm" href="#pass-details">
+<span class="material-symbols-outlined text-secondary-fixed text-[18px]">info</span>
+<span>Détails &amp; Conditions</span>
+</a>
+</div>
+<!-- 7. Native Google Wallet Pass Details Section (Material 3 Expandable List) -->
+<section class="w-full bg-[#23262A] rounded-[20px] p-5 border border-[#34383D] space-y-4" id="pass-details">
+<div class="flex items-center justify-between border-b border-[#34383D] pb-3">
+<h2 class="font-headline-sm text-[16px] font-semibold text-white tracking-tight flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]">badge</span>
+            Détails du Pass Flotte Entreprise
+          </h2>
+<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-label-md font-semibold">
+            Actif &amp; Synchronisé
+          </span>
+</div>
+<!-- Detail Item 1: Réseau Agréé -->
+<div class="flex items-start space-x-3.5 pt-1">
+<div class="w-9 h-9 rounded-xl bg-[#2D3136] flex items-center justify-center text-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[20px]">store</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-white">Réseau Partenaire Agréé</span>
+<span class="font-label-sm text-[11px] text-secondary-fixed font-semibold">Grand Tunis</span>
+</div>
+<p class="font-body-sm text-[13px] text-[#A0A5AA] mt-0.5 leading-snug">
+              Valable dans 28 stations certifiées WashNow (AutoClean La Marsa, TotalEnergies Lac 2, Shell Les Berges, Eni Ariana, Agil Megrine).
+            </p>
+</div>
+</div>
+<!-- Detail Item 2: Modalité Fiscale & Facturation -->
+<div class="flex items-start space-x-3.5 pt-2 border-t border-[#34383D]">
+<div class="w-9 h-9 rounded-xl bg-[#2D3136] flex items-center justify-center text-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-white">Facturation Centralisée &amp; TVA</span>
+<span class="font-mono text-[11px] text-[#C4C7C5]">TVA 19%</span>
+</div>
+<p class="font-body-sm text-[13px] text-[#A0A5AA] mt-0.5 leading-snug">
+              Décompte mensuel groupé adressé directement à la direction financière de Ben Salem Consulting SARL. Justificatif fiscal déductible.
+            </p>
+</div>
+</div>
+<!-- Detail Item 3: Assistance Conducteur 24/7 -->
+<div class="flex items-start space-x-3.5 pt-2 border-t border-[#34383D]">
+<div class="w-9 h-9 rounded-xl bg-[#2D3136] flex items-center justify-center text-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[20px]">support_agent</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-white">Support Conducteur Borne 24/7</span>
+<a class="font-label-sm text-[11px] text-secondary-fixed font-bold underline" href="tel:+21671000000">+216 71 000 000</a>
+</div>
+<p class="font-body-sm text-[13px] text-[#A0A5AA] mt-0.5 leading-snug">
+              Déblocage à distance immédiat en cas d'anomalie de lecture de buse ou de sas automatique.
+            </p>
+</div>
+</div>
+<!-- Detail Item 4: Sécurité & Validité -->
+<div class="flex items-start space-x-3.5 pt-2 border-t border-[#34383D]">
+<div class="w-9 h-9 rounded-xl bg-[#2D3136] flex items-center justify-center text-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-white">Sécurité Google Pay / NFC</span>
+<span class="font-label-sm text-[11px] text-[#C4C7C5]">Tokenisé</span>
+</div>
+<p class="font-body-sm text-[13px] text-[#A0A5AA] mt-0.5 leading-snug">
+              L'immatriculation du véhicule est vérifiée automatiquement par caméra OCR à l'entrée du sas de lavage.
+            </p>
+</div>
+</div>
+</section>
+<!-- 8. Native Google Wallet Pass Preferences & Disclaimers -->
+<section class="w-full space-y-2 pt-2 pb-4">
+<!-- Settings Toggle Card -->
+<div class="w-full bg-[#23262A] rounded-[18px] p-4 border border-[#34383D] flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<span class="material-symbols-outlined text-[#C4C7C5] text-[20px]">notifications_active</span>
+<div>
+<span class="font-label-md text-label-md font-medium text-white block">Notifications de solde et borne</span>
+<span class="font-label-sm text-[11px] text-[#9A9FA5]">Alertes de proximité et rapport post-lavage</span>
+</div>
+</div>
+<!-- Material 3 Toggle Switch UI -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-[#3E4247] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary-fixed peer-checked:after:bg-[#002019]"></div>
+</label>
+</div>
+<!-- Google Wallet Secondary Option Links -->
+<div class="px-2 pt-2 space-y-3">
+<button class="w-full py-3 rounded-xl bg-transparent hover:bg-white/5 text-left flex items-center justify-between text-[#C4C7C5] text-label-md transition" type="button">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[19px]">help_outline</span>
+              Comment utiliser ce pass sur les bornes WashNow ?
+            </span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<button class="w-full py-2.5 rounded-xl bg-transparent hover:bg-red-500/10 text-left flex items-center space-x-2 text-rose-400 text-label-md transition px-2" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_outline</span>
+<span>Retirer ce pass de Google Wallet</span>
+</button>
+</div>
+<!-- Google Legal Microcopy -->
+<div class="px-3 pt-3 text-center">
+<p class="font-label-sm text-[11px] text-[#767A80] leading-normal">
+            Fourni par WashNow SAS pour Ben Salem Consulting SARL.<br/>
+            Google Wallet est une marque déposée de Google LLC.
+          </p>
+</div>
+</section>
+</main>
+<!-- Android 3-Button Navigation / Home Gesture Bar Bar at Bottom -->
+<div class="w-full h-8 flex items-center justify-center mt-auto select-none">
+<div class="w-32 h-1 bg-white/30 rounded-full"></div>
+</div>
+</div>
+<script>
+    // Micro-interaction for feedback
+    document.addEventListener('DOMContentLoaded', () => {
+      const fullscreenBtn = document.querySelector('button:has(span:contains("Plein écran"))');
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', () => {
+          alert('Mode présentation QR Code plein écran pour lecteur de borne WashNow.');
+        });
+      }
+    });
+  </script>
+</body></html>

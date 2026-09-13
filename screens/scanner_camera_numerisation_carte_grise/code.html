@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html class="light" dir="ltr" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>WashNow - Scanner Carte Grise Tunisienne</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#43474d",
+            "secondary": "#006b59",
+            "inverse-primary": "#b0c8eb",
+            "on-background": "#0b1c30",
+            "primary-container": "#0a2540",
+            "on-primary-container": "#768dad",
+            "surface-tint": "#49607e",
+            "on-secondary-fixed-variant": "#005142",
+            "on-error": "#ffffff",
+            "surface-variant": "#d3e4fe",
+            "outline": "#74777e",
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-fixed": "#001f26",
+            "error": "#ba1a1a",
+            "on-secondary-container": "#00725f",
+            "secondary-container": "#55fcd8",
+            "on-primary-fixed": "#001c37",
+            "outline-variant": "#c4c6ce",
+            "inverse-on-surface": "#eaf1ff",
+            "secondary-fixed-dim": "#27dfbc",
+            "surface-container-high": "#dce9ff",
+            "surface-container-highest": "#d3e4fe",
+            "surface-bright": "#f8f9ff",
+            "on-error-container": "#93000a",
+            "tertiary-container": "#002830",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#55fcd8",
+            "background": "#f8f9ff",
+            "primary-fixed-dim": "#b0c8eb",
+            "on-secondary-fixed": "#002019",
+            "inverse-surface": "#213145",
+            "tertiary": "#001115",
+            "surface": "#f8f9ff",
+            "on-surface": "#0b1c30",
+            "on-primary-fixed-variant": "#314865",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#0098b2",
+            "surface-container": "#e5eeff",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "primary-fixed": "#d2e4ff",
+            "on-primary": "#ffffff",
+            "surface-container-low": "#eff4ff",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "tertiary-fixed": "#acedff",
+            "primary": "#000f22"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter-tablet": "1.5rem",
+            "gutter-mobile": "1rem",
+            "margin-tablet": "2rem",
+            "section-gap": "3rem",
+            "gap-xs": "0.25rem",
+            "gutter-desktop": "2rem",
+            "touch-min": "3rem",
+            "gap-sm": "0.5rem",
+            "gap-md": "1rem",
+            "gap-lg": "1.5rem",
+            "gap-xl": "2rem",
+            "margin-mobile": "1rem",
+            "margin-desktop": "3rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Outfit"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "currency-display": ["Outfit"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Outfit"],
+            "headline-sm": ["Outfit"],
+            "display-lg": ["Outfit"],
+            "headline-md": ["Outfit"]
+          },
+          "fontSize": {
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Radar/Scanline Animation */
+    @keyframes scanline {
+      0% { transform: translateY(0%); opacity: 0.2; }
+      50% { opacity: 0.9; }
+      100% { transform: translateY(220px); opacity: 0.2; }
+    }
+    .scanner-beam {
+      animation: scanline 2.8s ease-in-out infinite alternate;
+    }
+
+    /* Pulse Glow */
+    @keyframes cyanPulse {
+      0%, 100% { box-shadow: 0 0 15px rgba(85, 252, 216, 0.4), inset 0 0 15px rgba(85, 252, 216, 0.2); }
+      50% { box-shadow: 0 0 28px rgba(85, 252, 216, 0.7), inset 0 0 25px rgba(85, 252, 216, 0.35); }
+    }
+    .hud-glow {
+      animation: cyanPulse 2.4s infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-primary text-on-surface antialiased overflow-x-hidden select-none min-h-screen">
+<!-- ========================================== -->
+<!-- FULLSCREEN CAMERA SCANNER VIEWPORT (HUD)    -->
+<!-- ========================================== -->
+<div class="relative w-full h-screen max-w-md mx-auto overflow-hidden flex flex-col justify-between bg-primary">
+<!-- Realistic Camera Background Feed Simulation -->
+<div class="absolute inset-0 z-0 overflow-hidden">
+<div class="w-full h-full bg-cover bg-center scale-105 filter brightness-75 contrast-125" data-alt="A clean, professional first-person camera viewfinder looking down onto a wooden desk surface with a Tunisian vehicle registration card document placed in bright ambient daylight. The scene showcases modern automotive service mobile camera precision with ultra-sharp details, subtle atmospheric blue light reflections, and clear document outlines designed for high-accuracy OCR optical scanning." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBEgQ68uN87fXdOmtGcIJgYSgQOzR5iYKxglRfbA0DdL-TikCDUna4imI_De4OW5axWx6qFb1zvvrZZLLbARnOusiKaxSypewg54Dq8t-iPYNWDLtPeDlCLglG5nu9XmVFRenpkSyUuzWmBRU4EHpZrKk0HDmLB6sPYtt9GhlBumilxmhwGQYsTxSzjJj15xJwtJfDu57G9Fe15V7ZMc0QtQCiURtGhdkg6LAm53tR1fAbrb0S-WPHO')">
+</div>
+<!-- Semi-Transparent Dark Mask for Focusing the Viewfinder -->
+<div class="absolute inset-0 bg-primary/75 backdrop-blur-[2px]"></div>
+</div>
+<!-- Top HUD App Bar (Shared Components Inspired) -->
+<header class="relative z-30 pt-4 px-margin-mobile pb-2 flex flex-col gap-3">
+<div class="flex items-center justify-between h-touch-min">
+<!-- Close / Cancel Subflow -->
+<button aria-label="Fermer le scanner" class="w-10 h-10 rounded-full bg-surface/10 backdrop-blur-md border border-outline-variant/30 flex items-center justify-center text-surface hover:bg-surface/20 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-surface" data-icon="close">close</span>
+</button>
+<!-- Center Dynamic Title & Precision Badge -->
+<div class="flex flex-col items-center text-center">
+<div class="flex items-center gap-1.5">
+<span class="inline-block w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+<h1 class="font-headline-sm text-headline-sm font-bold text-surface tracking-tight">Carte Grise</h1>
+</div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary-fixed-dim">OCR Haute Précision • Certifié</span>
+</div>
+<!-- Utility Toggles: Flash & Alignment Help -->
+<div class="flex items-center gap-2">
+<button class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center shadow-lg active:scale-95 transition-transform" id="flashToggle" title="Flash activé">
+<span class="material-symbols-outlined text-[20px]" data-icon="flash_on">flash_on</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface/10 backdrop-blur-md border border-outline-variant/30 flex items-center justify-center text-surface hover:bg-surface/20 active:scale-95 transition-transform" title="Guide d'assistance">
+<span class="material-symbols-outlined text-[20px]" data-icon="help_outline">help_outline</span>
+</button>
+</div>
+</div>
+<!-- Toggle Mode Switcher: Plaque vs Carte Grise -->
+<div class="w-full bg-primary-container/80 backdrop-blur-md p-1 rounded-xl border border-surface-container/20 flex items-center">
+<!-- Tab 1: Plaque (Inactive) -->
+<button class="flex-1 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 text-on-primary-container hover:text-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="pin">pin</span>
+<span>Plaque d'immatriculation</span>
+</button>
+<!-- Tab 2: Carte Grise (ACTIVE) -->
+<button class="flex-1 py-2 px-3 rounded-lg bg-surface text-primary shadow-sm font-label-md text-label-md font-bold flex items-center justify-center gap-1.5 border border-secondary-fixed/50">
+<span class="material-symbols-outlined text-secondary text-[18px]" data-icon="description">description</span>
+<span>Carte Grise</span>
+<span class="text-[11px] font-bold text-secondary ml-0.5 px-1 py-0.5 bg-secondary-container/30 rounded">بطاقة رمادية</span>
+</button>
+</div>
+</header>
+<!-- Center HUD Viewfinder Area -->
+<main class="relative z-20 flex-1 flex flex-col items-center justify-center px-4 -mt-3">
+<!-- Top Status Banner above Viewfinder -->
+<div class="mb-3 px-3.5 py-1.5 rounded-full bg-primary-container/90 border border-secondary-fixed/40 backdrop-blur-md flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-secondary-fixed text-[16px]" data-icon="check_circle">check_circle</span>
+<span class="font-label-sm text-label-sm text-surface tracking-wide">
+          Document détecté • Éclairage optimal • <strong class="text-secondary-fixed font-bold">99.8% netteté</strong>
+</span>
+</div>
+<!-- TUNISIAN CARTE GRISE VIEWFINDER FRAME -->
+<div class="relative w-full aspect-[1.52/1] max-w-[340px] rounded-2xl border-2 border-secondary-fixed/60 hud-glow overflow-hidden bg-primary-container/20 backdrop-blur-[1px]">
+<!-- Corner Targeting Brackets -->
+<div class="absolute top-2 left-2 w-5 h-5 border-t-4 border-l-4 border-secondary-fixed rounded-tl-sm"></div>
+<div class="absolute top-2 right-2 w-5 h-5 border-t-4 border-r-4 border-secondary-fixed rounded-tr-sm"></div>
+<div class="absolute bottom-2 left-2 w-5 h-5 border-b-4 border-l-4 border-secondary-fixed rounded-bl-sm"></div>
+<div class="absolute bottom-2 right-2 w-5 h-5 border-b-4 border-r-4 border-secondary-fixed rounded-br-sm"></div>
+<!-- Laser / OCR Scanning Horizontal Beam -->
+<div class="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-secondary-fixed to-transparent scanner-beam z-10 shadow-[0_0_12px_#55fcd8]"></div>
+<!-- Simulated Document Interior Target Fields (Tunisian Certificat d'immatriculation) -->
+<div class="p-3.5 w-full h-full flex flex-col justify-between text-[11px] text-surface/75 pointer-events-none">
+<!-- Header zone: République Tunisienne / الجمهورية التونسية -->
+<div class="flex justify-between items-center border-b border-surface/20 pb-1">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded bg-secondary-fixed/20 border border-secondary-fixed text-secondary-fixed font-bold text-[10px]">RÉPUBLIQUE TUNISIENNE</span>
+</div>
+<span class="text-secondary-fixed font-bold text-[11px]" dir="rtl">الجمهورية التونسية</span>
+</div>
+<!-- Mid Field Matches (Highlighted with Neon Boxes) -->
+<div class="grid grid-cols-2 gap-2 my-auto">
+<!-- Registration Match Box -->
+<div class="p-1.5 rounded-lg border border-secondary-fixed/80 bg-secondary-container/10 backdrop-blur-xs flex flex-col">
+<span class="text-[9px] text-secondary-fixed-dim uppercase tracking-wider font-semibold">N° IMMATRICULATION</span>
+<div class="flex items-center justify-between font-currency-display text-surface font-bold text-[15px] tracking-tight">
+<span>218</span>
+<span class="text-secondary-fixed text-[13px] px-1 font-body-sm">تونس</span>
+<span>5420</span>
+</div>
+</div>
+<!-- Chassis / VIN Field Box -->
+<div class="p-1.5 rounded-lg border border-surface/30 bg-primary/40 flex flex-col">
+<span class="text-[9px] text-outline-variant uppercase tracking-wider font-semibold">N° DE SÉRIE / VIN</span>
+<span class="font-body-sm text-surface font-semibold tracking-wider text-[11px]">WVWZZZCDZNW04...</span>
+</div>
+<!-- Marque & Genre Match Box -->
+<div class="p-1.5 rounded-lg border border-surface/30 bg-primary/40 flex flex-col">
+<span class="text-[9px] text-outline-variant uppercase tracking-wider font-semibold">MARQUE &amp; MODÈLE</span>
+<span class="font-headline-sm text-surface font-semibold text-[11px] truncate">VOLKSWAGEN Golf 8</span>
+</div>
+<!-- Energy & Puissance Match Box -->
+<div class="p-1.5 rounded-lg border border-surface/30 bg-primary/40 flex flex-col">
+<span class="text-[9px] text-outline-variant uppercase tracking-wider font-semibold">PUISSANCE / ÉNERGIE</span>
+<span class="font-headline-sm text-secondary-fixed font-semibold text-[11px]">07 CV • Essence</span>
+</div>
+</div>
+<!-- Bottom Security Watermark / Code Bar Mock -->
+<div class="flex items-center justify-between pt-1 border-t border-surface/20 text-[9px] text-outline-variant">
+<span>CERTIFICAT D'IMMATRICULATION</span>
+<div class="flex items-center gap-1 text-secondary-fixed">
+<span class="material-symbols-outlined text-[12px]" data-icon="lock">lock</span>
+<span>CERTIFIÉ ATTT</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Instruction Helper Caption -->
+<p class="mt-3 text-center text-surface/90 font-body-sm text-body-sm max-w-[280px]">
+        Cadrez les 4 coins de votre carte grise dans le repère. Évitez les reflets directs.
+      </p>
+</main>
+<!-- ========================================== -->
+<!-- DYNAMIC INTERACTIVE OCR BOTTOM SHEET       -->
+<!-- ========================================== -->
+<div class="relative z-30 w-full bg-surface rounded-t-3xl shadow-2xl border-t border-outline-variant/30 flex flex-col max-h-[512px] overflow-hidden">
+<!-- Drag Handle -->
+<div class="w-full flex items-center justify-center pt-2.5 pb-1">
+<div class="w-12 h-1.5 rounded-full bg-outline-variant"></div>
+</div>
+<!-- Sheet Scrollable Canvas -->
+<div class="overflow-y-auto px-margin-mobile pb-6 pt-1 flex flex-col gap-3.5">
+<!-- OCR Success Banner -->
+<div class="p-3 rounded-2xl bg-secondary-container/30 border border-secondary/30 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-xl bg-secondary text-surface flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" data-icon="verified">verified</span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-body-md font-bold text-primary">Extraction OCR validée</span>
+<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-secondary/15 text-secondary">ATTT Conforme</span>
+</div>
+<p class="font-body-sm text-label-md text-on-surface-variant">Données du certificat numérisées sans erreur</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary" data-icon="task_alt">task_alt</span>
+</div>
+<!-- TUNISIAN LICENSE PLATE STYLING MODULE -->
+<div class="p-3 rounded-2xl bg-surface-container-low border border-outline-variant/50 flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Immatriculation Tunisienne</span>
+<span class="font-body-sm text-label-md text-on-surface-variant">Série ordinaire</span>
+</div>
+<!-- Milled Automotive Plate Component -->
+<div class="bg-primary text-surface px-3.5 py-1.5 rounded-xl border border-surface/20 shadow-md flex items-center gap-2">
+<span class="font-currency-display font-bold text-[19px] tracking-tight text-surface">218</span>
+<span class="font-headline-sm text-[16px] text-secondary-fixed font-bold px-1.5 border-x border-surface/30">تونس</span>
+<span class="font-currency-display font-bold text-[19px] tracking-tight text-surface">5420</span>
+</div>
+</div>
+<!-- BENTO DETAILS GRID: VEHICLE SPECIFICATIONS -->
+<div class="grid grid-cols-2 gap-2.5">
+<!-- Box 1: Make & Model (Full width on mobile or prominent) -->
+<div class="col-span-2 p-3 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]" data-icon="directions_car">directions_car</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm uppercase text-outline">Véhicule identifié</span>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold">VOLKSWAGEN Golf 8</h2>
+<span class="font-body-sm text-label-md text-on-surface-variant font-medium">1.5 eTSI • Berline Compacte</span>
+</div>
+</div>
+<span class="px-2 py-1 rounded-lg bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">VP</span>
+</div>
+<!-- Box 2: Fiscal Power & Energy -->
+<div class="p-3 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase">Carburant &amp; CV</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="local_gas_station">local_gas_station</span>
+</div>
+<div class="mt-1">
+<span class="font-headline-sm text-body-lg font-bold text-primary">07 CV</span>
+<p class="font-body-sm text-label-md text-on-surface-variant">Essence (Mild-Hybrid)</p>
+</div>
+</div>
+<!-- Box 3: 1st Circulation Date -->
+<div class="p-3 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-outline">
+<span class="font-label-sm text-label-sm uppercase">1ère Mise en circ.</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="calendar_today">calendar_today</span>
+</div>
+<div class="mt-1">
+<span class="font-headline-sm text-body-lg font-bold text-primary">14/03/2022</span>
+<p class="font-body-sm text-label-md text-secondary font-semibold">Document à jour</p>
+</div>
+</div>
+<!-- Box 4: VIN & Holder Security Masked -->
+<div class="col-span-2 p-3 rounded-2xl bg-surface-container-lowest border border-outline-variant/60 shadow-sm flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm uppercase text-outline">N° Châssis (VIN) &amp; Titulaire</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-body-md font-semibold text-primary tracking-wide">WVWZZZCDZNW04****</span>
+<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-secondary-container text-on-secondary-container">Vérifié</span>
+</div>
+<span class="font-body-sm text-label-sm text-outline">Titulaire extrait : <strong class="text-on-surface">TRABELSI S***</strong> (RGPD / Données protégées)</span>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95" title="Modifier le titulaire">
+<span class="material-symbols-outlined text-[18px]" data-icon="edit">edit</span>
+</button>
+</div>
+</div>
+<!-- Automatic Category Sizing WashNow Badge -->
+<div class="p-3 rounded-xl bg-surface-container-low border border-surface-variant flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]" data-icon="info">info</span>
+<p class="font-body-sm text-label-md text-on-surface-variant">
+            Gabarit détecté : <strong class="text-primary font-bold">Compacte (5 places)</strong>. Le tarif lavage de base s'appliquera automatiquement à vos réservations.
+          </p>
+</div>
+<!-- Call to Actions -->
+<div class="flex flex-col gap-2.5 pt-1">
+<!-- Primary CTA -->
+<button class="w-full h-touch-min rounded-xl bg-primary-container hover:bg-primary text-surface font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-all">
+<span>Confirmer et enregistrer la Golf 8</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<!-- Dual Secondary Actions -->
+<div class="grid grid-cols-2 gap-2.5">
+<button class="h-11 rounded-xl bg-surface border border-outline-variant text-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 hover:bg-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[18px]" data-icon="replay">replay</span>
+<span>Reprendre</span>
+</button>
+<button class="h-11 rounded-xl bg-surface border border-outline-variant text-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 hover:bg-surface-container active:scale-95 transition-all">
+<span class="material-symbols-outlined text-[18px]" data-icon="tune">tune</span>
+<span>Saisie manuelle</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline Interaction for Flash toggle and Tab states -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const flashBtn = document.getElementById('flashToggle');
+      let flashActive = true;
+
+      if (flashBtn) {
+        flashBtn.addEventListener('click', () => {
+          flashActive = !flashActive;
+          if (flashActive) {
+            flashBtn.className = "w-10 h-10 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center shadow-lg active:scale-95 transition-transform";
+            flashBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]" data-icon="flash_on">flash_on</span>';
+          } else {
+            flashBtn.className = "w-10 h-10 rounded-full bg-surface/10 backdrop-blur-md border border-outline-variant/30 flex items-center justify-center text-surface hover:bg-surface/20 active:scale-95 transition-transform";
+            flashBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]" data-icon="flash_off">flash_off</span>';
+          }
+        });
+      }
+    });
+  </script>
+</body></html>

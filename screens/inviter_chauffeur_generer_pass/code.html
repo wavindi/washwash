@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WashNow Pro - Inviter un Chauffeur &amp; Pass Flotte Digital</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary-fixed-variant": "#314865",
+            "tertiary-fixed": "#acedff",
+            "on-surface-variant": "#43474d",
+            "surface-bright": "#f8f9ff",
+            "primary-container": "#0a2540",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "on-secondary-fixed": "#002019",
+            "surface-container-high": "#dce9ff",
+            "error-container": "#ffdad6",
+            "surface-container": "#e5eeff",
+            "outline": "#74777e",
+            "on-surface": "#0b1c30",
+            "surface-tint": "#49607e",
+            "surface-variant": "#d3e4fe",
+            "tertiary": "#001115",
+            "primary-fixed-dim": "#b0c8eb",
+            "inverse-surface": "#213145",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#b0c8eb",
+            "on-background": "#0b1c30",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eaf1ff",
+            "secondary": "#006b59",
+            "secondary-fixed-dim": "#27dfbc",
+            "surface": "#f8f9ff",
+            "secondary-container": "#55fcd8",
+            "background": "#f8f9ff",
+            "surface-container-low": "#eff4ff",
+            "on-primary": "#ffffff",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "on-tertiary": "#ffffff",
+            "outline-variant": "#c4c6ce",
+            "tertiary-container": "#002830",
+            "on-tertiary-container": "#0098b2",
+            "primary": "#000f22",
+            "secondary-fixed": "#55fcd8",
+            "on-tertiary-fixed": "#001f26",
+            "error": "#ba1a1a",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#d3e4fe",
+            "primary-fixed": "#d2e4ff",
+            "on-primary-container": "#768dad",
+            "on-secondary-fixed-variant": "#005142",
+            "on-secondary": "#ffffff",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-container": "#00725f",
+            "on-primary-fixed": "#001c37"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-tablet": "2rem",
+            "touch-min": "3rem",
+            "gutter-desktop": "2rem",
+            "margin-desktop": "3rem",
+            "gutter-tablet": "1.5rem",
+            "gap-xl": "2rem",
+            "gap-lg": "1.5rem",
+            "section-gap": "3rem",
+            "gap-xs": "0.25rem",
+            "gap-sm": "0.5rem",
+            "gap-md": "1rem",
+            "margin-mobile": "1rem",
+            "gutter-mobile": "1rem"
+          },
+          "fontFamily": {
+            "headline-sm": ["Outfit"],
+            "label-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "display-lg": ["Outfit"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "currency-display": ["Outfit"],
+            "headline-md": ["Outfit"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Outfit"],
+            "headline-lg": ["Outfit"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .material-symbols-outlined.fill-icon {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Tunisian Authentic Plate Styling */
+    .plate-tn {
+      background: #11141a;
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      border: 1.5px solid #2d3748;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.15), 0 2px 4px rgba(0,0,0,0.3);
+      letter-spacing: 0.08em;
+    }
+    .plate-tn-arabic {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-primary-container text-on-surface antialiased min-h-screen relative flex flex-col justify-end items-center overflow-x-hidden p-0 sm:p-4">
+<!-- Desktop Backdrop Simulated Environment / Ambient Context -->
+<div class="fixed inset-0 bg-primary-container opacity-90 z-0 pointer-events-none flex flex-col justify-between p-6 hidden sm:flex">
+<div class="flex items-center justify-between text-on-primary opacity-60">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined">local_car_wash</span>
+<span class="font-headline-sm text-headline-sm font-bold">WashNow Pro Fleet</span>
+</div>
+<span class="font-body-sm text-body-sm">Console Gestion Entreprise • Ben Salem Consulting</span>
+</div>
+<div class="text-center text-inverse-primary opacity-40 font-body-sm">
+      Plateforme B2B Flotte Agréée WashNow Tunisie
+    </div>
+</div>
+<!-- Main Mobile Bottom Sheet / Modal Frame -->
+<div class="relative z-10 w-full max-w-lg bg-surface-container-lowest rounded-t-[28px] sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[830px]">
+<!-- Drag Handle and Header Bar -->
+<div class="sticky top-0 bg-surface-container-lowest/95 backdrop-blur-md z-30 pt-3 pb-3 px-5 border-b border-surface-container">
+<div class="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto mb-3"></div>
+<div class="flex items-start justify-between gap-3">
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-1">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-container text-secondary-container font-label-sm text-label-sm tracking-wider uppercase">
+<span class="material-symbols-outlined text-[13px] fill-icon">shield_person</span>
+              Flotte Pro B2B
+            </span>
+<span class="text-on-surface-variant font-body-sm text-body-sm truncate max-w-[190px]">
+              Ben Salem Consulting
+            </span>
+</div>
+<h1 class="font-headline-md text-headline-md text-primary tracking-tight">Inviter un Chauffeur</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pass Lavage Virtuel &amp; Autorisations dématérialisées</p>
+</div>
+<button aria-label="Fermer" class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- Scrollable Form Body -->
+<div class="overflow-y-auto px-4 sm:px-6 py-5 space-y-6 pb-28">
+<!-- Section 1: Informations du Collaborateur -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-variant text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold text-[17px]">1. Identité du Chauffeur</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-secondary-container bg-secondary-container/40 px-2 py-0.5 rounded">Requis</span>
+</div>
+<!-- Full Name -->
+<div class="space-y-1.5">
+<label class="block font-label-lg text-label-lg text-primary">Prénom &amp; Nom complet</label>
+<div class="relative">
+<input class="w-full h-touch-min px-4 pl-11 rounded-xl border border-outline-variant bg-surface text-primary font-body-md text-body-md focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30 transition-all outline-none" placeholder="ex: Karim Ben Amor" type="text" value="Anis Mansour"/>
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">person</span>
+</div>
+</div>
+<!-- Phone Number with Tunisian Prefix -->
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<label class="block font-label-lg text-label-lg text-primary">Téléphone mobile professionnel</label>
+<span class="font-label-sm text-label-sm text-secondary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">bolt</span> Envoi instantané
+            </span>
+</div>
+<div class="flex gap-2">
+<!-- Tunisian Dial Code Pill -->
+<div class="h-touch-min px-3 rounded-xl border border-outline-variant bg-surface-container flex items-center gap-2 text-primary font-label-lg text-label-lg select-none flex-shrink-0">
+<span aria-label="Drapeau Tunisie" class="text-base" role="img">🇹🇳</span>
+<span class="font-bold">+216</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</div>
+<!-- Phone Input -->
+<div class="relative flex-1">
+<input class="w-full h-touch-min px-4 rounded-xl border border-outline-variant bg-surface text-primary font-body-md text-body-md tracking-wider font-semibold focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30 transition-all outline-none" placeholder="XX XXX XXX" type="tel" value="98 420 115"/>
+<span class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[11px] font-label-sm text-secondary bg-secondary-fixed/50 px-2 py-0.5 rounded-full">
+                SMS / WhatsApp
+              </span>
+</div>
+</div>
+<p class="font-body-sm text-[12px] text-on-surface-variant">Un code magique d'accès au pass sera délivré sur ce numéro.</p>
+</div>
+<!-- Role Selector -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="space-y-1.5">
+<label class="block font-label-lg text-label-lg text-primary">Rôle opérationnel</label>
+<div class="relative">
+<select class="w-full h-touch-min pl-4 pr-10 rounded-xl border border-outline-variant bg-surface text-primary font-label-lg text-label-lg appearance-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30 transition-all outline-none">
+<option selected="">Commercial Terrain • Grand Tunis</option>
+<option>Technicien SAV &amp; Maintenance</option>
+<option>Livreur &amp; Logistique Flotte</option>
+<option>Cadre / Direction Générale</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Email (Optionnel) -->
+<div class="space-y-1.5">
+<label class="block font-label-lg text-label-lg text-primary">Email pro <span class="text-outline font-normal">(optionnel)</span></label>
+<input class="w-full h-touch-min px-4 rounded-xl border border-outline-variant bg-surface text-primary font-body-sm text-body-sm focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30 transition-all outline-none" placeholder="nom@entreprise.tn" type="email" value="a.mansour@bensalem-consulting.tn"/>
+</div>
+</div>
+</section>
+<!-- Section 2: Affectation du Véhicule de Flotte -->
+<section class="space-y-4 pt-2 border-t border-surface-container">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-variant text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">directions_car</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold text-[17px]">2. Affectation Véhicule</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">Parc: 12 Autos</span>
+</div>
+<!-- Selected Vehicle Card with Authentic Tunisian Plate -->
+<div class="p-3.5 rounded-2xl border-2 border-secondary-container/80 bg-surface-container-low relative shadow-sm">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary font-bold">
+<span class="material-symbols-outlined text-[14px] fill-icon">check_circle</span>
+                Véhicule sélectionné
+              </span>
+<h3 class="font-headline-sm text-[16px] text-primary font-bold">Citroën Berlingo Pro 1.6 HDi</h3>
+<p class="font-body-sm text-[13px] text-on-surface-variant">Fourgon Utilitaire • Rattaché Agence Lac 2</p>
+</div>
+<!-- Official Tunisian Plate Badge -->
+<div class="plate-tn px-3 py-1.5 rounded-lg flex items-center gap-2 select-none flex-shrink-0 shadow-inner">
+<span class="text-sm font-bold tracking-wider">238</span>
+<span class="plate-tn-arabic text-xs font-semibold px-1">تونس</span>
+<span class="text-sm font-bold tracking-wider">6140</span>
+</div>
+</div>
+<!-- Alternative Option Selector -->
+<div class="mt-3 pt-3 border-t border-outline-variant/30 flex items-center justify-between text-xs font-label-md">
+<button class="text-primary font-semibold hover:underline flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+              Changer de véhicule du parc
+            </button>
+<label class="flex items-center gap-1.5 cursor-pointer text-on-surface-variant hover:text-primary">
+<input class="w-4 h-4 rounded text-primary border-outline-variant focus:ring-secondary-container" type="checkbox"/>
+<span>Pass Nomade / Pool</span>
+</label>
+</div>
+</div>
+</section>
+<!-- Section 3: Règles, Plafonds & Quotas de Lavage Dématérialisés -->
+<section class="space-y-4 pt-2 border-t border-surface-container">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-variant text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold text-[17px]">3. Quota &amp; Plafonds Mensuels</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-medium">Facturation B2B</span>
+</div>
+<!-- Formula Cards / Quota Profiles -->
+<div class="space-y-2.5">
+<!-- Option 1: Selected Formule Nomade Pro -->
+<label class="block cursor-pointer">
+<input checked="" class="peer sr-only" name="quota_plan" type="radio" value="nomade_pro"/>
+<div class="p-3.5 rounded-xl border border-outline-variant bg-surface-container-lowest peer-checked:border-2 peer-checked:border-secondary-container peer-checked:bg-secondary-container/10 transition-all flex items-start gap-3 relative">
+<div class="w-5 h-5 rounded-full border-2 border-outline mt-0.5 flex items-center justify-center peer-checked:border-secondary peer-checked:bg-secondary text-white">
+<span class="material-symbols-outlined text-[14px] text-on-secondary font-bold">check</span>
+</div>
+<div class="flex-1 space-y-0.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-[15px] font-bold text-primary">Formule Nomade Pro</span>
+<span class="font-label-lg text-label-lg font-bold text-primary">60.000 DT <span class="text-xs font-normal text-on-surface-variant">/intervention</span></span>
+</div>
+<p class="font-body-sm text-[13px] text-on-surface-variant">2 Lavages Intégral (Intérieur + Extérieur) par mois calendaire.</p>
+<div class="flex items-center gap-2 pt-1 font-label-sm text-label-sm text-secondary">
+<span class="bg-surface-container px-2 py-0.5 rounded text-on-surface">Plafond total: 120 DT/mois</span>
+<span>• Validé comptabilité</span>
+</div>
+</div>
+</div>
+</label>
+<!-- Option 2: SAV / Chantier -->
+<label class="block cursor-pointer">
+<input class="peer sr-only" name="quota_plan" type="radio" value="sav_chantier"/>
+<div class="p-3.5 rounded-xl border border-outline-variant bg-surface-container-lowest peer-checked:border-2 peer-checked:border-secondary-container peer-checked:bg-secondary-container/10 transition-all flex items-start gap-3 relative">
+<div class="w-5 h-5 rounded-full border border-outline mt-0.5 flex items-center justify-center text-transparent">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<div class="flex-1 space-y-0.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-[15px] font-bold text-primary">Formule SAV / Chantiers</span>
+<span class="font-label-lg text-label-lg font-bold text-primary">40.000 DT <span class="text-xs font-normal text-on-surface-variant">/int.</span></span>
+</div>
+<p class="font-body-sm text-[13px] text-on-surface-variant">3 Lavages Express + Châssis haute pression / mois.</p>
+</div>
+</div>
+</label>
+<!-- Option 3: VIP Direction -->
+<label class="block cursor-pointer">
+<input class="peer sr-only" name="quota_plan" type="radio" value="vip_direction"/>
+<div class="p-3.5 rounded-xl border border-outline-variant bg-surface-container-lowest peer-checked:border-2 peer-checked:border-secondary-container peer-checked:bg-secondary-container/10 transition-all flex items-start gap-3 relative">
+<div class="w-5 h-5 rounded-full border border-outline mt-0.5 flex items-center justify-center text-transparent">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<div class="flex-1 space-y-0.5">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-[15px] font-bold text-primary">Accès Illimité VIP Prestige</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Direction</span>
+</div>
+<p class="font-body-sm text-[13px] text-on-surface-variant">Lavages &amp; Detailing illimités avec validation comptable prioritaire.</p>
+</div>
+</div>
+</label>
+</div>
+<!-- Geographic and Time Guardrails -->
+<div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/60 space-y-3">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">location_on</span>
+<span class="font-label-lg text-[13px] text-primary">Périmètre Agréé :</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-container/40 px-2 py-0.5 rounded-full font-bold">
+              Grand Tunis (28 Stations)
+            </span>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/30">
+<div class="space-y-0.5">
+<span class="font-label-lg text-[13px] text-primary block">Restriction Horaires de Travail</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant block">Du Lundi au Samedi (08h00 - 19h00)</span>
+</div>
+<!-- Custom Toggle -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- Section 4: Dynamic Preview of the Digital Fleet Pass -->
+<section class="space-y-3 pt-2 border-t border-surface-container">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-variant text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">contactless</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold text-[17px]">4. Aperçu du Pass Virtuel B2B</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-secondary-container bg-secondary-container/30 px-2 py-0.5 rounded flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[13px]">lock</span> Sécurisé NFC
+          </span>
+</div>
+<!-- Virtual Fintech Fleet Card (Navy / Cyan / Sapphire) -->
+<div class="relative w-full rounded-2xl bg-gradient-to-br from-[#0A2540] via-[#0D3156] to-[#001c37] p-5 text-white shadow-xl overflow-hidden border border-white/15">
+<!-- Background Ambient Glow -->
+<div class="absolute -right-10 -top-10 w-40 h-40 bg-secondary-container/20 rounded-full blur-2xl pointer-events-none"></div>
+<div class="absolute -left-10 -bottom-10 w-32 h-32 bg-secondary-fixed/15 rounded-full blur-xl pointer-events-none"></div>
+<!-- Card Header -->
+<div class="relative z-10 flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-container text-[24px]">local_car_wash</span>
+<div>
+<span class="font-headline-sm text-sm tracking-wider font-extrabold text-white block leading-none">WashNow</span>
+<span class="font-label-sm text-[9px] tracking-widest text-secondary-container uppercase font-bold">Business Pass</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20">
+<span class="material-symbols-outlined text-secondary-container text-[14px]">nfc</span>
+<span class="font-label-sm text-[10px] uppercase font-bold text-white">NFC PRO</span>
+</div>
+</div>
+<!-- Card Center: Chauffeur Name & Company -->
+<div class="relative z-10 grid grid-cols-3 gap-2 items-center mb-4">
+<div class="col-span-2">
+<span class="text-[10px] uppercase font-label-sm text-surface-variant/70 tracking-wider block">Bénéficiaire Chauffeur</span>
+<h4 class="font-headline-md text-[18px] font-bold text-white tracking-tight leading-tight">Anis Mansour</h4>
+<p class="text-[11px] font-body-sm text-secondary-container/90 truncate">Ben Salem Consulting SARL</p>
+<!-- Plaque Tunisiene Imbriquée dans le Pass -->
+<div class="mt-2.5 inline-flex items-center gap-1.5 bg-black/70 border border-white/30 rounded px-2 py-0.5 shadow-sm">
+<span class="text-xs font-bold text-white tracking-wider">238</span>
+<span class="text-[10px] font-bold text-slate-300">تونس</span>
+<span class="text-xs font-bold text-white tracking-wider">6140</span>
+</div>
+</div>
+<!-- Secured Dynamic QR Mockup -->
+<div class="flex flex-col items-center justify-center">
+<div class="w-16 h-16 bg-white rounded-lg p-1.5 shadow-md flex items-center justify-center relative">
+<!-- SVG Vector QR Code representation -->
+<svg class="w-full h-full text-primary" fill="currentColor" viewbox="0 0 24 24">
+<path d="M2 2h7v7H2V2zm2 2v3h3V4H4zm9-2h7v7h-7V2zm2 2v3h3V4h-3zM2 13h7v7H2v-7zm2 2v3h3v-3H4zm9 0h2v2h-2v-2zm4 0h3v2h-3v-2zm-4 4h3v3h-3v-3zm5 1h2v2h-2v-2zm-3-3h2v2h-2v-2zM5 5h1v1H5V5zm11 0h1v1h-1V5zM5 16h1v1H5v-1z"></path>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-4 h-4 bg-[#0a2540] rounded flex items-center justify-center text-secondary-container">
+<span class="material-symbols-outlined text-[10px]">shield</span>
+</div>
+</div>
+</div>
+<span class="text-[9px] text-white/70 font-label-sm mt-1 text-center">Borne &amp; TPE</span>
+</div>
+</div>
+<!-- Card Footer Quota Info -->
+<div class="relative z-10 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] font-label-md">
+<span class="text-surface-variant/90">Quota: <strong class="text-white">2 lavages/mois</strong></span>
+<span class="text-surface-variant/90">Plafond: <strong class="text-secondary-container">60.000 DT/lavage</strong></span>
+</div>
+</div>
+</section>
+<!-- Section 5: Méthode d'Envoi et Activation -->
+<section class="space-y-3 pt-2 border-t border-surface-container">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-variant text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">forward_to_inbox</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold text-[17px]">5. Canaux de Diffusion</h2>
+</div>
+</div>
+<div class="space-y-2">
+<!-- Canal SMS (Par Défaut) -->
+<label class="flex items-center justify-between p-3 rounded-xl border border-outline-variant bg-surface hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-secondary-container/30 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">sms</span>
+</div>
+<div>
+<span class="font-label-lg text-[14px] text-primary block">SMS avec Lien Magique WebApp</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant block">Accès en 1 clic sans téléchargement obligatoire</span>
+</div>
+</div>
+<input checked="" class="w-5 h-5 rounded text-secondary border-outline-variant focus:ring-secondary-container" type="checkbox"/>
+</label>
+<!-- Canal WhatsApp -->
+<label class="flex items-center justify-between p-3 rounded-xl border border-outline-variant bg-surface hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+</div>
+<div>
+<span class="font-label-lg text-[14px] text-primary block">Invitation WhatsApp Pro</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant block">Envoi QR Code haute résolution direct</span>
+</div>
+</div>
+<input checked="" class="w-5 h-5 rounded text-secondary border-outline-variant focus:ring-secondary-container" type="checkbox"/>
+</label>
+<!-- Notification Email -->
+<label class="flex items-center justify-between p-3 rounded-xl border border-outline-variant bg-surface hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-variant text-on-primary-fixed-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</div>
+<div>
+<span class="font-label-lg text-[14px] text-primary block">Fiche Pass &amp; Guide Station (PDF)</span>
+<span class="font-body-sm text-[12px] text-on-surface-variant block">Copié à la comptabilité de l'entreprise</span>
+</div>
+</div>
+<input class="w-5 h-5 rounded text-secondary border-outline-variant focus:ring-secondary-container" type="checkbox"/>
+</label>
+</div>
+<!-- Fiscal Note Box -->
+<div class="p-3.5 rounded-xl bg-surface-container/60 border border-outline-variant/40 flex items-start gap-2.5 mt-3">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">account_balance</span>
+<div class="space-y-0.5">
+<span class="font-label-lg text-[12px] text-primary font-bold block">Mentions de Déductibilité Fiscale</span>
+<p class="font-body-sm text-[11px] text-on-surface-variant leading-relaxed">
+              Dépenses consolidées et facturées à 30 jours net sur le Matricule Fiscal <strong class="text-primary">1458920/A/M/C/000</strong>. Déductibilité intégrale (TVA 19% conforme réglementation tunisienne).
+            </p>
+</div>
+</div>
+</section>
+</div>
+<!-- Sticky Bottom Action Bar -->
+<div class="sticky bottom-0 left-0 right-0 bg-surface-container-lowest/95 backdrop-blur-md border-t border-surface-container px-4 sm:px-6 py-3.5 shadow-lg z-30 flex flex-col gap-2">
+<!-- Main CTA Button -->
+<button class="w-full h-touch-min rounded-xl bg-primary-container text-white font-headline-sm text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-primary transition-all active:scale-[0.98] shadow-md group" type="button">
+<span class="material-symbols-outlined text-secondary-container group-hover:rotate-12 transition-transform">send_and_archive</span>
+<span>Générer le Pass &amp; Inviter Anis Mansour</span>
+</button>
+<!-- Secondary CTA -->
+<div class="flex items-center justify-between px-1">
+<button class="text-on-surface-variant font-label-md text-xs hover:text-primary transition-colors py-1 flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">bookmark_border</span>
+          Enregistrer le profil en brouillon
+        </button>
+<span class="text-[11px] font-label-sm text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] fill-icon">verified</span>
+          Pass Actif Immédiat
+        </span>
+</div>
+</div>
+</div>
+</body></html>

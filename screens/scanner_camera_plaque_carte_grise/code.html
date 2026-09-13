@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-surface" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>WashNow - Scanner Intelligent LAPI &amp; Carte Grise</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#b0c8eb",
+            "secondary-fixed-dim": "#27dfbc",
+            "on-background": "#0b1c30",
+            "on-secondary-fixed-variant": "#005142",
+            "on-primary-fixed": "#001c37",
+            "on-secondary": "#ffffff",
+            "secondary-container": "#55fcd8",
+            "tertiary-fixed": "#acedff",
+            "outline-variant": "#c4c6ce",
+            "secondary": "#006b59",
+            "on-error-container": "#93000a",
+            "secondary-fixed": "#55fcd8",
+            "surface-bright": "#f8f9ff",
+            "surface-tint": "#49607e",
+            "surface-container-highest": "#d3e4fe",
+            "tertiary-container": "#002830",
+            "on-secondary-container": "#00725f",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#001115",
+            "on-tertiary-container": "#0098b2",
+            "surface-dim": "#cbdbf5",
+            "inverse-surface": "#213145",
+            "inverse-on-surface": "#eaf1ff",
+            "on-primary-fixed-variant": "#314865",
+            "on-primary-container": "#768dad",
+            "error-container": "#ffdad6",
+            "primary-fixed": "#d2e4ff",
+            "on-surface": "#0b1c30",
+            "background": "#f8f9ff",
+            "on-secondary-fixed": "#002019",
+            "on-error": "#ffffff",
+            "primary-container": "#0a2540",
+            "on-surface-variant": "#43474d",
+            "outline": "#74777e",
+            "surface-variant": "#d3e4fe",
+            "surface-container-low": "#eff4ff",
+            "error": "#ba1a1a",
+            "surface": "#f8f9ff",
+            "primary": "#000f22",
+            "inverse-primary": "#b0c8eb",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#4cd7f6",
+            "on-tertiary-fixed-variant": "#004e5c",
+            "surface-container": "#e5eeff",
+            "on-primary": "#ffffff",
+            "surface-container-high": "#dce9ff",
+            "on-tertiary-fixed": "#001f26"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-desktop": "3rem",
+            "gap-xl": "2rem",
+            "margin-mobile": "1rem",
+            "gutter-mobile": "1rem",
+            "touch-min": "3rem",
+            "gutter-desktop": "2rem",
+            "gap-xs": "0.25rem",
+            "gap-md": "1rem",
+            "section-gap": "3rem",
+            "gap-sm": "0.5rem",
+            "gap-lg": "1.5rem",
+            "gutter-tablet": "1.5rem",
+            "margin-tablet": "2rem"
+          },
+          "fontFamily": {
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Outfit"],
+            "headline-lg-mobile": ["Outfit"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-md": ["Outfit"],
+            "currency-display": ["Outfit"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Outfit"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "display-lg": ["Outfit"],
+            "label-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "currency-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    @keyframes laserSweep {
+      0% {
+        top: 6%;
+        opacity: 0.2;
+      }
+      20% {
+        opacity: 1;
+      }
+      80% {
+        opacity: 1;
+      }
+      100% {
+        top: 92%;
+        opacity: 0.2;
+      }
+    }
+
+    .scanner-laser {
+      animation: laserSweep 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 1px rgba(85, 252, 216, 0.4), 0 0 20px rgba(85, 252, 216, 0.15);
+      }
+      50% {
+        box-shadow: 0 0 0 2px rgba(85, 252, 216, 0.8), 0 0 35px rgba(85, 252, 216, 0.35);
+      }
+    }
+
+    .reticle-glow {
+      animation: pulseGlow 2.8s infinite ease-in-out;
+    }
+
+    .scan-grid {
+      background-size: 24px 24px;
+      background-image: 
+        linear-gradient(to right, rgba(85, 252, 216, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(85, 252, 216, 0.05) 1px, transparent 1px);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="h-full bg-primary font-body-md text-on-surface antialiased overflow-hidden flex flex-col justify-between select-none">
+<!-- TOP APP BAR / BRAND HEADER SHELL (Shared Component Specification) -->
+<header class="bg-primary-container text-inverse-primary shadow-none docked full-width top w-full z-40">
+<div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-touch-min max-w-7xl mx-auto">
+<!-- Leading: Back / Close -->
+<button aria-label="Fermer" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-highest/10 hover:bg-surface-container-highest/20 text-inverse-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<!-- Central Headline & Subtitle -->
+<div class="text-center">
+<h1 class="text-headline-sm font-headline-sm font-bold text-inverse-primary flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]" data-icon="document_scanner">document_scanner</span>
+          WashNow Scanner
+        </h1>
+<p class="text-label-sm font-label-sm text-outline-variant">IA LAPI &amp; Auto-détection</p>
+</div>
+<!-- Trailing Action: Share / Info -->
+<div class="flex items-center gap-2">
+<button aria-label="Activer la torche" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-highest/10 hover:bg-surface-container-highest/20 text-inverse-primary active:scale-95 transition-transform duration-150" id="flashToggle" type="button">
+<span class="material-symbols-outlined" data-icon="flash_on">flash_on</span>
+</button>
+<button aria-label="Aide" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-highest/10 hover:bg-surface-container-highest/20 text-inverse-primary active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="info">info</span>
+</button>
+</div>
+</div>
+</header>
+<!-- MAIN SCANNER CAMERA VIEWPORT (Linear/Transactional Focused Journey) -->
+<main class="relative flex-1 w-full max-w-7xl mx-auto flex flex-col justify-between overflow-hidden">
+<!-- Background Camera Stream Simulation -->
+<div class="absolute inset-0 z-0 overflow-hidden bg-tertiary">
+<!-- Simulated Camera Live Feed (Tunisian street car detailing station) -->
+<img class="w-full h-full object-cover opacity-45 filter saturate-125 contrast-110" data-alt="High contrast view through a mobile camera lens aiming at the front bumper of a sleek modern automobile parked inside a clean, high-end vehicle detailing bay with soft overhead LED strip lighting and deep blue reflections reflecting the sapphire and cyan automotive utility design palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtBaZwtxV5Fwnm64anUPGY8pOBiAFB3ofXlugFvUgC79V3-A4iRFH5Ejp9hvKuag-jtE9Y3kiQskILDBqIz1cQSyNoZHB1EaOc8GEXseAq_FsapBaCkck-ns0EhsWm_JPRO2NuML4blNWJzglwoY39101Dcq9ftwTyiVdE9L2QW3C_3GRN9jRny9hpo5e9PYj_cmJcnF8wYUJhx4wV2aF3OxIuJ0yN7uoImA8eLJprBrjySnXC0f8D"/>
+<div class="absolute inset-0 bg-gradient-to-b from-primary via-transparent to-primary/90"></div>
+<div class="absolute inset-0 scan-grid pointer-events-none opacity-40"></div>
+</div>
+<!-- Mode Switcher Pill Segmented Control -->
+<div class="relative z-20 px-margin-mobile pt-3 pb-2 flex flex-col items-center">
+<div class="inline-flex p-1 rounded-full bg-primary-container/80 backdrop-blur-md border border-outline-variant/20 shadow-md">
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-md font-label-md transition-all shadow-sm" id="modePlate" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="pin">pin</span>
+<span>Plaque d'immatriculation</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 py-2 rounded-full text-inverse-primary/80 hover:text-inverse-primary text-label-md font-label-md transition-all" id="modeDocument" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="badge">badge</span>
+<span>Carte Grise</span>
+</button>
+</div>
+<!-- Instruction Status Tag -->
+<div class="mt-2.5 flex items-center gap-2 px-3 py-1 rounded-full bg-tertiary-container/80 backdrop-blur-md border border-secondary-fixed/30">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-fixed opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary-fixed"></span>
+</span>
+<span class="text-label-sm font-label-sm text-secondary-fixed tracking-wide">Détection LAPI active • Alignement 98%</span>
+</div>
+</div>
+<!-- CAMERA RETICLE / SCANNER TARGET ZONE -->
+<div class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 -mt-4">
+<div class="relative w-full max-w-sm aspect-[16/9] rounded-2xl border border-secondary-fixed/50 reticle-glow flex items-center justify-center overflow-hidden bg-primary-container/20 backdrop-blur-[2px]">
+<!-- Corner Brackets (Precision Milled Guides) -->
+<div class="absolute top-2 left-2 w-6 h-6 border-t-2 border-l-2 border-secondary-fixed rounded-tl-lg"></div>
+<div class="absolute top-2 right-2 w-6 h-6 border-t-2 border-r-2 border-secondary-fixed rounded-tr-lg"></div>
+<div class="absolute bottom-2 left-2 w-6 h-6 border-b-2 border-l-2 border-secondary-fixed rounded-bl-lg"></div>
+<div class="absolute bottom-2 right-2 w-6 h-6 border-b-2 border-r-2 border-secondary-fixed rounded-br-lg"></div>
+<!-- Animated Laser Line -->
+<div class="absolute w-full h-[2px] bg-gradient-to-r from-transparent via-secondary-fixed to-transparent scanner-laser shadow-[0_0_12px_#55fcd8] z-20"></div>
+<!-- Real-time Bounding Box over Tunisian Plate Simulation -->
+<div class="relative z-10 w-[88%] py-3 px-4 rounded-xl bg-primary/95 border-2 border-secondary-fixed shadow-2xl flex flex-col items-center gap-1.5">
+<!-- Bounding Confidence Label -->
+<div class="w-full flex justify-between items-center text-[10px] font-label-sm text-secondary-fixed">
+<span class="flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[12px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+              TUNISIE LAPI VERIFIED
+            </span>
+<span class="bg-secondary/40 px-1.5 py-0.5 rounded text-[9px] text-secondary-fixed">99.4% confiance</span>
+</div>
+<!-- Official Tunisian License Plate Frame [218 تونس 5420] -->
+<div class="w-full py-2 px-3 bg-black rounded-lg border-2 border-outline-variant/30 flex items-center justify-between font-bold text-white tracking-widest text-center shadow-inner">
+<span class="text-headline-sm font-headline-sm tracking-wider text-surface-container-lowest font-mono">218</span>
+<div class="flex flex-col items-center px-2">
+<span class="text-headline-sm font-headline-sm text-secondary-fixed font-sans leading-none">تونس</span>
+<span class="text-[9px] text-outline-variant uppercase tracking-tighter">TN</span>
+</div>
+<span class="text-headline-sm font-headline-sm tracking-wider text-surface-container-lowest font-mono">5420</span>
+</div>
+</div>
+<!-- Watermark / Scan Grid Center Mark -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
+<span class="material-symbols-outlined text-surface-container-highest text-5xl" data-icon="crop_free">crop_free</span>
+</div>
+</div>
+<p class="mt-3 text-label-sm font-label-sm text-surface-container-highest/70 text-center">
+        Maintenez la plaque stable au centre de la zone de visée
+      </p>
+</div>
+<!-- BOTTOM CONFIRMATION SHEET / INSTANT EXTRACT PREVIEW (Level 3 Elevation Drawer) -->
+<div class="relative z-30 bg-surface-container-lowest dark:bg-primary-container rounded-t-3xl shadow-2xl border-t border-outline-variant/20 px-margin-mobile md:px-margin-desktop pt-4 pb-6 transition-all duration-300">
+<!-- Drawer Pull Handle Indicator -->
+<div class="w-12 h-1.5 bg-outline-variant/40 rounded-full mx-auto mb-3"></div>
+<div class="flex flex-col gap-3">
+<!-- Detection Header & Status Banner -->
+<div class="flex items-center justify-between pb-2 border-b border-surface-container-high/40">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-secondary-container/40 flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[20px]" data-icon="directions_car">directions_car</span>
+</div>
+<div>
+<h2 class="text-label-lg font-label-lg text-primary dark:text-inverse-primary leading-tight">Véhicule identifié avec succès</h2>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Synchronisé avec le registre des immatriculations</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-label-sm font-label-sm border border-emerald-200">
+<span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            Certifié
+          </span>
+</div>
+<!-- Dynamic Extracted Car Bento Preview Card -->
+<div class="bg-surface-container-low dark:bg-surface-container/20 rounded-xl p-3 border border-outline-variant/30 flex items-center justify-between gap-3">
+<!-- Left: Car Details Extracted -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-headline-sm font-headline-sm text-primary dark:text-inverse-primary truncate">Volkswagen Golf 8</span>
+<span class="text-label-sm font-label-sm bg-surface-container-highest text-on-primary-fixed px-1.5 py-0.5 rounded">2022</span>
+</div>
+<div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-label-sm font-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="palette">palette</span>
+                Gris Dauphin
+              </span>
+<span class="flex items-center gap-1 font-mono text-[11px]">
+<span class="material-symbols-outlined text-[14px]" data-icon="qr_code_2">qr_code_2</span>
+                WVWZZZCDZMW****
+              </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="local_gas_station">local_gas_station</span>
+                Essence (6 CV)
+              </span>
+</div>
+</div>
+<!-- Right: Visual Badge Miniature of Verified Plate -->
+<div class="flex-shrink-0 bg-black text-white px-2.5 py-1 rounded-md border border-outline-variant/40 flex items-center gap-1.5 font-mono text-label-sm font-bold">
+<span>218</span>
+<span class="text-secondary-fixed text-[10px] font-sans">تونس</span>
+<span>5420</span>
+</div>
+</div>
+<!-- Notification Message Banner -->
+<div class="flex items-start gap-2 text-label-sm font-label-sm text-on-surface-variant px-1">
+<span class="material-symbols-outlined text-secondary text-[18px] flex-shrink-0 mt-0.5" data-icon="verified_user">verified_user</span>
+<span>Les caractéristiques de carrosserie et gabarit seront injectées dans votre profil pour calculer les tarifs exacts de lavage.</span>
+</div>
+<!-- Action Control Group -->
+<div class="mt-1 flex flex-col gap-2.5">
+<!-- Primary CTA Action (WashNow Button Specification) -->
+<button class="w-full h-touch-min rounded-xl bg-primary-container dark:bg-secondary-fixed text-on-primary dark:text-on-secondary-fixed flex items-center justify-center gap-2 text-label-lg font-label-lg font-bold shadow-md hover:bg-slate-900 active:scale-[0.98] transition-all" type="button">
+<span>Valider et enregistrer ce véhicule</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<!-- Auxiliary Tools: Gallery Upload & Manual Plate Entry -->
+<div class="grid grid-cols-2 gap-2">
+<button class="h-11 rounded-xl border border-outline-variant/40 bg-surface text-on-surface flex items-center justify-center gap-1.5 text-label-md font-label-md hover:bg-surface-container active:scale-[0.98] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="photo_library">photo_library</span>
+<span>Importer photo</span>
+</button>
+<button class="h-11 rounded-xl border border-outline-variant/40 bg-surface text-on-surface flex items-center justify-center gap-1.5 text-label-md font-label-md hover:bg-surface-container active:scale-[0.98] transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="keyboard">keyboard</span>
+<span>Saisie manuelle</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Interactive State Management (Vanillla JS) -->
+<script>
+    // Segmented Mode Switching
+    const modePlate = document.getElementById('modePlate');
+    const modeDocument = document.getElementById('modeDocument');
+    const flashToggle = document.getElementById('flashToggle');
+    let isFlashOn = false;
+
+    modePlate.addEventListener('click', () => {
+      modePlate.className = "flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-md font-label-md transition-all shadow-sm";
+      modeDocument.className = "flex items-center gap-1.5 px-4 py-2 rounded-full text-inverse-primary/80 hover:text-inverse-primary text-label-md font-label-md transition-all";
+    });
+
+    modeDocument.addEventListener('click', () => {
+      modeDocument.className = "flex items-center gap-1.5 px-4 py-2 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-md font-label-md transition-all shadow-sm";
+      modePlate.className = "flex items-center gap-1.5 px-4 py-2 rounded-full text-inverse-primary/80 hover:text-inverse-primary text-label-md font-label-md transition-all";
+    });
+
+    // Flashlight Toggle Simulation
+    flashToggle.addEventListener('click', () => {
+      isFlashOn = !isFlashOn;
+      if (isFlashOn) {
+        flashToggle.classList.add('bg-secondary-fixed', 'text-on-secondary-fixed');
+        flashToggle.classList.remove('bg-surface-container-highest/10', 'text-inverse-primary');
+      } else {
+        flashToggle.classList.remove('bg-secondary-fixed', 'text-on-secondary-fixed');
+        flashToggle.classList.add('bg-surface-container-highest/10', 'text-inverse-primary');
+      }
+    });
+  </script>
+</body></html>
