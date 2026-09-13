@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AppText, Badge, Button, Card, Grid, Heading, Metric, NavItem, PortalShell, SearchField, SectionTitle } from './components';
+import { AnimatedBar, AppText, Badge, Button, Card, Grid, Heading, Metric, NavItem, PortalShell, SearchField, SectionTitle } from './components';
 import { stations } from './data';
 import { colors, font } from './theme';
 import { Booking } from './types';
@@ -59,7 +59,7 @@ function Overview({ bookings, partners, onNavigate }: { bookings: Booking[]; par
     <View style={styles.twoColumns}>
       <Card style={{ flex: 1.35, minWidth: 310 }}>
         <SectionTitle title="Activité de la plateforme" subtitle="Réservations sur les 7 derniers jours" />
-        <View style={styles.bigChart}>{[54, 61, 70, 64, 83, 96, 76].map((value, index) => <View key={index} style={styles.chartColumn}><AppText style={styles.chartValue}>{Math.round(value * 9.8)}</AppText><View style={[styles.chartBar, { height: `${value}%` }]} /><AppText style={styles.day}>{['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][index]}</AppText></View>)}</View>
+        <View style={styles.bigChart}>{[54, 61, 70, 64, 83, 96, 76].map((value, index) => <View key={index} style={styles.chartColumn}><AppText style={styles.chartValue}>{Math.round(value * 9.8)}</AppText><AnimatedBar value={value} delay={index * 65} style={styles.chartBar} /><AppText style={styles.day}>{['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][index]}</AppText></View>)}</View>
       </Card>
       <Card style={{ flex: 0.8, minWidth: 280 }}>
         <SectionTitle title="Points d’attention" />

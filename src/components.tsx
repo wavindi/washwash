@@ -1,5 +1,7 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect, useRef } from 'react';
 import {
+  Animated,
+  Easing,
   Image,
   ImageSourcePropType,
   Pressable,
@@ -33,9 +35,64 @@ export function Heading({ children, size = 28, style }: { children: ReactNode; s
   return <Text style={[styles.heading, { fontSize: size, lineHeight: size * 1.18 }, style]}>{children}</Text>;
 }
 
+export function Entrance({ children, delay = 0, distance = 14, style }: { children: ReactNode; delay?: number; distance?: number; style?: StyleProp<ViewStyle> }) {
+  const progress = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(progress, { toValue: 1, duration: 420, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [delay, progress]);
+  return <Animated.View style={[style, { opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }) }] }]}>{children}</Animated.View>;
+}
+
+export function MotionPressable({ children, onPress, style, disabled, accessibilityLabel }: { children: ReactNode; onPress: () => void; style?: StyleProp<ViewStyle>; disabled?: boolean; accessibilityLabel?: string }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const spring = (toValue: number) => Animated.spring(scale, { toValue, damping: 18, stiffness: 280, mass: 0.55, useNativeDriver: true }).start();
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} disabled={disabled} onPress={onPress} onPressIn={() => spring(0.975)} onPressOut={() => spring(1)} onHoverIn={() => spring(1.012)} onHoverOut={() => spring(1)}><Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View></Pressable>;
+}
+
+export function AnimatedProgress({ value, color, delay = 120 }: { value: number; color: string; delay?: number }) {
+  const progress = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(progress, { toValue: Math.max(0, Math.min(100, value)), duration: 850, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [delay, progress, value]);
+  return <View style={styles.animatedTrack}><Animated.View style={[styles.animatedFill, { backgroundColor: color, width: progress.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]} /></View>;
+}
+
+export function AnimatedBar({ value, color = colors.cyan, delay = 0, style }: { value: number; color?: string; delay?: number; style?: StyleProp<ViewStyle> }) {
+  const progress = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(progress, { toValue: Math.max(0, Math.min(100, value)), duration: 700, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [delay, progress, value]);
+  return <Animated.View style={[style, { backgroundColor: color, height: progress.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]} />;
+}
+
+export function LiveIndicator({ label = 'En direct' }: { label?: string }) {
+  const pulse = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0, duration: 900, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  return <View style={styles.liveIndicator}><View style={styles.liveDotWrap}><Animated.View style={[styles.liveHalo, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 2.1] }) }] }]} /><View style={styles.liveDot} /></View><Text style={styles.liveLabel}>{label}</Text></View>;
+}
+
+export function Toast({ message, onHide }: { message: string; onHide: () => void }) {
+  const progress = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.sequence([
+      Animated.spring(progress, { toValue: 1, damping: 18, stiffness: 220, useNativeDriver: true }),
+      Animated.delay(2200),
+      Animated.timing(progress, { toValue: 0, duration: 220, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+    ]).start(({ finished }) => { if (finished) onHide(); });
+  }, [onHide, progress]);
+  return <Animated.View pointerEvents="none" style={[styles.toast, { opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-18, 0] }) }, { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]}><View style={styles.toastIcon}><Ionicons name="checkmark" size={17} color={colors.navy} /></View><Text style={styles.toastText}>{message}</Text></Animated.View>;
+}
+
 export function Card({ children, style, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   const content = <View style={[styles.card, style]}>{children}</View>;
-  return onPress ? <Pressable onPress={onPress} style={({ pressed }) => [{ opacity: pressed ? 0.88 : 1 }]}>{content}</Pressable> : content;
+  return onPress ? <MotionPressable onPress={onPress}>{content}</MotionPressable> : content;
 }
 
 export function Button({
@@ -63,22 +120,21 @@ export function Button({
     ghost: { backgroundColor: 'transparent', borderColor: 'transparent', color: colors.navy },
   }[kind];
   return (
-    <Pressable
-      accessibilityRole="button"
+    <MotionPressable
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      accessibilityLabel={label}
+      style={[
         styles.button,
         compact && styles.buttonCompact,
         palette,
-        pressed && !disabled && { transform: [{ scale: 0.985 }], opacity: 0.9 },
         disabled && { opacity: 0.45 },
         style,
       ]}
     >
       {icon ? <Ionicons name={icon} size={compact ? 17 : 19} color={palette.color} /> : null}
       <Text style={[styles.buttonLabel, { color: palette.color }]}>{label}</Text>
-    </Pressable>
+    </MotionPressable>
   );
 }
 
@@ -182,7 +238,7 @@ export function PortalShell<T extends string>({
       {nav.map((item) => {
         const selected = active === item.key;
         return (
-          <Pressable key={item.key} onPress={() => onNavigate(item.key)} style={({ pressed }) => [styles.navItem, desktop && styles.sideNavItem, selected && (desktop ? styles.sideNavSelected : styles.bottomNavSelected), pressed && { opacity: 0.75 }]}>
+          <Pressable accessibilityRole="button" accessibilityState={{ selected }} key={item.key} onPress={() => onNavigate(item.key)} style={({ pressed }) => [styles.navItem, desktop && styles.sideNavItem, selected && (desktop ? styles.sideNavSelected : styles.bottomNavSelected), pressed && { opacity: 0.75 }]}>
             <Ionicons name={selected ? (item.icon.replace('-outline', '') as IconName) : item.icon} size={21} color={selected ? (desktop ? colors.cyan : colors.navy) : (desktop ? '#9FB1C7' : colors.muted)} />
             <Text numberOfLines={1} style={[styles.navLabel, desktop && styles.sideNavLabel, selected && { color: desktop ? '#fff' : colors.navy }]}>{item.label}</Text>
           </Pressable>
@@ -213,8 +269,8 @@ export function PortalShell<T extends string>({
           {right}
           {!desktop ? <Pressable onPress={onChangeRole} style={styles.profileButton}><Ionicons name="swap-horizontal" size={20} color={colors.navy} /></Pressable> : null}
         </View>
-        <ScrollView contentContainerStyle={[styles.content, !desktop && styles.contentMobile]} showsVerticalScrollIndicator={false}>
-          {children}
+        <ScrollView key={active} contentContainerStyle={[styles.content, !desktop && styles.contentMobile]} showsVerticalScrollIndicator={false}>
+          <Entrance key={active} distance={10}>{children}</Entrance>
         </ScrollView>
         {!desktop ? navigation : null}
       </View>
@@ -225,7 +281,7 @@ export function PortalShell<T extends string>({
 export function Grid({ children, min = 250 }: { children: ReactNode; min?: number }) {
   const { width } = useWindowDimensions();
   const columns = width >= 1280 ? 4 : width >= 820 ? 2 : 1;
-  return <View style={styles.grid}>{React.Children.map(children, (child) => <View style={{ width: columns === 1 ? '100%' : `${100 / columns}%`, minWidth: min, padding: 7 }}>{child}</View>)}</View>;
+  return <View style={styles.grid}>{React.Children.map(children, (child, index) => <Entrance delay={index * 55} style={{ width: columns === 1 ? '100%' : `${100 / columns}%`, minWidth: min, padding: 7 }}>{child}</Entrance>)}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -268,4 +324,14 @@ const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 1450, alignSelf: 'center', padding: 30, paddingBottom: 60, gap: 18 },
   contentMobile: { padding: 14, paddingBottom: 28 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 },
+  animatedTrack: { height: 7, backgroundColor: colors.surfaceAlt, borderRadius: 99, overflow: 'hidden' },
+  animatedFill: { height: '100%', borderRadius: 99 },
+  liveIndicator: { minHeight: 28, flexDirection: 'row', alignItems: 'center', gap: 7, borderRadius: 99, paddingHorizontal: 10, backgroundColor: colors.successSoft },
+  liveDotWrap: { width: 8, height: 8, alignItems: 'center', justifyContent: 'center' },
+  liveHalo: { position: 'absolute', width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.success },
+  liveLabel: { color: '#047857', fontFamily: font.body, fontSize: 10, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.45 },
+  toast: { position: 'absolute', zIndex: 100, top: 18, alignSelf: 'center', maxWidth: 440, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16, backgroundColor: colors.navy, ...shadow },
+  toastIcon: { width: 31, height: 31, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cyan },
+  toastText: { flexShrink: 1, color: '#fff', fontFamily: font.body, fontSize: 13, fontWeight: '800' },
 });

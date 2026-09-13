@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AppText, Badge, Button, Card, Grid, Heading, Metric, NavItem, PortalShell, SectionTitle } from './components';
+import { AnimatedBar, AnimatedProgress, AppText, Badge, Button, Card, Grid, Heading, LiveIndicator, Metric, NavItem, PortalShell, SectionTitle } from './components';
 import { colors, font } from './theme';
 import { Booking } from './types';
 
@@ -28,7 +28,7 @@ export function BusinessPortal({ bookings, onUpdateBooking, onChangeRole }: { bo
       active={tab}
       onNavigate={setTab}
       onChangeRole={onChangeRole}
-      right={<View style={{ flexDirection: 'row', gap: 8 }}><Badge label="Ouvert" tone="success" />{pending ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
+      right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><LiveIndicator />{pending ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
     >
       {tab === 'dashboard' ? <Dashboard bookings={bookings} onNavigate={setTab} /> : null}
       {tab === 'schedule' ? <Schedule bookings={bookings} /> : null}
@@ -69,7 +69,7 @@ function Dashboard({ bookings, onNavigate }: { bookings: Booking[]; onNavigate: 
         </Card>
         <Card style={{ flex: 1, minWidth: 300 }}>
           <SectionTitle title="Performance de la semaine" />
-          <View style={styles.chart}>{[44, 67, 58, 84, 76, 92, 62].map((value, index) => <View key={index} style={styles.barSlot}><View style={[styles.bar, { height: `${value}%` }]} /><AppText style={styles.day}>{['L', 'M', 'M', 'J', 'V', 'S', 'D'][index]}</AppText></View>)}</View>
+          <View style={styles.chart}>{[44, 67, 58, 84, 76, 92, 62].map((value, index) => <View key={index} style={styles.barSlot}><AnimatedBar value={value} delay={index * 65} style={styles.bar} /><AppText style={styles.day}>{['L', 'M', 'M', 'J', 'V', 'S', 'D'][index]}</AppText></View>)}</View>
         </Card>
       </View>
     </>
@@ -83,7 +83,7 @@ function BayCard({ number, status, vehicle, service, person, progress }: { numbe
     ready: { label: 'Prête', tone: 'success' as const, color: colors.success },
     available: { label: 'Disponible', tone: 'neutral' as const, color: colors.muted },
   }[status];
-  return <Card style={styles.bay}><View style={styles.rowBetween}><View style={styles.bayNumber}><AppText style={styles.bayLabel}>BAIE</AppText><Heading size={26}>{number}</Heading></View><Badge label={state.label} tone={state.tone} /></View><View><Heading size={18}>{vehicle}</Heading><AppText style={styles.muted}>{service}</AppText></View><View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${progress}%`, backgroundColor: state.color }]} /></View><View style={styles.rowBetween}><AppText style={styles.smallMuted}>Opérateur : {person}</AppText><AppText style={{ color: state.color, fontWeight: '900' }}>{progress ? `${progress}%` : 'Libre'}</AppText></View></Card>;
+  return <Card style={styles.bay}><View style={styles.rowBetween}><View style={styles.bayNumber}><AppText style={styles.bayLabel}>BAIE</AppText><Heading size={26}>{number}</Heading></View><Badge label={state.label} tone={state.tone} /></View><View><Heading size={18}>{vehicle}</Heading><AppText style={styles.muted}>{service}</AppText></View><AnimatedProgress value={progress} color={state.color} delay={Number(number) * 90} /><View style={styles.rowBetween}><AppText style={styles.smallMuted}>Opérateur : {person}</AppText><AppText style={{ color: state.color, fontWeight: '900' }}>{progress ? `${progress}%` : 'Libre'}</AppText></View></Card>;
 }
 
 function Schedule({ bookings }: { bookings: Booking[] }) {

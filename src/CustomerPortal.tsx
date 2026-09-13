@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AppText, Badge, Button, Card, Grid, Heading, NavItem, PortalShell, SearchField, SectionTitle, StationImage } from './components';
+import { AppText, Badge, Button, Card, Entrance, Grid, Heading, LiveIndicator, NavItem, PortalShell, SearchField, SectionTitle, StationImage } from './components';
 import { services, stations } from './data';
 import { breakpoint, colors, font } from './theme';
 import { Booking, Service, Station, Vehicle } from './types';
@@ -89,7 +89,7 @@ function CustomerHome({ onBook, onNavigate, vehicles, bookings }: { onBook: (sta
         </View>
         {!compact ? <View style={styles.heroVisual}>
           <View style={styles.carBubble}><Ionicons name="car-sport" size={74} color={colors.cyan} /></View>
-          <View style={styles.livePill}><View style={styles.liveDot} /><AppText style={{ color: '#D7FFF8', fontWeight: '800' }}>28 stations disponibles</AppText></View>
+          <View style={styles.livePill}><LiveIndicator label="28 stations disponibles" /></View>
         </View> : null}
       </Card>
 
@@ -255,6 +255,7 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
           </View>
           <View style={styles.stepBar}>{[1, 2, 3].map((item) => <View key={item} style={[styles.stepSegment, item <= step && styles.stepSegmentActive]} />)}</View>
           <ScrollView contentContainerStyle={styles.modalBody} showsVerticalScrollIndicator={false}>
+            <Entrance key={step} distance={8}>
             {step === 1 ? <>
               <SectionTitle title="Choisissez votre véhicule" />
               <View style={styles.choiceGrid}>{vehicles.map((item) => <Pressable key={item.id} onPress={() => setVehicle(item)} style={[styles.choice, vehicle.id === item.id && styles.choiceActive]}><Ionicons name="car-sport" size={25} color={colors.navy} /><View style={{ flex: 1 }}><AppText style={{ fontWeight: '800' }}>{item.make} {item.model}</AppText><AppText style={styles.muted}>{item.plate}</AppText></View>{vehicle.id === item.id ? <Ionicons name="checkmark-circle" size={22} color={colors.cyan} /> : null}</Pressable>)}</View>
@@ -273,6 +274,7 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
               <Card style={styles.summaryCard}><SummaryRow label="Station" value={station.name} /><SummaryRow label="Véhicule" value={`${vehicle.make} ${vehicle.model}`} /><SummaryRow label="Prestation" value={service.name} /><SummaryRow label="Créneau" value={`${date}, ${time}`} /><SummaryRow label="Paiement" value="Sur place · Espèces ou TPE" /><View style={styles.divider} /><View style={styles.rowBetween}><Heading size={19}>Total TTC</Heading><Heading size={26}>{total.toFixed(3)} DT</Heading></View></Card>
               <View style={styles.secure}><Ionicons name="shield-checkmark" size={24} color={colors.success} /><AppText style={{ flex: 1 }}>Garantie sans rayure WashNow et confirmation instantanée avec pass borne QR.</AppText></View>
             </> : null}
+            </Entrance>
           </ScrollView>
           <View style={styles.modalFooter}>
             {step > 1 ? <Button label="Retour" kind="outline" onPress={() => setStep(step - 1)} /> : <Button label="Annuler" kind="ghost" onPress={close} />}
@@ -295,7 +297,7 @@ const styles = StyleSheet.create({
   heroText: { color: '#C7D5E5', fontSize: 16, lineHeight: 25, maxWidth: 590, marginTop: 12 },
   heroVisual: { width: '34%', minWidth: 180, alignItems: 'center', justifyContent: 'center' },
   carBubble: { width: 180, height: 180, borderRadius: 90, backgroundColor: '#103654', borderWidth: 1, borderColor: '#1C526F', alignItems: 'center', justifyContent: 'center' },
-  livePill: { marginTop: -8, backgroundColor: '#123A56', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 99, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  livePill: { marginTop: -8 },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.cyan },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 20 },
   activeBooking: { flexDirection: 'row', alignItems: 'center', gap: 14, borderColor: '#A7F3D0', backgroundColor: '#F5FFFB' },

@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Modal, Platform, Pressable, SafeAreaView, ScrollView, StatusBar as NativeStatusBar, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { AdminPortal } from './src/AdminPortal';
 import { BusinessPortal } from './src/BusinessPortal';
-import { AppText, Badge, Button, Card, Heading, IconName } from './src/components';
+import { AppText, Badge, Card, Entrance, Heading, IconName, MotionPressable, Toast } from './src/components';
 import { CustomerPortal } from './src/CustomerPortal';
 import { initialBookings, initialVehicles } from './src/data';
 import { colors, font } from './src/theme';
@@ -21,21 +21,28 @@ export default function App() {
   const [rolePickerOpen, setRolePickerOpen] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>(initialBookings);
   const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles);
+  const [notice, setNotice] = useState<{ id: number; message: string } | null>(null);
+  const showNotice = (message: string) => setNotice({ id: Date.now(), message });
+  const hideNotice = useCallback(() => setNotice(null), []);
 
   const chooseRole = (next: PortalRole) => {
     setRole(next);
     setRolePickerOpen(false);
   };
-  const updateBooking = (id: string, status: Booking['status']) => setBookings((current) => current.map((item) => item.id === id ? { ...item, status } : item));
+  const updateBooking = (id: string, status: Booking['status']) => {
+    setBookings((current) => current.map((item) => item.id === id ? { ...item, status } : item));
+    showNotice(status === 'confirmed' ? 'Réservation acceptée et client informé.' : 'Statut de la réservation mis à jour.');
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style={role === 'business' || role === 'admin' ? 'dark' : 'dark'} />
       {role === null ? <PortalChooser onChoose={chooseRole} /> : null}
-      {role === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} onCreateBooking={(booking) => setBookings((current) => [booking, ...current])} onAddVehicle={(vehicle) => setVehicles((current) => [...current, vehicle])} onChangeRole={() => setRolePickerOpen(true)} /> : null}
+      {role === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} onCreateBooking={(booking) => { setBookings((current) => [booking, ...current]); showNotice('Réservation confirmée — votre pass est prêt.'); }} onAddVehicle={(vehicle) => { setVehicles((current) => [...current, vehicle]); showNotice('Véhicule ajouté à votre garage.'); }} onChangeRole={() => setRolePickerOpen(true)} /> : null}
       {role === 'business' ? <BusinessPortal bookings={bookings} onUpdateBooking={updateBooking} onChangeRole={() => setRolePickerOpen(true)} /> : null}
       {role === 'admin' ? <AdminPortal bookings={bookings} onChangeRole={() => setRolePickerOpen(true)} /> : null}
       <RolePicker visible={rolePickerOpen} current={role} onChoose={chooseRole} onClose={() => setRolePickerOpen(false)} />
+      {notice ? <Toast key={notice.id} message={notice.message} onHide={hideNotice} /> : null}
     </SafeAreaView>
   );
 }
@@ -45,10 +52,10 @@ function PortalChooser({ onChoose }: { onChoose: (role: PortalRole) => void }) {
     <ScrollView style={styles.chooser} contentContainerStyle={styles.chooserScroll}>
       <View style={styles.glowOne} /><View style={styles.glowTwo} />
       <View style={styles.chooserContent}>
-        <View style={styles.brand}><View style={styles.brandMark}><Ionicons name="water" size={28} color={colors.navy} /></View><View><Heading size={27} style={{ color: '#fff' }}>WashNow</Heading><AppText style={styles.brandCaption}>Precision automotive</AppText></View></View>
-        <View style={styles.intro}><Badge label="UNE EXPÉRIENCE, TROIS PORTAILS" tone="success" /><Heading size={42} style={styles.heroTitle}>Le lavage automobile,{`\n`}simplement orchestré.</Heading><AppText style={styles.heroBody}>Une plateforme fluide pour les automobilistes, les centres de lavage et l’équipe WashNow — sur mobile comme sur le web.</AppText></View>
+        <Entrance distance={8}><View style={styles.brand}><View style={styles.brandMark}><Ionicons name="water" size={28} color={colors.navy} /></View><View><Heading size={27} style={{ color: '#fff' }}>WashNow</Heading><AppText style={styles.brandCaption}>Precision automotive</AppText></View></View></Entrance>
+        <Entrance delay={80}><View style={styles.intro}><Badge label="UNE EXPÉRIENCE, TROIS PORTAILS" tone="success" /><Heading size={42} style={styles.heroTitle}>Le lavage automobile,{`\n`}simplement orchestré.</Heading><AppText style={styles.heroBody}>Une plateforme fluide pour les automobilistes, les centres de lavage et l’équipe WashNow — sur mobile comme sur le web.</AppText></View></Entrance>
         <View style={styles.roleGrid}>
-          {roleOptions.map((option) => <Pressable key={option.role} onPress={() => onChoose(option.role)} style={({ pressed }) => [styles.roleCard, pressed && { transform: [{ translateY: 2 }], opacity: 0.94 }]}><View style={[styles.roleIcon, { backgroundColor: `${option.color}22` }]}><Ionicons name={option.icon} size={28} color={option.color} /></View><AppText style={styles.roleKicker}>{option.title}</AppText><Heading size={21} style={{ color: '#fff' }}>{option.label}</Heading><AppText style={styles.roleBody}>{option.body}</AppText><View style={styles.openRole}><AppText style={{ color: option.color, fontWeight: '900' }}>Ouvrir le portail</AppText><Ionicons name="arrow-forward" size={18} color={option.color} /></View></Pressable>)}
+          {roleOptions.map((option, index) => <Entrance key={option.role} delay={160 + index * 80} style={styles.roleCardWrap}><MotionPressable accessibilityLabel={`Ouvrir le portail ${option.title}`} onPress={() => onChoose(option.role)} style={styles.roleCard}><View style={[styles.roleIcon, { backgroundColor: `${option.color}22` }]}><Ionicons name={option.icon} size={28} color={option.color} /></View><AppText style={styles.roleKicker}>{option.title}</AppText><Heading size={21} style={{ color: '#fff' }}>{option.label}</Heading><AppText style={styles.roleBody}>{option.body}</AppText><View style={styles.openRole}><AppText style={{ color: option.color, fontWeight: '900' }}>Ouvrir le portail</AppText><Ionicons name="arrow-forward" size={18} color={option.color} /></View></MotionPressable></Entrance>)}
         </View>
         <View style={styles.trustRow}><AppText style={styles.trust}><Ionicons name="shield-checkmark" size={14} /> Paiements sécurisés</AppText><AppText style={styles.trust}><Ionicons name="location" size={14} /> 28 stations agréées</AppText><AppText style={styles.trust}><Ionicons name="phone-portrait" size={14} /> Compatible iOS, Android et web</AppText></View>
       </View>
@@ -74,7 +81,8 @@ const styles = StyleSheet.create({
   heroTitle: { color: '#fff', textAlign: 'center', marginTop: 15 },
   heroBody: { color: '#B7C8D9', fontSize: 16, lineHeight: 25, textAlign: 'center', maxWidth: 680, marginTop: 12 },
   roleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, justifyContent: 'center' },
-  roleCard: { flex: 1, minWidth: 260, maxWidth: 390, minHeight: 235, borderRadius: 20, padding: 22, backgroundColor: '#0D2E49', borderWidth: 1, borderColor: '#214660' },
+  roleCardWrap: { flex: 1, minWidth: 260, maxWidth: 390 },
+  roleCard: { minHeight: 235, borderRadius: 20, padding: 22, backgroundColor: '#0D2E49', borderWidth: 1, borderColor: '#214660' },
   roleIcon: { width: 52, height: 52, borderRadius: 17, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   roleKicker: { color: '#8EA4B8', fontSize: 10, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 5 },
   roleBody: { color: '#AFC2D4', marginTop: 9, flex: 1 },
