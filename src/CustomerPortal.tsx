@@ -5,6 +5,7 @@ import { AppText, Badge, Button, Card, Entrance, Grid, Heading, LiveIndicator, N
 import { services, stations } from './data';
 import { breakpoint, colors, font } from './theme';
 import { Booking, Service, Station, Vehicle } from './types';
+import { bookingDateOptions } from './dates';
 
 type CustomerTab = 'home' | 'stations' | 'bookings' | 'garage' | 'profile';
 
@@ -242,6 +243,7 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
   const [date, setDate] = useState("Aujourd’hui");
   const [time, setTime] = useState('14:30');
   const [ceramic, setCeramic] = useState(true);
+  const dateOptions = bookingDateOptions();
   const total = service.price + (ceramic ? 10 : 0);
   const close = () => { setStep(1); onClose(); };
   if (!station) return null;
@@ -265,7 +267,7 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
             </> : null}
             {step === 2 ? <>
               <SectionTitle title="Date & créneau" subtitle="Fuseau horaire : Tunis (GMT+1)" />
-              <View style={styles.choiceGrid}>{["Aujourd’hui", 'Demain', 'Samedi'].map((item) => <Pressable key={item} onPress={() => setDate(item)} style={[styles.dateChoice, date === item && styles.choiceActive]}><AppText style={{ fontWeight: '800' }}>{item}</AppText><AppText style={styles.muted}>{item === "Aujourd’hui" ? '24 Oct.' : item === 'Demain' ? '25 Oct.' : '26 Oct.'}</AppText></Pressable>)}</View>
+              <View style={styles.choiceGrid}>{dateOptions.map((item) => <Pressable key={item.label} onPress={() => setDate(item.label)} style={[styles.dateChoice, date === item.label && styles.choiceActive]}><AppText style={{ fontWeight: '800' }}>{item.label}</AppText><AppText style={styles.muted}>{item.dateText}</AppText></Pressable>)}</View>
               <View style={styles.choiceGrid}>{['14:30', '15:15', '16:00', '17:30'].map((item) => <Pressable key={item} onPress={() => setTime(item)} style={[styles.timeChoice, time === item && styles.choiceActive]}><Heading size={17}>{item}</Heading><AppText style={styles.muted}>{item === time ? 'Créneau choisi' : 'Disponible'}</AppText></Pressable>)}</View>
               <Card style={styles.operator}><View style={styles.avatarSmall}><Text style={styles.avatarTextSmall}>AB</Text></View><View style={{ flex: 1 }}><AppText style={styles.eyebrow}>OPÉRATEUR RECOMMANDÉ</AppText><Heading size={18}>Anis B.</Heading><AppText style={styles.muted}>★ 4.95 · Expert céramique</AppText></View><Badge label="Disponible" tone="success" /></Card>
             </> : null}

@@ -17,7 +17,7 @@ npm run web
 
 For native development, run `npm run android` or `npm run ios` with the relevant emulator/toolchain. Build the production web app with `npm run build:web`; output is written to `dist/`.
 
-The current app is a fully navigable front-end prototype using shared in-memory demo data. Client bookings flow into the business portal, and business status changes are reflected for the client during the same session.
+The current app is a fully navigable MVP using local persistent demo data. Client bookings flow into the business portal, business status changes are reflected for the client, and bookings, vehicles, and the selected portal survive browser refreshes. Motion is responsive and respects the device's reduced-motion accessibility setting.
 
 ## Design archive
 

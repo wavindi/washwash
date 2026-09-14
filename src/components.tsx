@@ -1,5 +1,6 @@
-import React, { ReactNode, useEffect, useRef } from 'react';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   Easing,
   Image,
@@ -21,6 +22,17 @@ import { PortalRole } from './types';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((value) => { if (mounted) setReduced(value); });
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
+    return () => { mounted = false; subscription.remove(); };
+  }, []);
+  return reduced;
+}
+
 export type NavItem<T extends string> = {
   key: T;
   label: string;
@@ -36,10 +48,11 @@ export function Heading({ children, size = 28, style }: { children: ReactNode; s
 }
 
 export function Entrance({ children, delay = 0, distance = 14, style }: { children: ReactNode; delay?: number; distance?: number; style?: StyleProp<ViewStyle> }) {
+  const reducedMotion = useReducedMotion();
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(progress, { toValue: 1, duration: 420, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [delay, progress]);
+    Animated.timing(progress, { toValue: 1, duration: reducedMotion ? 0 : 420, delay: reducedMotion ? 0 : delay, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [delay, progress, reducedMotion]);
   return <Animated.View style={[style, { opacity: progress, transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }) }] }]}>{children}</Animated.View>;
 }
 
@@ -50,31 +63,38 @@ export function MotionPressable({ children, onPress, style, disabled, accessibil
 }
 
 export function AnimatedProgress({ value, color, delay = 120 }: { value: number; color: string; delay?: number }) {
+  const reducedMotion = useReducedMotion();
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(progress, { toValue: Math.max(0, Math.min(100, value)), duration: 850, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [delay, progress, value]);
+    Animated.timing(progress, { toValue: Math.max(0, Math.min(100, value)), duration: reducedMotion ? 0 : 850, delay: reducedMotion ? 0 : delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [delay, progress, reducedMotion, value]);
   return <View style={styles.animatedTrack}><Animated.View style={[styles.animatedFill, { backgroundColor: color, width: progress.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]} /></View>;
 }
 
 export function AnimatedBar({ value, color = colors.cyan, delay = 0, style }: { value: number; color?: string; delay?: number; style?: StyleProp<ViewStyle> }) {
+  const reducedMotion = useReducedMotion();
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(progress, { toValue: Math.max(0, Math.min(100, value)), duration: 700, delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [delay, progress, value]);
+    Animated.timing(progress, { toValue: Math.max(0, Math.min(100, value)), duration: reducedMotion ? 0 : 700, delay: reducedMotion ? 0 : delay, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [delay, progress, reducedMotion, value]);
   return <Animated.View style={[style, { backgroundColor: color, height: progress.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]} />;
 }
 
 export function LiveIndicator({ label = 'En direct' }: { label?: string }) {
+  const reducedMotion = useReducedMotion();
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (reducedMotion) {
+      pulse.setValue(0);
+      return;
+    }
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1, duration: 900, easing: Easing.out(Easing.quad), useNativeDriver: true }),
       Animated.timing(pulse, { toValue: 0, duration: 900, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]));
     loop.start();
     return () => loop.stop();
-  }, [pulse]);
+  }, [pulse, reducedMotion]);
   return <View style={styles.liveIndicator}><View style={styles.liveDotWrap}><Animated.View style={[styles.liveHalo, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] }), transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 2.1] }) }] }]} /><View style={styles.liveDot} /></View><Text style={styles.liveLabel}>{label}</Text></View>;
 }
 

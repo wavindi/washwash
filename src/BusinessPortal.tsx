@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AnimatedBar, AnimatedProgress, AppText, Badge, Button, Card, Grid, Heading, LiveIndicator, Metric, NavItem, PortalShell, SectionTitle } from './components';
 import { colors, font } from './theme';
 import { Booking } from './types';
+import { dashboardDate, liveTime } from './dates';
 
 type BusinessTab = 'dashboard' | 'schedule' | 'requests' | 'staff' | 'settings';
 
@@ -16,7 +17,14 @@ const nav: NavItem<BusinessTab>[] = [
 ];
 
 export function BusinessPortal({ bookings, onUpdateBooking, onChangeRole }: { bookings: Booking[]; onUpdateBooking: (id: string, status: Booking['status']) => void; onChangeRole: () => void }) {
+  const { width } = useWindowDimensions();
+  const narrow = width < 600;
   const [tab, setTab] = useState<BusinessTab>('dashboard');
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
   const pending = bookings.filter((booking) => booking.status === 'pending').length;
   const title = nav.find((item) => item.key === tab)?.label ?? 'Tableau de bord';
   return (
@@ -28,7 +36,7 @@ export function BusinessPortal({ bookings, onUpdateBooking, onChangeRole }: { bo
       active={tab}
       onNavigate={setTab}
       onChangeRole={onChangeRole}
-      right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><LiveIndicator />{pending ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
+      right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><LiveIndicator label={narrow ? liveTime(now) : `Direct · ${liveTime(now)}`} />{pending && !narrow ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
     >
       {tab === 'dashboard' ? <Dashboard bookings={bookings} onNavigate={setTab} /> : null}
       {tab === 'schedule' ? <Schedule bookings={bookings} /> : null}
@@ -43,10 +51,11 @@ function Dashboard({ bookings, onNavigate }: { bookings: Booking[]; onNavigate: 
   const { width } = useWindowDimensions();
   const compact = width < 760;
   const active = bookings.filter((item) => item.status !== 'declined');
+  const dateLabel = dashboardDate();
   return (
     <>
       <View style={[styles.welcome, compact && styles.welcomeMobile]}>
-        <View style={{ flex: 1, minWidth: compact ? '100%' : 260 }}><AppText style={styles.eyebrow}>JEUDI 24 OCTOBRE</AppText><Heading size={30} style={{ color: '#fff' }}>Bonjour, Kais 👋</Heading><AppText style={styles.welcomeText}>Votre centre est fluide. Trois pistes sont actives et la prochaine arrivée est dans 12 minutes.</AppText></View>
+        <View style={{ flex: 1, minWidth: compact ? '100%' : 260 }}><AppText style={styles.eyebrow}>{dateLabel}</AppText><Heading size={30} style={{ color: '#fff' }}>Bonjour, Kais 👋</Heading><AppText style={styles.welcomeText}>Votre centre est fluide. Trois pistes sont actives et la prochaine arrivée est dans 12 minutes.</AppText></View>
         <View style={[styles.score, compact && styles.scoreMobile]}><AppText style={styles.scoreLabel}>NOTE CENTRE</AppText><Heading size={31} style={{ color: '#fff' }}>4.9 ★</Heading><AppText style={styles.scoreDetail}>184 avis vérifiés</AppText></View>
       </View>
       <Grid min={210}>

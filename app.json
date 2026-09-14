@@ -3,11 +3,14 @@
     "name": "WashNow",
     "slug": "washnow",
     "version": "1.0.0",
+    "description": "Réservez, gérez et supervisez des lavages automobiles depuis une seule plateforme.",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#F4F7FA",
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "favicon": "./public/icon.png"
     },
     "ios": {
       "supportsTablet": true
