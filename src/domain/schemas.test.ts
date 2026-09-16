@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availabilitySlotInputSchema, bookingInputSchema, canTransitionBooking, manualWashInputSchema, vehicleInputSchema } from './schemas';
+import { availabilitySlotInputSchema, bookingInputSchema, canTransitionBooking, customerProfileSchema, manualWashInputSchema, vehicleInputSchema } from './schemas';
 
 describe('booking domain rules', () => {
   it('allows the operational happy path', () => {
@@ -25,5 +25,10 @@ describe('booking domain rules', () => {
 
   it('rejects availability windows whose end is before their start', () => {
     expect(availabilitySlotInputSchema.safeParse({ stationId: '20000000-0000-4000-8000-000000000001', startsAt: '2027-09-16T18:00:00+01:00', endsAt: '2027-09-16T09:00:00+01:00', visible: true }).success).toBe(false);
+  });
+
+  it('validates editable customer profile settings', () => {
+    expect(customerProfileSchema.safeParse({ fullName: 'Aymen Ben Salem', email: 'aymen@example.com', phone: '+216 20 000 000', language: 'fr', bookingReminders: true, marketingUpdates: false, invoiceName: '', taxId: '' }).success).toBe(true);
+    expect(customerProfileSchema.safeParse({ fullName: 'A', email: 'invalid', phone: '12', language: 'fr', bookingReminders: true, marketingUpdates: false, invoiceName: '', taxId: '' }).success).toBe(false);
   });
 });

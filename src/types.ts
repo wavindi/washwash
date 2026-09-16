@@ -1,6 +1,17 @@
 export type PortalRole = 'customer' | 'business' | 'admin';
 export type BusinessMemberRole = 'owner' | 'manager' | 'worker';
 
+export type CustomerProfile = {
+  fullName: string;
+  email: string;
+  phone: string;
+  language: 'fr' | 'ar' | 'en';
+  bookingReminders: boolean;
+  marketingUpdates: boolean;
+  invoiceName: string;
+  taxId: string;
+};
+
 export type AvailabilitySlot = {
   id: string;
   stationId: string;

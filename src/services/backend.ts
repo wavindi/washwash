@@ -1,6 +1,6 @@
-import { availabilitySlotInputSchema, AvailabilitySlotInput, bookingInputSchema, BookingInput, bookingStatusSchema, manualWashInputSchema, ManualWashInput, memberInvitationSchema, MemberInvitationInput, vehicleInputSchema, VehicleInput } from '../domain/schemas';
+import { availabilitySlotInputSchema, AvailabilitySlotInput, bookingInputSchema, BookingInput, bookingStatusSchema, customerProfileSchema, CustomerProfileInput, manualWashInputSchema, ManualWashInput, memberInvitationSchema, MemberInvitationInput, vehicleInputSchema, VehicleInput } from '../domain/schemas';
 import { supabase } from '../lib/supabase';
-import { AvailabilitySlot, Booking, Station, Vehicle } from '../types';
+import { AvailabilitySlot, Booking, CustomerProfile, Station, Vehicle } from '../types';
 
 function requireClient() {
   if (!supabase) throw new Error('Le backend WashNow n’est pas configuré.');
@@ -12,6 +12,39 @@ export async function loadVehicles(): Promise<Vehicle[]> {
   const { data, error } = await client.from('vehicles').select('*').order('created_at');
   if (error) throw error;
   return data.map((row) => ({ id: row.id, make: row.make, model: row.model, year: row.production_year, plate: row.plate, color: row.color ?? 'Non renseignée', category: row.category ?? 'Standard', status: 'due' as const }));
+}
+
+export async function loadCustomerProfile(): Promise<CustomerProfile> {
+  const client = requireClient();
+  const { data: authData, error: authError } = await client.auth.getUser();
+  if (authError || !authData.user) throw authError ?? new Error('Authentication required');
+  const [{ data: profile, error: profileError }, { data: preferences, error: preferencesError }] = await Promise.all([
+    client.from('profiles').select('full_name,phone').eq('id', authData.user.id).single(),
+    client.from('customer_preferences').select('language,booking_reminders,marketing_updates,invoice_name,tax_id').eq('user_id', authData.user.id).maybeSingle(),
+  ]);
+  if (profileError) throw profileError;
+  if (preferencesError) throw preferencesError;
+  return {
+    fullName: profile.full_name,
+    email: authData.user.email ?? '',
+    phone: profile.phone ?? '',
+    language: preferences?.language ?? 'fr',
+    bookingReminders: preferences?.booking_reminders ?? true,
+    marketingUpdates: preferences?.marketing_updates ?? false,
+    invoiceName: preferences?.invoice_name ?? '',
+    taxId: preferences?.tax_id ?? '',
+  };
+}
+
+export async function updateCustomerProfile(input: CustomerProfileInput) {
+  const client = requireClient();
+  const parsed = customerProfileSchema.parse(input);
+  const { data: authData, error: authError } = await client.auth.getUser();
+  if (authError || !authData.user) throw authError ?? new Error('Authentication required');
+  const { error: profileError } = await client.from('profiles').update({ full_name: parsed.fullName, phone: parsed.phone }).eq('id', authData.user.id);
+  if (profileError) throw profileError;
+  const { error: preferencesError } = await client.from('customer_preferences').upsert({ user_id: authData.user.id, language: parsed.language, booking_reminders: parsed.bookingReminders, marketing_updates: parsed.marketingUpdates, invoice_name: parsed.invoiceName || null, tax_id: parsed.taxId || null });
+  if (preferencesError) throw preferencesError;
 }
 
 export async function loadStations(): Promise<Station[]> {

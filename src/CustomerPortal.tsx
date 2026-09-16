@@ -5,7 +5,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { AppText, Badge, Button, Card, Entrance, Grid, Heading, LiveIndicator, NavItem, PortalShell, SearchField, SectionTitle, StationImage } from './components';
 import { services as demoServices, stations as demoStations } from './data';
 import { breakpoint, colors, font } from './theme';
-import { Booking, Service, Station, Vehicle } from './types';
+import { Booking, CustomerProfile, Service, Station, Vehicle } from './types';
 import { bookingDateOptions, bookingStartIso } from './dates';
 
 type CustomerTab = 'home' | 'stations' | 'bookings' | 'garage' | 'profile';
@@ -22,7 +22,8 @@ export function CustomerPortal({
   bookings,
   vehicles,
   stationCatalog = demoStations,
-  customerName = 'Mehdi',
+  profile,
+  onUpdateProfile,
   onCreateBooking,
   onCancelBooking,
   onRescheduleBooking,
@@ -33,7 +34,8 @@ export function CustomerPortal({
   bookings: Booking[];
   vehicles: Vehicle[];
   stationCatalog?: Station[];
-  customerName?: string;
+  profile: CustomerProfile;
+  onUpdateProfile: (profile: CustomerProfile) => Promise<void> | void;
   onCreateBooking: (booking: Booking) => Promise<void> | void;
   onCancelBooking: (id: string) => Promise<void> | void;
   onRescheduleBooking: (id: string, startsAt: string) => Promise<void> | void;
@@ -60,7 +62,7 @@ export function CustomerPortal({
     <PortalShell
       role="customer"
       title={title}
-      subtitle={`Bonjour ${customerName} — votre voiture mérite le meilleur.`}
+      subtitle={`Bonjour ${profile.fullName.split(' ')[0]} — votre voiture mérite le meilleur.`}
       nav={nav}
       active={tab}
       onNavigate={setTab}
@@ -72,11 +74,12 @@ export function CustomerPortal({
       {tab === 'stations' ? <StationDirectory search={search} setSearch={setSearch} onBook={openBooking} stationCatalog={stationCatalog} /> : null}
       {tab === 'bookings' ? <Bookings bookings={bookings} onCancelBooking={onCancelBooking} onRescheduleBooking={onRescheduleBooking} /> : null}
       {tab === 'garage' ? <Garage vehicles={vehicles} onAddVehicle={onAddVehicle} onBook={() => stationCatalog[0] && openBooking(stationCatalog[0])} /> : null}
-      {tab === 'profile' ? <Profile /> : null}
+      {tab === 'profile' ? <Profile profile={profile} bookings={bookings} onSave={onUpdateProfile} /> : null}
       <BookingFlow
         visible={bookingOpen}
         station={selectedStation}
         vehicles={vehicles}
+        customerName={profile.fullName}
         onClose={() => setBookingOpen(false)}
         onConfirm={async (booking) => {
           await onCreateBooking(booking);
@@ -320,23 +323,59 @@ function InputGroup({ label, ...props }: React.ComponentProps<typeof TextInput> 
   return <View style={styles.inputGroup}><AppText style={{ fontSize: 11, fontWeight: '800' }}>{label}</AppText><TextInput {...props} placeholderTextColor="#94A3B8" style={styles.input} /></View>;
 }
 
-function Profile() {
+function Profile({ profile, bookings, onSave }: { profile: CustomerProfile; bookings: Booking[]; onSave: (profile: CustomerProfile) => Promise<void> | void }) {
+  const [draft, setDraft] = useState(profile);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const completed = bookings.filter((booking) => booking.status === 'completed').length;
+  const upcoming = bookings.filter((booking) => ['pending', 'confirmed', 'washing', 'ready'].includes(booking.status)).length;
+  const totalSpent = bookings.filter((booking) => booking.status === 'completed').reduce((sum, booking) => sum + booking.total, 0);
+  const initials = draft.fullName.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'WN';
+  const valid = draft.fullName.trim().length >= 2 && draft.phone.trim().length >= 8;
+  const save = async () => {
+    if (!valid) return;
+    setSaving(true); setMessage(null);
+    try { await onSave({ ...draft, fullName: draft.fullName.trim(), phone: draft.phone.trim(), invoiceName: draft.invoiceName.trim(), taxId: draft.taxId.trim() }); setMessage({ text: 'Vos modifications sont enregistrées.' }); }
+    catch (error) { setMessage({ text: error instanceof Error ? error.message : 'Impossible d’enregistrer le profil.', error: true }); }
+    finally { setSaving(false); }
+  };
   return (
     <View style={styles.profileGrid}>
-      <Card style={styles.profileCard}><View style={styles.avatar}><Text style={styles.avatarText}>MB</Text></View><Heading size={23}>Mehdi Ben Salem</Heading><AppText style={styles.muted}>Membre WashClub Gold depuis 2023</AppText><View style={styles.profileStats}><View><Heading size={21}>18</Heading><AppText style={styles.muted}>Lavages</AppText></View><View><Heading size={21}>4.9</Heading><AppText style={styles.muted}>Note moyenne</AppText></View><View><Heading size={21}>120</Heading><AppText style={styles.muted}>Points</AppText></View></View></Card>
-      <View style={{ flex: 1, gap: 12 }}>
-        <Card><SectionTitle title="Compte & préférences" /><ProfileRow icon="person-outline" label="Informations personnelles" value="À jour" /><ProfileRow icon="card-outline" label="Moyens de paiement" value="2 enregistrés" /><ProfileRow icon="notifications-outline" label="Notifications" value="Activées" /><ProfileRow icon="language-outline" label="Langue" value="Français" /></Card>
-        <Card><SectionTitle title="Facturation professionnelle" /><AppText style={styles.muted}>Matricule Fiscal</AppText><Heading size={18}>1458920/A/P/000</Heading><AppText style={styles.muted}>Vos factures sont compatibles avec les exigences fiscales tunisiennes.</AppText><Button label="Gérer les informations fiscales" kind="outline" style={{ marginTop: 14 }} onPress={() => {}} /></Card>
+      <View style={styles.profileSidebar}>
+        <Card style={styles.profileCard}><View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View><Heading size={23} style={{ textAlign: 'center' }}>{draft.fullName}</Heading><AppText style={[styles.muted, { textAlign: 'center' }]}>{draft.email}</AppText><Badge label="Compte client vérifié" tone="success" /><View style={styles.profileStats}><View style={styles.profileStat}><Heading size={21}>{completed}</Heading><AppText style={styles.muted}>Terminés</AppText></View><View style={styles.profileStat}><Heading size={21}>{upcoming}</Heading><AppText style={styles.muted}>À venir</AppText></View><View style={styles.profileStat}><Heading size={21}>{totalSpent.toFixed(0)}</Heading><AppText style={styles.muted}>DT dépensés</AppText></View></View></Card>
+        <Card style={styles.privacyCard}><View style={styles.smallIcon}><Ionicons name="shield-checkmark-outline" size={20} color={colors.success} /></View><View style={{ flex: 1 }}><AppText style={{ fontWeight: '900' }}>Profil protégé</AppText><AppText style={styles.smallMuted}>Les stations voient uniquement le modèle, la plaque et la couleur du véhicule.</AppText></View></Card>
+      </View>
+      <View style={styles.profileContent}>
+        <Card style={{ gap: 16 }}>
+          <SectionTitle title="Informations personnelles" subtitle="Utilisées pour votre compte et vos confirmations de réservation." />
+          <View style={styles.vehicleForm}><InputGroup label="Nom complet" value={draft.fullName} onChangeText={(fullName) => setDraft({ ...draft, fullName })} placeholder="Votre nom" autoComplete="name" /><InputGroup label="Téléphone" value={draft.phone} onChangeText={(phone) => setDraft({ ...draft, phone })} placeholder="+216 20 000 000" keyboardType="phone-pad" autoComplete="tel" /><InputGroup label="Adresse e-mail" value={draft.email} editable={false} placeholder="vous@exemple.tn" /></View>
+          <View style={styles.infoNote}><Ionicons name="information-circle-outline" size={19} color={colors.aqua} /><AppText style={{ flex: 1 }}>L’adresse e-mail est liée à votre connexion et ne peut pas être modifiée depuis ce formulaire.</AppText></View>
+        </Card>
+
+        <Card style={{ gap: 14 }}>
+          <SectionTitle title="Notifications & langue" subtitle="Choisissez uniquement les messages qui vous sont utiles." />
+          <PreferenceToggle icon="notifications-outline" label="Rappels de réservation" detail="Confirmation, changement de statut et rappel avant le lavage" value={draft.bookingReminders} onChange={(bookingReminders) => setDraft({ ...draft, bookingReminders })} />
+          <PreferenceToggle icon="megaphone-outline" label="Offres WashNow" detail="Promotions et nouveautés occasionnelles" value={draft.marketingUpdates} onChange={(marketingUpdates) => setDraft({ ...draft, marketingUpdates })} />
+          <AppText style={styles.preferenceLabel}>LANGUE DE L’APPLICATION</AppText><View style={styles.languageRow}>{([['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']] as const).map(([code, label]) => <Pressable key={code} onPress={() => setDraft({ ...draft, language: code })} style={[styles.languageChoice, draft.language === code && styles.languageChoiceActive]}><AppText style={{ fontWeight: '800', color: draft.language === code ? '#fff' : colors.navy }}>{label}</AppText></Pressable>)}</View>
+        </Card>
+
+        <Card style={{ gap: 14 }}>
+          <SectionTitle title="Facturation professionnelle" subtitle="Facultatif — ces informations apparaîtront sur vos reçus." />
+          <View style={styles.vehicleForm}><InputGroup label="Nom ou raison sociale" value={draft.invoiceName} onChangeText={(invoiceName) => setDraft({ ...draft, invoiceName })} placeholder="Entreprise Aymen SARL" /><InputGroup label="Matricule fiscal" value={draft.taxId} onChangeText={(taxId) => setDraft({ ...draft, taxId })} placeholder="1234567/A/M/000" /></View>
+        </Card>
+
+        {message ? <View style={[styles.profileMessage, message.error && styles.profileMessageError]}><Ionicons name={message.error ? 'alert-circle' : 'checkmark-circle'} size={20} color={message.error ? colors.danger : colors.success} /><AppText style={{ flex: 1, color: message.error ? colors.danger : colors.success }}>{message.text}</AppText></View> : null}
+        <View style={styles.profileSave}><Button label={saving ? 'Enregistrement…' : 'Enregistrer les modifications'} icon="checkmark-circle-outline" kind="accent" disabled={saving || !valid} onPress={() => void save()} /></View>
       </View>
     </View>
   );
 }
 
-function ProfileRow({ icon, label, value }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: string }) {
-  return <View style={styles.profileRow}><View style={styles.smallIcon}><Ionicons name={icon} size={18} color={colors.navy} /></View><AppText style={{ flex: 1, fontWeight: '700' }}>{label}</AppText><AppText style={styles.muted}>{value}</AppText><Ionicons name="chevron-forward" size={18} color={colors.muted} /></View>;
+function PreferenceToggle({ icon, label, detail, value, onChange }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; detail: string; value: boolean; onChange: (value: boolean) => void }) {
+  return <Pressable accessibilityRole="switch" accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={styles.preferenceRow}><View style={styles.smallIcon}><Ionicons name={icon} size={19} color={colors.navy} /></View><View style={{ flex: 1 }}><AppText style={{ fontWeight: '800' }}>{label}</AppText><AppText style={styles.smallMuted}>{detail}</AppText></View><View style={[styles.profileToggle, value && styles.profileToggleActive]}><View style={[styles.profileToggleKnob, value && styles.profileToggleKnobActive]} /></View></Pressable>;
 }
 
-function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visible: boolean; station: Station | null; vehicles: Vehicle[]; onClose: () => void; onConfirm: (booking: Booking) => Promise<void> | void }) {
+function BookingFlow({ visible, station, vehicles, customerName, onClose, onConfirm }: { visible: boolean; station: Station | null; vehicles: Vehicle[]; customerName: string; onClose: () => void; onConfirm: (booking: Booking) => Promise<void> | void }) {
   const { width } = useWindowDimensions();
   const [step, setStep] = useState(1);
   const stationServices = station?.serviceOptions?.length ? station.serviceOptions : demoServices;
@@ -368,7 +407,7 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await onConfirm({ id: `WN-${Date.now().toString().slice(-6)}`, customer: 'Mehdi Ben Salem', station: station.name, stationId: station.id, vehicle: `${vehicle.make} ${vehicle.model} · ${vehicle.plate}`, vehicleId: vehicle.id, service: `${service.name}${ceramic ? ' + Cire' : ''}`, serviceId: service.id, date, time, startsAt: bookingStartIso(date, time), total, status: 'pending' });
+      await onConfirm({ id: `WN-${Date.now().toString().slice(-6)}`, customer: customerName, station: station.name, stationId: station.id, vehicle: `${vehicle.make} ${vehicle.model} · ${vehicle.plate}`, vehicleId: vehicle.id, service: `${service.name}${ceramic ? ' + Cire' : ''}`, serviceId: service.id, date, time, startsAt: bookingStartIso(date, time), total, status: 'pending' });
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Impossible de confirmer la réservation.');
     } finally {
@@ -445,6 +484,7 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   muted: { color: colors.muted, marginTop: 3 },
+  smallMuted: { color: colors.muted, fontSize: 11, lineHeight: 17 },
   eyebrow: { color: colors.aqua, fontSize: 10, fontWeight: '900', letterSpacing: 0.8 },
   vehicleStrip: { gap: 10 },
   vehicleMini: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -489,12 +529,28 @@ const styles = StyleSheet.create({
   vehicleForm: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 16 },
   inputGroup: { flex: 1, minWidth: 180, gap: 5 },
   profileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' },
-  profileCard: { width: 300, alignItems: 'center' },
+  profileSidebar: { width: 300, gap: 12 },
+  profileContent: { flex: 1, minWidth: 300, gap: 12 },
+  profileCard: { width: '100%', alignItems: 'center', gap: 8 },
   avatar: { width: 82, height: 82, borderRadius: 28, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   avatarText: { color: colors.cyan, fontSize: 24, fontWeight: '900' },
   profileStats: { width: '100%', flexDirection: 'row', justifyContent: 'space-around', marginTop: 22, paddingTop: 18, borderTopWidth: 1, borderTopColor: colors.border },
-  profileRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
+  profileStat: { flex: 1, alignItems: 'center' },
+  privacyCard: { width: '100%', flexDirection: 'row', gap: 11, alignItems: 'flex-start', backgroundColor: colors.successSoft },
   smallIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+  infoNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 12, borderRadius: 12, backgroundColor: colors.infoSoft },
+  preferenceRow: { minHeight: 70, flexDirection: 'row', alignItems: 'center', gap: 11, borderBottomWidth: 1, borderBottomColor: colors.border },
+  preferenceLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.7, marginTop: 4 },
+  languageRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  languageChoice: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 15, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  languageChoiceActive: { borderColor: colors.navy, backgroundColor: colors.navy },
+  profileToggle: { width: 46, height: 26, padding: 3, borderRadius: 14, backgroundColor: colors.border },
+  profileToggleActive: { backgroundColor: colors.success },
+  profileToggleKnob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#fff' },
+  profileToggleKnobActive: { alignSelf: 'flex-end' },
+  profileMessage: { flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 13, padding: 13, backgroundColor: colors.successSoft },
+  profileMessageError: { backgroundColor: colors.dangerSoft },
+  profileSave: { alignItems: 'flex-end' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,15,34,0.62)', padding: 28, justifyContent: 'center', alignItems: 'center' },
   modalCard: { width: '100%', maxWidth: 820, maxHeight: '92%', backgroundColor: colors.background, borderRadius: 22, overflow: 'hidden' },
   modalCardMobile: { maxHeight: '100%', height: '100%', borderRadius: 0 },

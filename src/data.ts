@@ -1,4 +1,15 @@
-import { Booking, Service, Station, Vehicle } from './types';
+import { Booking, CustomerProfile, Service, Station, Vehicle } from './types';
+
+export const initialCustomerProfile: CustomerProfile = {
+  fullName: 'Aymen Ben Salem',
+  email: 'aymen@example.com',
+  phone: '+216 20 000 000',
+  language: 'fr',
+  bookingReminders: true,
+  marketingUpdates: false,
+  invoiceName: '',
+  taxId: '',
+};
 
 export const stations: Station[] = [
   {

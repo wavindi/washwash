@@ -42,11 +42,23 @@ export const memberInvitationSchema = z.object({
   memberRole: z.enum(['manager', 'worker']),
 });
 
+export const customerProfileSchema = z.object({
+  fullName: z.string().trim().min(2).max(100),
+  email: z.string().trim().email(),
+  phone: z.string().trim().min(8).max(30),
+  language: z.enum(['fr', 'ar', 'en']),
+  bookingReminders: z.boolean(),
+  marketingUpdates: z.boolean(),
+  invoiceName: z.string().trim().max(120),
+  taxId: z.string().trim().max(50),
+});
+
 export type BookingInput = z.infer<typeof bookingInputSchema>;
 export type VehicleInput = z.infer<typeof vehicleInputSchema>;
 export type ManualWashInput = z.infer<typeof manualWashInputSchema>;
 export type AvailabilitySlotInput = z.infer<typeof availabilitySlotInputSchema>;
 export type MemberInvitationInput = z.infer<typeof memberInvitationSchema>;
+export type CustomerProfileInput = z.infer<typeof customerProfileSchema>;
 
 const allowedTransitions: Record<z.infer<typeof bookingStatusSchema>, z.infer<typeof bookingStatusSchema>[]> = {
   pending: ['confirmed', 'declined', 'cancelled'],

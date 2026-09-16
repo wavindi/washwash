@@ -5,6 +5,7 @@ WashNow is a responsive Expo/React Native platform for customers, car-wash opera
 ## What is included
 
 - Customer station discovery, vehicle garage, four-step booking confirmation, QR passes, cancellation, rescheduling, and booking tracking
+- Editable customer profiles with contact details, language, notification preferences, and optional business invoicing
 - Privacy-safe operator queue that exposes vehicle model, plate, and color but never customer identity
 - Owner, sub-owner, and restricted worker access levels
 - Publishable station availability by date/time and manual walk-in wash creation
