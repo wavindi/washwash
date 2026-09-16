@@ -9,10 +9,11 @@ import { CustomerPortal } from './src/CustomerPortal';
 import { initialBookings, initialVehicles, stations as demoStations } from './src/data';
 import { colors } from './src/theme';
 import { Booking, PortalRole, Station, Vehicle } from './src/types';
+import { bookingDisplayDateTime } from './src/dates';
 import { loadState, saveState } from './src/storage';
 import { AuthScreen, useAuthSession } from './src/auth';
 import { backendConfigured, config } from './src/config';
-import { cancelBooking as cancelRemoteBooking, createBooking as createRemoteBooking, createVehicle as createRemoteVehicle, loadBookings, loadStations, loadVehicles, transitionBooking } from './src/services/backend';
+import { cancelBooking as cancelRemoteBooking, createBooking as createRemoteBooking, createVehicle as createRemoteVehicle, loadBookings, loadStations, loadVehicles, rescheduleBooking as rescheduleRemoteBooking, transitionBooking } from './src/services/backend';
 import { ErrorBoundary } from './src/ErrorBoundary';
 
 const roleOptions: { role: PortalRole; title: string; label: string; body: string; icon: IconName; color: string }[] = [
@@ -118,6 +119,19 @@ function AppContent() {
     showNotice('Réservation annulée.');
   };
 
+  const rescheduleBooking = async (id: string, startsAt: string) => {
+    if (config.demoMode) {
+      const display = bookingDisplayDateTime(startsAt);
+      setBookings((current) => current.map((item) => item.id === id ? { ...item, startsAt, ...display, version: (item.version ?? 0) + 1 } : item));
+    } else {
+      const current = bookings.find((item) => item.id === id);
+      if (!current?.version) throw new Error('Version de réservation manquante.');
+      await rescheduleRemoteBooking(id, startsAt, current.version);
+      await refreshRemoteData();
+    }
+    showNotice('Nouveau créneau enregistré.');
+  };
+
   if (!hydrated || (!config.demoMode && (auth.loading || (auth.session && remoteLoading)))) return <AppSplash />;
   if (!config.demoMode && !backendConfigured) return <ConfigurationRequired />;
   if (!config.demoMode && !auth.session) return <AuthScreen />;
@@ -131,7 +145,7 @@ function AppContent() {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       {activeRole === null && config.demoMode ? <PortalChooser onChoose={chooseRole} /> : null}
-      {activeRole === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} stationCatalog={stationCatalog} customerName={auth.profile?.fullName ?? undefined} onCreateBooking={createBooking} onCancelBooking={cancelBooking} onAddVehicle={addVehicle} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} stationCatalog={stationCatalog} customerName={auth.profile?.fullName ?? undefined} onCreateBooking={createBooking} onCancelBooking={cancelBooking} onRescheduleBooking={rescheduleBooking} onAddVehicle={addVehicle} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
       {activeRole === 'business' ? <BusinessPortal bookings={bookings} onUpdateBooking={updateBooking} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
       {activeRole === 'admin' ? <AdminPortal bookings={bookings} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
       {config.demoMode ? <RolePicker visible={rolePickerOpen} current={activeRole} onChoose={chooseRole} onClose={() => setRolePickerOpen(false)} /> : null}

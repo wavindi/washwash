@@ -92,3 +92,10 @@ export async function cancelBooking(id: string, version: number) {
   const { error } = await client.rpc('cancel_own_booking', { p_booking_id: id, p_expected_version: version });
   if (error) throw error;
 }
+
+export async function rescheduleBooking(id: string, startsAt: string, version: number) {
+  const client = requireClient();
+  const parsedStartsAt = bookingInputSchema.shape.startsAt.parse(startsAt);
+  const { error } = await client.rpc('reschedule_own_booking', { p_booking_id: id, p_starts_at: parsedStartsAt, p_expected_version: version });
+  if (error) throw error;
+}

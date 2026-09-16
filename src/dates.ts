@@ -36,3 +36,11 @@ export function bookingStartIso(label: string, time: string) {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+01:00`;
 }
+
+export function bookingDisplayDateTime(iso: string) {
+  const value = new Date(iso);
+  return {
+    date: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Tunis' }).format(value),
+    time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Tunis' }).format(value),
+  };
+}

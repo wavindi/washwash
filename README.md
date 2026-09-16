@@ -4,7 +4,7 @@ WashNow is a responsive Expo/React Native platform for customers, car-wash opera
 
 ## What is included
 
-- Customer station discovery, vehicle garage, booking flow, and booking tracking
+- Customer station discovery, vehicle garage, four-step booking confirmation, QR passes, cancellation, rescheduling, and booking tracking
 - Operator booking queue and guarded status transitions
 - Administrator network dashboards
 - Supabase email/password authentication with database-backed roles
@@ -24,7 +24,7 @@ Demo mode is enabled by default and stores its sample state locally. Native deve
 ## Connect the production backend
 
 1. Create a Supabase project and install the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started).
-2. Apply `supabase/migrations/202609160001_initial.sql` and `supabase/migrations/202609160002_booking_transitions.sql`, then optionally load `supabase/seed.sql`.
+2. Apply every SQL file in `supabase/migrations/` in filename order, then optionally load `supabase/seed.sql`.
 3. Copy `.env.example` to `.env` and provide the project URL and public anonymous key.
 4. Set `EXPO_PUBLIC_ENABLE_DEMO_MODE=false`.
 5. Start the app with `npm run web`.
