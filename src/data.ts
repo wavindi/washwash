@@ -2,7 +2,7 @@ import { Booking, Service, Station, Vehicle } from './types';
 
 export const stations: Station[] = [
   {
-    id: 'mars',
+    id: '20000000-0000-4000-8000-000000000001',
     name: 'AutoClean Pro Marsa',
     area: 'La Marsa, Tunis',
     distance: '1.8 km',
@@ -15,7 +15,7 @@ export const stations: Station[] = [
     services: ['Premium', 'Express', 'Céramique'],
   },
   {
-    id: 'lac',
+    id: '20000000-0000-4000-8000-000000000002',
     name: 'AutoShine Detailing Lac',
     area: 'Les Berges du Lac 1',
     distance: '3.2 km',
@@ -28,7 +28,7 @@ export const stations: Station[] = [
     services: ['Intégral', 'Detailing', 'Habitacle'],
   },
   {
-    id: 'ennasr',
+    id: '20000000-0000-4000-8000-000000000003',
     name: 'Shell Express Ariana Ennasr',
     area: 'Ennasr 2, Ariana',
     distance: '5.6 km',
@@ -41,7 +41,7 @@ export const stations: Station[] = [
     services: ['Express', 'Jantes', 'Séchage'],
   },
   {
-    id: 'megrine',
+    id: '20000000-0000-4000-8000-000000000004',
     name: 'Agil Mégrine Autoroute Sud',
     area: 'Mégrine, Ben Arous',
     distance: '8.4 km',
@@ -57,7 +57,7 @@ export const stations: Station[] = [
 
 export const services: Service[] = [
   {
-    id: 'premium',
+    id: '30000000-0000-4000-8000-000000000001',
     name: 'Lavage Intégral Premium',
     description: 'Mousse active, jantes, aspiration habitacle, vitres et séchage microfibre.',
     duration: '45 min',
@@ -65,14 +65,14 @@ export const services: Service[] = [
     popular: true,
   },
   {
-    id: 'express',
+    id: '30000000-0000-4000-8000-000000000002',
     name: 'Lavage Express Extérieur',
     description: 'Prélavage haute pression, shampoing lustrant et rinçage sans traces.',
     duration: '20 min',
     price: 15,
   },
   {
-    id: 'ceramic',
+    id: '30000000-0000-4000-8000-000000000003',
     name: 'Detailing Céramique',
     description: 'Décontamination, protection SiO₂ hydrophobe et rénovation des plastiques.',
     duration: '90 min',
@@ -146,4 +146,3 @@ export const fleetVehicles = [
   { name: 'Citroën Berlingo', plate: '232 تونس 1405', driver: 'Karim B.', quota: '0 / 2', state: 'Lavage requis', tone: 'danger' as const },
   { name: 'Hyundai Tucson', plate: '229 تونس 6780', driver: 'Yassine T.', quota: '1 / 2', state: 'En lavage', tone: 'warning' as const },
 ];
-

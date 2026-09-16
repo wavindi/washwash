@@ -1,11 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import QRCode from 'react-native-qrcode-svg';
 import { AppText, Badge, Button, Card, Entrance, Grid, Heading, LiveIndicator, NavItem, PortalShell, SearchField, SectionTitle, StationImage } from './components';
-import { services, stations } from './data';
+import { services as demoServices, stations as demoStations } from './data';
 import { breakpoint, colors, font } from './theme';
 import { Booking, Service, Station, Vehicle } from './types';
-import { bookingDateOptions } from './dates';
+import { bookingDateOptions, bookingStartIso } from './dates';
 
 type CustomerTab = 'home' | 'stations' | 'bookings' | 'garage' | 'profile';
 
@@ -20,15 +21,23 @@ const nav: NavItem<CustomerTab>[] = [
 export function CustomerPortal({
   bookings,
   vehicles,
+  stationCatalog = demoStations,
+  customerName = 'Mehdi',
   onCreateBooking,
+  onCancelBooking,
   onAddVehicle,
   onChangeRole,
+  sessionAction,
 }: {
   bookings: Booking[];
   vehicles: Vehicle[];
-  onCreateBooking: (booking: Booking) => void;
-  onAddVehicle: (vehicle: Vehicle) => void;
+  stationCatalog?: Station[];
+  customerName?: string;
+  onCreateBooking: (booking: Booking) => Promise<void> | void;
+  onCancelBooking: (id: string) => Promise<void> | void;
+  onAddVehicle: (vehicle: Vehicle) => Promise<void> | void;
   onChangeRole: () => void;
+  sessionAction?: 'switch' | 'logout';
 }) {
   const [tab, setTab] = useState<CustomerTab>('home');
   const [selectedStation, setSelectedStation] = useState<Station | null>(null);
@@ -37,6 +46,10 @@ export function CustomerPortal({
   const title = nav.find((item) => item.key === tab)?.label ?? 'Accueil';
 
   const openBooking = (station: Station) => {
+    if (!vehicles.length) {
+      setTab('garage');
+      return;
+    }
     setSelectedStation(station);
     setBookingOpen(true);
   };
@@ -45,25 +58,26 @@ export function CustomerPortal({
     <PortalShell
       role="customer"
       title={title}
-      subtitle="Bonjour Mehdi — votre voiture mérite le meilleur."
+      subtitle={`Bonjour ${customerName} — votre voiture mérite le meilleur.`}
       nav={nav}
       active={tab}
       onNavigate={setTab}
       onChangeRole={onChangeRole}
+      sessionAction={sessionAction}
       right={<Badge label="WashClub Gold" tone="warning" />}
     >
-      {tab === 'home' ? <CustomerHome onBook={openBooking} onNavigate={setTab} vehicles={vehicles} bookings={bookings} /> : null}
-      {tab === 'stations' ? <StationDirectory search={search} setSearch={setSearch} onBook={openBooking} /> : null}
-      {tab === 'bookings' ? <Bookings bookings={bookings} /> : null}
-      {tab === 'garage' ? <Garage vehicles={vehicles} onAddVehicle={onAddVehicle} /> : null}
+      {tab === 'home' ? <CustomerHome onBook={openBooking} onNavigate={setTab} vehicles={vehicles} bookings={bookings} stationCatalog={stationCatalog} /> : null}
+      {tab === 'stations' ? <StationDirectory search={search} setSearch={setSearch} onBook={openBooking} stationCatalog={stationCatalog} /> : null}
+      {tab === 'bookings' ? <Bookings bookings={bookings} onCancelBooking={onCancelBooking} /> : null}
+      {tab === 'garage' ? <Garage vehicles={vehicles} onAddVehicle={onAddVehicle} onBook={() => stationCatalog[0] && openBooking(stationCatalog[0])} /> : null}
       {tab === 'profile' ? <Profile /> : null}
       <BookingFlow
         visible={bookingOpen}
         station={selectedStation}
         vehicles={vehicles}
         onClose={() => setBookingOpen(false)}
-        onConfirm={(booking) => {
-          onCreateBooking(booking);
+        onConfirm={async (booking) => {
+          await onCreateBooking(booking);
           setBookingOpen(false);
           setTab('bookings');
         }}
@@ -72,7 +86,7 @@ export function CustomerPortal({
   );
 }
 
-function CustomerHome({ onBook, onNavigate, vehicles, bookings }: { onBook: (station: Station) => void; onNavigate: (tab: CustomerTab) => void; vehicles: Vehicle[]; bookings: Booking[] }) {
+function CustomerHome({ onBook, onNavigate, vehicles, bookings, stationCatalog }: { onBook: (station: Station) => void; onNavigate: (tab: CustomerTab) => void; vehicles: Vehicle[]; bookings: Booking[]; stationCatalog: Station[] }) {
   const { width } = useWindowDimensions();
   const compact = width < breakpoint.tablet;
   const active = bookings.find((item) => ['confirmed', 'washing', 'ready'].includes(item.status));
@@ -84,7 +98,7 @@ function CustomerHome({ onBook, onNavigate, vehicles, bookings }: { onBook: (sta
           <Heading size={compact ? 30 : 34} style={{ color: '#fff', marginTop: 16 }}>Un lavage impeccable,{`\n`}au bon moment.</Heading>
           <AppText style={styles.heroText}>Comparez les stations, réservez votre créneau et suivez votre voiture en temps réel.</AppText>
           <View style={styles.actionRow}>
-            <Button label="Réserver maintenant" icon="calendar" kind="accent" onPress={() => onBook(stations[0]!)} />
+            <Button label="Réserver maintenant" icon="calendar" kind="accent" disabled={!stationCatalog.length} onPress={() => stationCatalog[0] && onBook(stationCatalog[0])} />
             <Button label="Voir les stations" icon="map-outline" kind="outline" onPress={() => onNavigate('stations')} />
           </View>
         </View>
@@ -107,7 +121,7 @@ function CustomerHome({ onBook, onNavigate, vehicles, bookings }: { onBook: (sta
       ) : null}
 
       <SectionTitle title="Stations recommandées" subtitle="Triées par proximité et disponibilité" action={<Button label="Tout voir" kind="ghost" compact onPress={() => onNavigate('stations')} />} />
-      <Grid min={270}>{stations.slice(0, 3).map((station) => <StationCard key={station.id} station={station} onBook={onBook} />)}</Grid>
+      <Grid min={270}>{stationCatalog.slice(0, 3).map((station) => <StationCard key={station.id} station={station} onBook={onBook} />)}</Grid>
 
       <SectionTitle title="Votre garage" subtitle={`${vehicles.length} véhicules enregistrés`} action={<Button label="Gérer" kind="ghost" compact onPress={() => onNavigate('garage')} />} />
       <View style={styles.vehicleStrip}>
@@ -123,13 +137,13 @@ function CustomerHome({ onBook, onNavigate, vehicles, bookings }: { onBook: (sta
   );
 }
 
-function StationDirectory({ search, setSearch, onBook }: { search: string; setSearch: (value: string) => void; onBook: (station: Station) => void }) {
+function StationDirectory({ search, setSearch, onBook, stationCatalog }: { search: string; setSearch: (value: string) => void; onBook: (station: Station) => void; stationCatalog: Station[] }) {
   const [filter, setFilter] = useState('Tous');
-  const filtered = useMemo(() => stations.filter((station) => {
+  const filtered = useMemo(() => stationCatalog.filter((station) => {
     const matchesSearch = `${station.name} ${station.area} ${station.services.join(' ')}`.toLowerCase().includes(search.toLowerCase());
     const matchesFilter = filter === 'Tous' || station.tier === filter || station.services.includes(filter);
     return matchesSearch && matchesFilter;
-  }), [search, filter]);
+  }), [search, filter, stationCatalog]);
   return (
     <>
       <View style={styles.filterRow}>
@@ -160,7 +174,7 @@ function StationCard({ station, onBook }: { station: Station; onBook: (station: 
   );
 }
 
-function Bookings({ bookings }: { bookings: Booking[] }) {
+function Bookings({ bookings, onCancelBooking }: { bookings: Booking[]; onCancelBooking: (id: string) => Promise<void> | void }) {
   const [selected, setSelected] = useState<Booking | null>(bookings[0] ?? null);
   return (
     <>
@@ -176,13 +190,24 @@ function Bookings({ bookings }: { bookings: Booking[] }) {
             </Card>
           ))}
         </View>
-        {selected ? <BookingDetail booking={selected} /> : null}
+        {selected ? <BookingDetail booking={bookings.find((item) => item.id === selected.id) ?? selected} onCancelBooking={onCancelBooking} /> : null}
       </View>
     </>
   );
 }
 
-function BookingDetail({ booking }: { booking: Booking }) {
+function BookingDetail({ booking, onCancelBooking }: { booking: Booking; onCancelBooking: (id: string) => Promise<void> | void }) {
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [passOpen, setPassOpen] = useState(false);
+  const cancellable = booking.status === 'pending' || booking.status === 'confirmed';
+  const passAvailable = ['confirmed', 'washing', 'ready', 'completed'].includes(booking.status);
+  const cancel = async () => {
+    setCancelling(true); setCancelError(null);
+    try { await onCancelBooking(booking.id); }
+    catch (error) { setCancelError(error instanceof Error ? error.message : 'Annulation impossible.'); }
+    finally { setCancelling(false); }
+  };
   const steps = [
     { label: 'Réservation confirmée', done: true },
     { label: 'Arrivée & diagnostic', done: ['washing', 'ready', 'completed'].includes(booking.status) },
@@ -196,27 +221,59 @@ function BookingDetail({ booking }: { booking: Booking }) {
       <View style={{ gap: 4 }}>{steps.map((step, index) => <View key={step.label} style={styles.timelineRow}><View style={[styles.timelineDot, step.done && styles.timelineDone]}>{step.done ? <Ionicons name="checkmark" size={12} color="#fff" /> : <Text style={styles.timelineNumber}>{index + 1}</Text>}</View><View style={{ flex: 1 }}><AppText style={{ fontWeight: '700' }}>{step.label}</AppText><AppText style={styles.muted}>{step.done ? 'Validé' : 'À venir'}</AppText></View></View>)}</View>
       <View style={styles.divider} />
       <View style={styles.rowBetween}><AppText style={styles.muted}>Total TTC</AppText><Heading size={24}>{booking.total.toFixed(3)} DT</Heading></View>
-      <Button label="Afficher le pass borne" icon="qr-code-outline" onPress={() => {}} />
+      <Button label={passAvailable ? 'Afficher le pass borne' : 'Pass disponible après confirmation'} icon="qr-code-outline" disabled={!passAvailable} onPress={() => setPassOpen(true)} />
+      {cancelError ? <AppText style={{ color: colors.danger }}>{cancelError}</AppText> : null}
+      {cancellable ? <Button label={cancelling ? 'Annulation…' : 'Annuler la réservation'} kind="danger" disabled={cancelling} onPress={() => void cancel()} /> : null}
+      <Modal visible={passOpen} transparent animationType="fade" onRequestClose={() => setPassOpen(false)}>
+        <Pressable style={styles.modalBackdrop} onPress={() => setPassOpen(false)}>
+          <Pressable accessibilityRole="none" style={styles.passCard} onPress={() => {}}>
+            <AppText style={styles.eyebrow}>PASS BORNE</AppText>
+            <Heading size={23}>Présentez ce code à la station</Heading>
+            <View style={styles.passQr}><QRCode value={`washnow://booking/${booking.id}`} size={190} color={colors.navy} backgroundColor="#FFFFFF" /></View>
+            <AppText style={[styles.muted, { textAlign: 'center' }]}>Réservation #{booking.id}</AppText>
+            <Button label="Fermer" kind="outline" onPress={() => setPassOpen(false)} />
+          </Pressable>
+        </Pressable>
+      </Modal>
     </Card>
   );
 }
 
-function Garage({ vehicles, onAddVehicle }: { vehicles: Vehicle[]; onAddVehicle: (vehicle: Vehicle) => void }) {
+function Garage({ vehicles, onAddVehicle, onBook }: { vehicles: Vehicle[]; onAddVehicle: (vehicle: Vehicle) => Promise<void> | void; onBook: () => void }) {
   const [formOpen, setFormOpen] = useState(false);
+  const [make, setMake] = useState('');
+  const [model, setModel] = useState('');
+  const [year, setYear] = useState(String(new Date().getFullYear()));
   const [plate, setPlate] = useState('');
-  const add = () => {
-    if (!plate.trim()) return;
-    onAddVehicle({ id: `vehicle-${Date.now()}`, make: 'Nouveau', model: 'Véhicule', year: 2024, plate: plate.trim(), color: 'À renseigner', category: 'Standard', status: 'due' });
-    setPlate('');
-    setFormOpen(false);
+  const [color, setColor] = useState('Noir');
+  const [category, setCategory] = useState('Berline');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = make.trim().length >= 2 && Boolean(model.trim()) && plate.trim().length >= 4 && Number(year) >= 1980;
+  const add = async () => {
+    if (!valid) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await onAddVehicle({ id: `vehicle-${Date.now()}`, make: make.trim(), model: model.trim(), year: Number(year), plate: plate.trim().toUpperCase(), color: color.trim(), category: category.trim(), status: 'due' });
+      setMake(''); setModel(''); setPlate(''); setFormOpen(false);
+    } catch (nextError) {
+      setError(nextError instanceof Error ? nextError.message : 'Impossible d’ajouter le véhicule.');
+    } finally {
+      setSaving(false);
+    }
   };
   return (
     <>
       <SectionTitle title="Mon Garage" subtitle="Plaques, préférences et historique d’entretien." action={<Button label="Ajouter" icon="add" compact onPress={() => setFormOpen(!formOpen)} />} />
-      {formOpen ? <Card><Heading size={18}>Ajouter un véhicule</Heading><AppText style={styles.muted}>Saisissez la plaque tunisienne ou utilisez le scanner dans l’application mobile.</AppText><View style={[styles.actionRow, { marginTop: 14 }]}><TextInput value={plate} onChangeText={setPlate} placeholder="218 تونس 5420" placeholderTextColor="#94A3B8" style={styles.input} /><Button label="Enregistrer" onPress={add} disabled={!plate.trim()} /></View></Card> : null}
-      <Grid min={300}>{vehicles.map((vehicle) => <Card key={vehicle.id} style={styles.vehicleCard}><View style={styles.rowBetween}><View style={styles.largeVehicleIcon}><Ionicons name="car-sport" size={34} color={colors.navy} /></View><Badge label={vehicle.status === 'due' ? 'Lavage requis' : vehicle.status === 'washing' ? 'En lavage' : 'Propre'} tone={vehicle.status === 'due' ? 'warning' : vehicle.status === 'washing' ? 'info' : 'success'} /></View><Heading size={21}>{vehicle.make} {vehicle.model}</Heading><AppText style={styles.plate}>{vehicle.plate}</AppText><AppText style={styles.muted}>{vehicle.year} · {vehicle.color} · {vehicle.category}</AppText><View style={styles.divider} /><Button label="Réserver un lavage" kind="outline" onPress={() => {}} /></Card>)}</Grid>
+      {formOpen ? <Card><Heading size={18}>Ajouter un véhicule</Heading><AppText style={styles.muted}>Ces informations permettent à la station de préparer la baie adaptée.</AppText><View style={styles.vehicleForm}><InputGroup label="Marque" value={make} onChangeText={setMake} placeholder="Kia" /><InputGroup label="Modèle" value={model} onChangeText={setModel} placeholder="Sportage" /><InputGroup label="Année" value={year} onChangeText={setYear} placeholder="2024" keyboardType="number-pad" /><InputGroup label="Plaque" value={plate} onChangeText={setPlate} placeholder="218 تونس 5420" /><InputGroup label="Couleur" value={color} onChangeText={setColor} placeholder="Noir" /><InputGroup label="Catégorie" value={category} onChangeText={setCategory} placeholder="SUV" /></View>{error ? <AppText style={{ color: colors.danger, marginTop: 10 }}>{error}</AppText> : null}<View style={[styles.actionRow, { marginTop: 14 }]}><Button label="Annuler" kind="ghost" onPress={() => setFormOpen(false)} /><Button label={saving ? 'Enregistrement…' : 'Enregistrer'} onPress={add} disabled={!valid || saving} /></View></Card> : null}
+      <Grid min={300}>{vehicles.map((vehicle) => <Card key={vehicle.id} style={styles.vehicleCard}><View style={styles.rowBetween}><View style={styles.largeVehicleIcon}><Ionicons name="car-sport" size={34} color={colors.navy} /></View><Badge label={vehicle.status === 'due' ? 'Lavage requis' : vehicle.status === 'washing' ? 'En lavage' : 'Propre'} tone={vehicle.status === 'due' ? 'warning' : vehicle.status === 'washing' ? 'info' : 'success'} /></View><Heading size={21}>{vehicle.make} {vehicle.model}</Heading><AppText style={styles.plate}>{vehicle.plate}</AppText><AppText style={styles.muted}>{vehicle.year} · {vehicle.color} · {vehicle.category}</AppText><View style={styles.divider} /><Button label="Réserver un lavage" kind="outline" onPress={onBook} /></Card>)}</Grid>
     </>
   );
+}
+
+function InputGroup({ label, ...props }: React.ComponentProps<typeof TextInput> & { label: string }) {
+  return <View style={styles.inputGroup}><AppText style={{ fontSize: 11, fontWeight: '800' }}>{label}</AppText><TextInput {...props} placeholderTextColor="#94A3B8" style={styles.input} /></View>;
 }
 
 function Profile() {
@@ -235,16 +292,23 @@ function ProfileRow({ icon, label, value }: { icon: React.ComponentProps<typeof 
   return <View style={styles.profileRow}><View style={styles.smallIcon}><Ionicons name={icon} size={18} color={colors.navy} /></View><AppText style={{ flex: 1, fontWeight: '700' }}>{label}</AppText><AppText style={styles.muted}>{value}</AppText><Ionicons name="chevron-forward" size={18} color={colors.muted} /></View>;
 }
 
-function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visible: boolean; station: Station | null; vehicles: Vehicle[]; onClose: () => void; onConfirm: (booking: Booking) => void }) {
+function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visible: boolean; station: Station | null; vehicles: Vehicle[]; onClose: () => void; onConfirm: (booking: Booking) => Promise<void> | void }) {
   const { width } = useWindowDimensions();
   const [step, setStep] = useState(1);
-  const [service, setService] = useState<Service>(services[0]!);
+  const stationServices = station?.serviceOptions?.length ? station.serviceOptions : demoServices;
+  const [service, setService] = useState<Service>(demoServices[0]!);
   const [vehicle, setVehicle] = useState<Vehicle>(vehicles[0]!);
   const [date, setDate] = useState("Aujourd’hui");
   const [time, setTime] = useState('14:30');
   const [ceramic, setCeramic] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const dateOptions = bookingDateOptions();
   const total = service.price + (ceramic ? 10 : 0);
+  useEffect(() => {
+    const firstService = station?.serviceOptions?.[0] ?? demoServices[0];
+    if (firstService) setService(firstService);
+  }, [station]);
   const close = () => { setStep(1); onClose(); };
   if (!station) return null;
   return (
@@ -262,7 +326,7 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
               <SectionTitle title="Choisissez votre véhicule" />
               <View style={styles.choiceGrid}>{vehicles.map((item) => <Pressable key={item.id} onPress={() => setVehicle(item)} style={[styles.choice, vehicle.id === item.id && styles.choiceActive]}><Ionicons name="car-sport" size={25} color={colors.navy} /><View style={{ flex: 1 }}><AppText style={{ fontWeight: '800' }}>{item.make} {item.model}</AppText><AppText style={styles.muted}>{item.plate}</AppText></View>{vehicle.id === item.id ? <Ionicons name="checkmark-circle" size={22} color={colors.cyan} /> : null}</Pressable>)}</View>
               <SectionTitle title="Choisissez une formule" />
-              <View style={{ gap: 10 }}>{services.map((item) => <Pressable key={item.id} onPress={() => setService(item)} style={[styles.serviceChoice, service.id === item.id && styles.choiceActive]}><View style={{ flex: 1, gap: 3 }}><View style={styles.row}><Heading size={17}>{item.name}</Heading>{item.popular ? <Badge label="Populaire" tone="success" /> : null}</View><AppText style={styles.muted}>{item.description}</AppText><AppText style={styles.duration}>{item.duration}</AppText></View><Heading size={19}>{item.price.toFixed(3)} DT</Heading></Pressable>)}</View>
+              <View style={{ gap: 10 }}>{stationServices.map((item) => <Pressable key={item.id} onPress={() => setService(item)} style={[styles.serviceChoice, service.id === item.id && styles.choiceActive]}><View style={{ flex: 1, gap: 3 }}><View style={styles.row}><Heading size={17}>{item.name}</Heading>{item.popular ? <Badge label="Populaire" tone="success" /> : null}</View><AppText style={styles.muted}>{item.description}</AppText><AppText style={styles.duration}>{item.duration}</AppText></View><Heading size={19}>{item.price.toFixed(3)} DT</Heading></Pressable>)}</View>
               <Pressable onPress={() => setCeramic(!ceramic)} style={[styles.addon, ceramic && styles.addonActive]}><Ionicons name="shield-checkmark" size={23} color={colors.aqua} /><View style={{ flex: 1 }}><AppText style={{ fontWeight: '800' }}>Cire céramique déperlante</AppText><AppText style={styles.muted}>Protection brillante pendant 30 jours</AppText></View><Heading size={16}>+10 DT</Heading><Ionicons name={ceramic ? 'checkbox' : 'square-outline'} size={22} color={ceramic ? colors.cyan : colors.muted} /></Pressable>
             </> : null}
             {step === 2 ? <>
@@ -280,7 +344,19 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
           </ScrollView>
           <View style={styles.modalFooter}>
             {step > 1 ? <Button label="Retour" kind="outline" onPress={() => setStep(step - 1)} /> : <Button label="Annuler" kind="ghost" onPress={close} />}
-            <Button label={step === 3 ? `Confirmer · ${total.toFixed(3)} DT` : 'Continuer'} icon={step === 3 ? 'checkmark-circle' : 'arrow-forward'} kind={step === 3 ? 'accent' : 'primary'} onPress={() => step < 3 ? setStep(step + 1) : onConfirm({ id: `WN-${Date.now().toString().slice(-6)}`, customer: 'Mehdi Ben Salem', station: station.name, vehicle: `${vehicle.make} ${vehicle.model} · ${vehicle.plate}`, service: `${service.name}${ceramic ? ' + Cire' : ''}`, date, time, total, status: 'confirmed', bay: 'Baie 2' })} />
+            {submitError ? <AppText style={{ color: colors.danger, flex: 1 }}>{submitError}</AppText> : null}
+            <Button label={submitting ? 'Confirmation…' : step === 3 ? `Confirmer · ${total.toFixed(3)} DT` : 'Continuer'} icon={step === 3 ? 'checkmark-circle' : 'arrow-forward'} kind={step === 3 ? 'accent' : 'primary'} disabled={submitting} onPress={async () => {
+              if (step < 3) { setStep(step + 1); return; }
+              setSubmitting(true);
+              setSubmitError(null);
+              try {
+                await onConfirm({ id: `WN-${Date.now().toString().slice(-6)}`, customer: 'Mehdi Ben Salem', station: station.name, stationId: station.id, vehicle: `${vehicle.make} ${vehicle.model} · ${vehicle.plate}`, vehicleId: vehicle.id, service: `${service.name}${ceramic ? ' + Cire' : ''}`, serviceId: service.id, date, time, startsAt: bookingStartIso(date, time), total, status: 'pending' });
+              } catch (error) {
+                setSubmitError(error instanceof Error ? error.message : 'Impossible de confirmer la réservation.');
+              } finally {
+                setSubmitting(false);
+              }
+            }} />
           </View>
         </View>
       </View>
@@ -289,8 +365,8 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
 }
 
 function SummaryRow({ label, value }: { label: string; value: string }) { return <View style={styles.summaryRow}><AppText style={styles.muted}>{label}</AppText><AppText style={{ fontWeight: '800', textAlign: 'right', flex: 1 }}>{value}</AppText></View>; }
-function statusLabel(status: Booking['status']) { return ({ pending: 'En attente', confirmed: 'Confirmée', washing: 'En lavage', ready: 'Prête au retrait', completed: 'Terminée', declined: 'Refusée' })[status]; }
-function statusTone(status: Booking['status']): 'success' | 'warning' | 'danger' | 'info' { return status === 'declined' ? 'danger' : status === 'pending' ? 'warning' : status === 'washing' ? 'info' : 'success'; }
+function statusLabel(status: Booking['status']) { return ({ pending: 'En attente', confirmed: 'Confirmée', washing: 'En lavage', ready: 'Prête au retrait', completed: 'Terminée', declined: 'Refusée', cancelled: 'Annulée' })[status]; }
+function statusTone(status: Booking['status']): 'success' | 'warning' | 'danger' | 'info' { return status === 'declined' || status === 'cancelled' ? 'danger' : status === 'pending' ? 'warning' : status === 'washing' ? 'info' : 'success'; }
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: colors.navy, borderColor: colors.navy, minHeight: 320, flexDirection: 'row', overflow: 'hidden', padding: 28 },
@@ -331,6 +407,8 @@ const styles = StyleSheet.create({
   bookingRef: { color: colors.muted, fontWeight: '700', fontSize: 12 },
   bookingDetail: { flex: 1.25, minWidth: 300, gap: 18 },
   qr: { width: 66, height: 66, borderRadius: 12, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
+  passCard: { width: '100%', maxWidth: 380, alignItems: 'center', gap: 14, borderRadius: 22, padding: 26, backgroundColor: colors.surface },
+  passQr: { padding: 16, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.border },
   detailHighlight: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.successSoft, borderRadius: 14, padding: 15 },
   timelineRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12 },
   timelineDot: { width: 27, height: 27, borderRadius: 14, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
@@ -341,6 +419,8 @@ const styles = StyleSheet.create({
   largeVehicleIcon: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
   plate: { alignSelf: 'flex-start', backgroundColor: colors.navy, color: '#fff', borderRadius: 7, paddingVertical: 6, paddingHorizontal: 12, fontWeight: '900', letterSpacing: 1 },
   input: { flex: 1, minWidth: 190, minHeight: 48, borderRadius: 13, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, color: colors.text, fontFamily: font.body, fontSize: 15 },
+  vehicleForm: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 16 },
+  inputGroup: { flex: 1, minWidth: 180, gap: 5 },
   profileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' },
   profileCard: { width: 300, alignItems: 'center' },
   avatar: { width: 82, height: 82, borderRadius: 28, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },

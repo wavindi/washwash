@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AnimatedBar, AppText, Badge, Button, Card, Grid, Heading, Metric, NavItem, PortalShell, SearchField, SectionTitle } from './components';
@@ -24,13 +24,13 @@ const initialPartners: Partner[] = [
   { id: 'p4', name: 'Sparkle Car Care', owner: 'Fares Ben Ali', stations: 3, status: 'review', revenue: '12 890 DT' },
 ];
 
-export function AdminPortal({ bookings, onChangeRole }: { bookings: Booking[]; onChangeRole: () => void }) {
+export function AdminPortal({ bookings, onChangeRole, sessionAction }: { bookings: Booking[]; onChangeRole: () => void; sessionAction?: 'switch' | 'logout' }) {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [partners, setPartners] = useState(initialPartners);
   const title = nav.find((item) => item.key === tab)?.label ?? 'Vue globale';
   const updatePartner = (id: string, status: Partner['status']) => setPartners((current) => current.map((item) => item.id === id ? { ...item, status } : item));
   return (
-    <PortalShell role="admin" title={title} subtitle="Pilotage de la plateforme WashNow Tunisie" nav={nav} active={tab} onNavigate={setTab} onChangeRole={onChangeRole} right={<Badge label="Système opérationnel" tone="success" />}>
+    <PortalShell role="admin" title={title} subtitle="Pilotage de la plateforme WashNow Tunisie" nav={nav} active={tab} onNavigate={setTab} onChangeRole={onChangeRole} sessionAction={sessionAction} right={<Badge label="Système opérationnel" tone="success" />}>
       {tab === 'overview' ? <Overview bookings={bookings} partners={partners} onNavigate={setTab} /> : null}
       {tab === 'users' ? <Users /> : null}
       {tab === 'partners' ? <Partners partners={partners} onUpdate={updatePartner} /> : null}
@@ -93,7 +93,7 @@ function Users() {
     { name: 'Kais Mansour', email: 'kais@autoshine.tn', role: 'Propriétaire', activity: 'Il y a 3 min', bookings: 412, state: 'Actif' },
     { name: 'Ines Gharbi', email: 'ines@cleandrive.tn', role: 'Propriétaire', activity: 'Il y a 2 j', bookings: 0, state: 'Vérification' },
   ];
-  const filtered = useMemo(() => users.filter((item) => `${item.name} ${item.email} ${item.role}`.toLowerCase().includes(query.toLowerCase())), [query]);
+  const filtered = users.filter((item) => `${item.name} ${item.email} ${item.role}`.toLowerCase().includes(query.toLowerCase()));
   return <><View style={styles.toolbar}><SearchField value={query} onChangeText={setQuery} placeholder="Nom, e-mail ou rôle" /><Button label="Exporter" icon="download-outline" kind="outline" onPress={() => {}} /></View><ScrollView horizontal showsHorizontalScrollIndicator={false}><Card style={{ padding: 0, overflow: 'hidden' }}><View style={styles.tableHeader}><AppText style={styles.tableHead}>UTILISATEUR</AppText><AppText style={styles.tableHead}>RÔLE</AppText><AppText style={styles.tableHead}>ACTIVITÉ</AppText><AppText style={styles.tableHead}>STATUT</AppText></View>{filtered.map((user) => <View key={user.email} style={styles.tableRow}><View style={styles.userCell}><View style={styles.userAvatar}><Text style={styles.userInitial}>{user.name.split(' ').map((part) => part[0]).join('').slice(0, 2)}</Text></View><View style={{ flex: 1 }}><AppText style={{ fontWeight: '800' }}>{user.name}</AppText><AppText style={styles.smallMuted}>{user.email}</AppText></View></View><AppText style={styles.tableCell}>{user.role}</AppText><View style={styles.tableCell}><AppText style={{ fontWeight: '800' }}>{user.bookings}</AppText><AppText style={styles.smallMuted}>{user.activity}</AppText></View><View style={styles.tableCell}><Badge label={user.state} tone={user.state === 'Actif' ? 'success' : 'warning'} /></View></View>)}</Card></ScrollView></>;
 }
 
@@ -103,7 +103,8 @@ function Partners({ partners, onUpdate }: { partners: Partner[]; onUpdate: (id: 
 
 function Network() {
   const [filter, setFilter] = useState('Toutes');
-  return <><View style={styles.networkBanner}><View><AppText style={styles.eyebrow}>COUVERTURE DU RÉSEAU</AppText><Heading size={27}>28 stations dans 6 gouvernorats</Heading><AppText style={styles.smallMuted}>Grand Tunis représente 72% du volume WashNow.</AppText></View><Ionicons name="map" size={56} color={colors.cyan} /></View><View style={styles.inline}>{['Toutes', 'Actives', 'Alertes', 'En validation'].map((item) => <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filterChip, filter === item && styles.filterChipActive]}><Text style={[styles.filterText, filter === item && styles.filterTextActive]}>{item}</Text></Pressable>)}</View><Grid min={280}>{stations.map((station, index) => <Card key={station.id} style={{ gap: 12 }}><View style={styles.inline}><View style={styles.partnerLogo}><Ionicons name="storefront" size={22} color={colors.navy} /></View><View style={{ flex: 1 }}><Heading size={18}>{station.name}</Heading><AppText style={styles.smallMuted}>{station.area}</AppText></View><Badge label={index === 2 ? 'Surveillance' : 'Active'} tone={index === 2 ? 'warning' : 'success'} /></View><View style={styles.stationStats}><View><Heading size={20}>{station.rating}</Heading><AppText style={styles.smallMuted}>Satisfaction</AppText></View><View><Heading size={20}>{station.bays}</Heading><AppText style={styles.smallMuted}>Baies</AppText></View><View><Heading size={20}>{82 - index * 6}%</Heading><AppText style={styles.smallMuted}>Occupation</AppText></View></View><Button label="Voir la station" kind="outline" onPress={() => {}} /></Card>)}</Grid></>;
+  const visibleStations = stations.filter((_station, index) => filter === 'Toutes' || (filter === 'Alertes' ? index === 2 : filter === 'Actives' ? index !== 2 : false));
+  return <><View style={styles.networkBanner}><View><AppText style={styles.eyebrow}>COUVERTURE DU RÉSEAU</AppText><Heading size={27}>28 stations dans 6 gouvernorats</Heading><AppText style={styles.smallMuted}>Grand Tunis représente 72% du volume WashNow.</AppText></View><Ionicons name="map" size={56} color={colors.cyan} /></View><View style={styles.inline}>{['Toutes', 'Actives', 'Alertes', 'En validation'].map((item) => <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filterChip, filter === item && styles.filterChipActive]}><Text style={[styles.filterText, filter === item && styles.filterTextActive]}>{item}</Text></Pressable>)}</View>{visibleStations.length ? <Grid min={280}>{visibleStations.map((station) => { const sourceIndex = stations.findIndex((item) => item.id === station.id); return <Card key={station.id} style={{ gap: 12 }}><View style={styles.inline}><View style={styles.partnerLogo}><Ionicons name="storefront" size={22} color={colors.navy} /></View><View style={{ flex: 1 }}><Heading size={18}>{station.name}</Heading><AppText style={styles.smallMuted}>{station.area}</AppText></View><Badge label={sourceIndex === 2 ? 'Surveillance' : 'Active'} tone={sourceIndex === 2 ? 'warning' : 'success'} /></View><View style={styles.stationStats}><View><Heading size={20}>{station.rating}</Heading><AppText style={styles.smallMuted}>Satisfaction</AppText></View><View><Heading size={20}>{station.bays}</Heading><AppText style={styles.smallMuted}>Baies</AppText></View><View><Heading size={20}>{82 - sourceIndex * 6}%</Heading><AppText style={styles.smallMuted}>Occupation</AppText></View></View><Button label="Voir la station" kind="outline" onPress={() => {}} /></Card>; })}</Grid> : <Card><Heading size={18}>Aucune station</Heading><AppText style={styles.smallMuted}>Aucune station ne correspond à ce filtre.</AppText></Card>}</>;
 }
 
 function Analytics() {

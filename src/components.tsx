@@ -227,6 +227,7 @@ export function PortalShell<T extends string>({
   onChangeRole,
   children,
   right,
+  sessionAction = 'switch',
 }: {
   role: PortalRole;
   title: string;
@@ -237,6 +238,7 @@ export function PortalShell<T extends string>({
   onChangeRole: () => void;
   children: ReactNode;
   right?: ReactNode;
+  sessionAction?: 'switch' | 'logout';
 }) {
   const { width } = useWindowDimensions();
   const desktop = width >= breakpoint.desktop;
@@ -266,8 +268,8 @@ export function PortalShell<T extends string>({
       })}
       {desktop ? (
         <Pressable onPress={onChangeRole} style={[styles.navItem, styles.sideNavItem, { marginTop: 'auto' }]}>
-          <Ionicons name="swap-horizontal-outline" size={21} color="#9FB1C7" />
-          <Text style={[styles.navLabel, styles.sideNavLabel]}>Changer de portail</Text>
+          <Ionicons name={sessionAction === 'logout' ? 'log-out-outline' : 'swap-horizontal-outline'} size={21} color="#9FB1C7" />
+          <Text style={[styles.navLabel, styles.sideNavLabel]}>{sessionAction === 'logout' ? 'Se déconnecter' : 'Changer de portail'}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -287,7 +289,7 @@ export function PortalShell<T extends string>({
             <AppText style={styles.muted} numberOfLines={1}>{subtitle}</AppText>
           </View>
           {right}
-          {!desktop ? <Pressable onPress={onChangeRole} style={styles.profileButton}><Ionicons name="swap-horizontal" size={20} color={colors.navy} /></Pressable> : null}
+          {!desktop ? <Pressable accessibilityRole="button" accessibilityLabel={sessionAction === 'logout' ? 'Se déconnecter' : 'Changer de portail'} onPress={onChangeRole} style={styles.profileButton}><Ionicons name={sessionAction === 'logout' ? 'log-out-outline' : 'swap-horizontal'} size={20} color={colors.navy} /></Pressable> : null}
         </View>
         <ScrollView key={active} contentContainerStyle={[styles.content, !desktop && styles.contentMobile]} showsVerticalScrollIndicator={false}>
           <Entrance key={active} distance={10}>{children}</Entrance>

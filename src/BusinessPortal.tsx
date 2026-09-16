@@ -16,7 +16,7 @@ const nav: NavItem<BusinessTab>[] = [
   { key: 'settings', label: 'Centre', icon: 'storefront-outline' },
 ];
 
-export function BusinessPortal({ bookings, onUpdateBooking, onChangeRole }: { bookings: Booking[]; onUpdateBooking: (id: string, status: Booking['status']) => void; onChangeRole: () => void }) {
+export function BusinessPortal({ bookings, onUpdateBooking, onChangeRole, sessionAction }: { bookings: Booking[]; onUpdateBooking: (id: string, status: Booking['status']) => Promise<void> | void; onChangeRole: () => void; sessionAction?: 'switch' | 'logout' }) {
   const { width } = useWindowDimensions();
   const narrow = width < 600;
   const [tab, setTab] = useState<BusinessTab>('dashboard');
@@ -36,6 +36,7 @@ export function BusinessPortal({ bookings, onUpdateBooking, onChangeRole }: { bo
       active={tab}
       onNavigate={setTab}
       onChangeRole={onChangeRole}
+      sessionAction={sessionAction}
       right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><LiveIndicator label={narrow ? liveTime(now) : `Direct · ${liveTime(now)}`} />{pending && !narrow ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
     >
       {tab === 'dashboard' ? <Dashboard bookings={bookings} onNavigate={setTab} /> : null}
@@ -50,7 +51,7 @@ export function BusinessPortal({ bookings, onUpdateBooking, onChangeRole }: { bo
 function Dashboard({ bookings, onNavigate }: { bookings: Booking[]; onNavigate: (tab: BusinessTab) => void }) {
   const { width } = useWindowDimensions();
   const compact = width < 760;
-  const active = bookings.filter((item) => item.status !== 'declined');
+  const active = bookings.filter((item) => !['declined', 'cancelled'].includes(item.status));
   const dateLabel = dashboardDate();
   return (
     <>
@@ -107,12 +108,21 @@ function Schedule({ bookings }: { bookings: Booking[] }) {
   </>;
 }
 
-function Requests({ bookings, onUpdateBooking }: { bookings: Booking[]; onUpdateBooking: (id: string, status: Booking['status']) => void }) {
+function Requests({ bookings, onUpdateBooking }: { bookings: Booking[]; onUpdateBooking: (id: string, status: Booking['status']) => Promise<void> | void }) {
   const [filter, setFilter] = useState<'pending' | 'all'>('pending');
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const items = useMemo(() => filter === 'pending' ? bookings.filter((item) => item.status === 'pending') : bookings, [bookings, filter]);
+  const update = async (id: string, status: Booking['status']) => {
+    setBusyId(id); setError(null);
+    try { await onUpdateBooking(id, status); }
+    catch (nextError) { setError(nextError instanceof Error ? nextError.message : 'Mise à jour impossible.'); }
+    finally { setBusyId(null); }
+  };
   return <>
     <View style={styles.rowBetween}><View style={styles.segmented}><Pressable onPress={() => setFilter('pending')} style={[styles.segment, filter === 'pending' && styles.segmentActive]}><Text style={[styles.segmentText, filter === 'pending' && styles.segmentTextActive]}>À traiter</Text></Pressable><Pressable onPress={() => setFilter('all')} style={[styles.segment, filter === 'all' && styles.segmentActive]}><Text style={[styles.segmentText, filter === 'all' && styles.segmentTextActive]}>Toutes</Text></Pressable></View><Badge label={`${items.length} demandes`} tone="info" /></View>
-    <View style={{ gap: 12 }}>{items.map((booking) => <Card key={booking.id} style={styles.requestCard}><View style={styles.requestTime}><Heading size={23}>{booking.time}</Heading><AppText style={styles.smallMuted}>{booking.date}</AppText></View><View style={{ flex: 1, minWidth: 220 }}><View style={styles.row}><Heading size={18}>{booking.customer}</Heading><Badge label={statusLabel(booking.status)} tone={booking.status === 'pending' ? 'warning' : booking.status === 'declined' ? 'danger' : 'success'} /></View><AppText style={styles.muted}>{booking.vehicle}</AppText><AppText style={{ marginTop: 5, fontWeight: '700' }}>{booking.service} · {booking.total.toFixed(3)} DT</AppText></View>{booking.status === 'pending' ? <View style={styles.requestActions}><Button label="Refuser" kind="danger" compact onPress={() => onUpdateBooking(booking.id, 'declined')} /><Button label="Accepter" icon="checkmark" kind="accent" compact onPress={() => onUpdateBooking(booking.id, 'confirmed')} /></View> : null}</Card>)}</View>
+    {error ? <Card style={{ backgroundColor: colors.dangerSoft }}><AppText style={{ color: colors.danger }}>{error}</AppText></Card> : null}
+    <View style={{ gap: 12 }}>{items.map((booking) => <Card key={booking.id} style={styles.requestCard}><View style={styles.requestTime}><Heading size={23}>{booking.time}</Heading><AppText style={styles.smallMuted}>{booking.date}</AppText></View><View style={{ flex: 1, minWidth: 220 }}><View style={styles.row}><Heading size={18}>{booking.customer}</Heading><Badge label={statusLabel(booking.status)} tone={booking.status === 'pending' ? 'warning' : booking.status === 'declined' ? 'danger' : 'success'} /></View><AppText style={styles.muted}>{booking.vehicle}</AppText><AppText style={{ marginTop: 5, fontWeight: '700' }}>{booking.service} · {booking.total.toFixed(3)} DT</AppText></View>{booking.status === 'pending' ? <View style={styles.requestActions}><Button label="Refuser" kind="danger" compact disabled={busyId === booking.id} onPress={() => void update(booking.id, 'declined')} /><Button label={busyId === booking.id ? 'Traitement…' : 'Accepter'} icon="checkmark" kind="accent" compact disabled={busyId === booking.id} onPress={() => void update(booking.id, 'confirmed')} /></View> : null}</Card>)}</View>
   </>;
 }
 
@@ -137,7 +147,7 @@ function CentreSettings() {
   return <View style={styles.twoColumns}><Card style={{ flex: 1.4, minWidth: 300 }}><SectionTitle title="Paramètres du centre" />{rows.map(([icon, label, value]) => <Pressable key={label} style={styles.settingRow}><View style={styles.settingIcon}><Ionicons name={icon} size={19} color={colors.navy} /></View><View style={{ flex: 1 }}><AppText style={{ fontWeight: '800' }}>{label}</AppText><AppText style={styles.smallMuted}>{value}</AppText></View><Ionicons name="chevron-forward" size={18} color={colors.muted} /></Pressable>)}</Card><Card style={{ flex: 0.8, minWidth: 280, backgroundColor: colors.navy }}><Badge label="PARTENAIRE GOLD" tone="success" /><Heading size={24} style={{ color: '#fff', marginTop: 14 }}>AutoShine Detailing Lac</Heading><AppText style={styles.welcomeText}>Centre vérifié · Contrat actif jusqu’au 31 décembre 2027.</AppText><View style={styles.dividerDark} /><AppText style={styles.scoreDetail}>Commission WashNow</AppText><Heading size={27} style={{ color: colors.cyan }}>12%</Heading><Button label="Contacter l’équipe partenaire" kind="accent" style={{ marginTop: 18 }} onPress={() => {}} /></Card></View>;
 }
 
-function statusLabel(status: Booking['status']) { return ({ pending: 'En attente', confirmed: 'Confirmée', washing: 'En lavage', ready: 'Prête', completed: 'Terminée', declined: 'Refusée' })[status]; }
+function statusLabel(status: Booking['status']) { return ({ pending: 'En attente', confirmed: 'Confirmée', washing: 'En lavage', ready: 'Prête', completed: 'Terminée', declined: 'Refusée', cancelled: 'Annulée' })[status]; }
 
 const styles = StyleSheet.create({
   welcome: { minHeight: 205, borderRadius: 20, padding: 25, backgroundColor: colors.navy, flexDirection: 'row', alignItems: 'center', gap: 20 },

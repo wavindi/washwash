@@ -12,6 +12,7 @@ export type Station = {
   image: string;
   tier: 'Gold' | 'Premium' | 'Express';
   services: string[];
+  serviceOptions?: Service[];
 };
 
 export type Service = {
@@ -43,7 +44,11 @@ export type Booking = {
   date: string;
   time: string;
   total: number;
-  status: 'pending' | 'confirmed' | 'washing' | 'ready' | 'completed' | 'declined';
+  status: 'pending' | 'confirmed' | 'washing' | 'ready' | 'completed' | 'declined' | 'cancelled';
   bay?: string;
+  stationId?: string;
+  serviceId?: string;
+  vehicleId?: string;
+  startsAt?: string;
+  version?: number;
 };
-

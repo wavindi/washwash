@@ -1,33 +1,42 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Platform, Pressable, SafeAreaView, ScrollView, StatusBar as NativeStatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, SafeAreaView, ScrollView, StatusBar as NativeStatusBar, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { AdminPortal } from './src/AdminPortal';
 import { BusinessPortal } from './src/BusinessPortal';
-import { AppText, Badge, Card, Entrance, Heading, IconName, MotionPressable, Toast } from './src/components';
+import { AppText, Badge, Button, Card, Entrance, Heading, IconName, MotionPressable, Toast } from './src/components';
 import { CustomerPortal } from './src/CustomerPortal';
-import { initialBookings, initialVehicles } from './src/data';
-import { colors, font } from './src/theme';
-import { Booking, PortalRole, Vehicle } from './src/types';
+import { initialBookings, initialVehicles, stations as demoStations } from './src/data';
+import { colors } from './src/theme';
+import { Booking, PortalRole, Station, Vehicle } from './src/types';
 import { loadState, saveState } from './src/storage';
+import { AuthScreen, useAuthSession } from './src/auth';
+import { backendConfigured, config } from './src/config';
+import { cancelBooking as cancelRemoteBooking, createBooking as createRemoteBooking, createVehicle as createRemoteVehicle, loadBookings, loadStations, loadVehicles, transitionBooking } from './src/services/backend';
+import { ErrorBoundary } from './src/ErrorBoundary';
 
-const roleOptions: Array<{ role: PortalRole; title: string; label: string; body: string; icon: IconName; color: string }> = [
+const roleOptions: { role: PortalRole; title: string; label: string; body: string; icon: IconName; color: string }[] = [
   { role: 'customer', title: 'Client', label: 'Réserver un lavage', body: 'Trouvez une station, gérez vos véhicules et suivez vos réservations.', icon: 'water-outline', color: colors.aqua },
   { role: 'business', title: 'Propriétaire', label: 'Gérer mon centre', body: 'Pilotez les baies, l’équipe, les demandes et la performance quotidienne.', icon: 'construct-outline', color: colors.cyan },
   { role: 'admin', title: 'Administrateur', label: 'Administrer WashNow', body: 'Supervisez les utilisateurs, partenaires, stations et indicateurs réseau.', icon: 'shield-checkmark-outline', color: colors.warning },
 ];
 
-export default function App() {
+function AppContent() {
+  const auth = useAuthSession();
   const [role, setRole] = useState<PortalRole | null>(null);
   const [rolePickerOpen, setRolePickerOpen] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>(initialBookings);
   const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles);
+  const [stationCatalog, setStationCatalog] = useState<Station[]>(demoStations);
   const [notice, setNotice] = useState<{ id: number; message: string } | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const [hydrated, setHydrated] = useState(!config.demoMode);
+  const [remoteLoading, setRemoteLoading] = useState(!config.demoMode);
+  const [backendError, setBackendError] = useState<string | null>(null);
   const showNotice = (message: string) => setNotice({ id: Date.now(), message });
   const hideNotice = useCallback(() => setNotice(null), []);
 
   useEffect(() => {
+    if (!config.demoMode) return;
     let active = true;
     loadState().then((saved) => {
       if (!active || !saved) return;
@@ -39,31 +48,108 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (hydrated) saveState({ role, bookings, vehicles });
+    if (hydrated && config.demoMode) saveState({ role, bookings, vehicles });
   }, [bookings, hydrated, role, vehicles]);
+
+  const refreshRemoteData = useCallback(async () => {
+    if (config.demoMode || !auth.profile) return;
+    setRemoteLoading(true);
+    setBackendError(null);
+    try {
+      const [nextBookings, nextStations] = await Promise.all([loadBookings(), loadStations()]);
+      setBookings(nextBookings);
+      setStationCatalog(nextStations);
+      if (auth.profile.role === 'customer') setVehicles(await loadVehicles());
+    } catch (error) {
+      setBackendError(error instanceof Error ? error.message : 'Impossible de synchroniser les données.');
+    } finally {
+      setRemoteLoading(false);
+    }
+  }, [auth.profile]);
+
+  useEffect(() => { void refreshRemoteData(); }, [refreshRemoteData]);
 
   const chooseRole = (next: PortalRole) => {
     setRole(next);
     setRolePickerOpen(false);
   };
-  const updateBooking = (id: string, status: Booking['status']) => {
+  const updateBooking = async (id: string, status: Booking['status']) => {
+    if (!config.demoMode) {
+      const current = bookings.find((item) => item.id === id);
+      if (!current?.version) throw new Error('Version de réservation manquante.');
+      await transitionBooking(id, status, current.version);
+      await refreshRemoteData();
+      showNotice(status === 'confirmed' ? 'Réservation acceptée et client informé.' : 'Statut de la réservation mis à jour.');
+      return;
+    }
     setBookings((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     showNotice(status === 'confirmed' ? 'Réservation acceptée et client informé.' : 'Statut de la réservation mis à jour.');
   };
 
-  if (!hydrated) return <SafeAreaView style={styles.safe}><StatusBar style="dark" /><View style={styles.splash}><View style={styles.splashMark}><Ionicons name="water" size={34} color={colors.navy} /></View><Heading size={28}>WashNow</Heading><ActivityIndicator color={colors.aqua} style={{ marginTop: 14 }} /><AppText style={styles.splashText}>Préparation de votre espace…</AppText></View></SafeAreaView>;
+  const createBooking = async (booking: Booking) => {
+    if (config.demoMode) {
+      setBookings((current) => [booking, ...current]);
+    } else {
+      if (!booking.stationId || !booking.serviceId || !booking.vehicleId || !booking.startsAt) throw new Error('Informations de réservation incomplètes.');
+      await createRemoteBooking({ stationId: booking.stationId, serviceId: booking.serviceId, vehicleId: booking.vehicleId, startsAt: booking.startsAt });
+      await refreshRemoteData();
+    }
+    showNotice('Demande envoyée — la station va la confirmer.');
+  };
+
+  const addVehicle = async (vehicle: Vehicle) => {
+    if (config.demoMode) setVehicles((current) => [...current, vehicle]);
+    else {
+      await createRemoteVehicle({ make: vehicle.make, model: vehicle.model, year: vehicle.year, plate: vehicle.plate, color: vehicle.color, category: vehicle.category });
+      await refreshRemoteData();
+    }
+    showNotice('Véhicule ajouté à votre garage.');
+  };
+
+  const cancelBooking = async (id: string) => {
+    if (config.demoMode) {
+      setBookings((current) => current.map((item) => item.id === id ? { ...item, status: 'cancelled' } : item));
+    } else {
+      const current = bookings.find((item) => item.id === id);
+      if (!current?.version) throw new Error('Version de réservation manquante.');
+      await cancelRemoteBooking(id, current.version);
+      await refreshRemoteData();
+    }
+    showNotice('Réservation annulée.');
+  };
+
+  if (!hydrated || (!config.demoMode && (auth.loading || (auth.session && remoteLoading)))) return <AppSplash />;
+  if (!config.demoMode && !backendConfigured) return <ConfigurationRequired />;
+  if (!config.demoMode && !auth.session) return <AuthScreen />;
+  if (!config.demoMode && auth.error) return <SafeAreaView style={styles.safe}><View style={styles.splash}><Ionicons name="warning-outline" size={38} color={colors.danger} /><Heading size={24}>Connexion impossible</Heading><AppText style={styles.splashText}>{auth.error}</AppText><Button label="Réessayer" onPress={auth.clearError} /></View></SafeAreaView>;
+  if (!config.demoMode && backendError) return <SafeAreaView style={styles.safe}><View style={styles.splash}><Ionicons name="cloud-offline-outline" size={38} color={colors.danger} /><Heading size={24}>Synchronisation impossible</Heading><AppText style={styles.splashText}>{backendError}</AppText><Button label="Réessayer" onPress={() => void refreshRemoteData()} /></View></SafeAreaView>;
+
+  const handlePortalAction = () => config.demoMode ? setRolePickerOpen(true) : void auth.signOut();
+  const activeRole = config.demoMode ? role : auth.profile?.role ?? null;
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style={role === 'business' || role === 'admin' ? 'dark' : 'dark'} />
-      {role === null ? <PortalChooser onChoose={chooseRole} /> : null}
-      {role === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} onCreateBooking={(booking) => { setBookings((current) => [booking, ...current]); showNotice('Réservation confirmée — votre pass est prêt.'); }} onAddVehicle={(vehicle) => { setVehicles((current) => [...current, vehicle]); showNotice('Véhicule ajouté à votre garage.'); }} onChangeRole={() => setRolePickerOpen(true)} /> : null}
-      {role === 'business' ? <BusinessPortal bookings={bookings} onUpdateBooking={updateBooking} onChangeRole={() => setRolePickerOpen(true)} /> : null}
-      {role === 'admin' ? <AdminPortal bookings={bookings} onChangeRole={() => setRolePickerOpen(true)} /> : null}
-      <RolePicker visible={rolePickerOpen} current={role} onChoose={chooseRole} onClose={() => setRolePickerOpen(false)} />
+      <StatusBar style="dark" />
+      {activeRole === null && config.demoMode ? <PortalChooser onChoose={chooseRole} /> : null}
+      {activeRole === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} stationCatalog={stationCatalog} customerName={auth.profile?.fullName ?? undefined} onCreateBooking={createBooking} onCancelBooking={cancelBooking} onAddVehicle={addVehicle} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'business' ? <BusinessPortal bookings={bookings} onUpdateBooking={updateBooking} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'admin' ? <AdminPortal bookings={bookings} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {config.demoMode ? <RolePicker visible={rolePickerOpen} current={activeRole} onChoose={chooseRole} onClose={() => setRolePickerOpen(false)} /> : null}
       {notice ? <Toast key={notice.id} message={notice.message} onHide={hideNotice} /> : null}
     </SafeAreaView>
   );
+}
+
+export default function App() {
+  return <ErrorBoundary><AppContent /></ErrorBoundary>;
+}
+
+function AppSplash() {
+  return <SafeAreaView style={styles.safe}><StatusBar style="dark" /><View style={styles.splash}><View style={styles.splashMark}><Ionicons name="water" size={34} color={colors.navy} /></View><Heading size={28}>WashNow</Heading><ActivityIndicator color={colors.aqua} style={{ marginTop: 14 }} /><AppText style={styles.splashText}>Préparation de votre espace…</AppText></View></SafeAreaView>;
+}
+
+function ConfigurationRequired() {
+  return <SafeAreaView style={styles.safe}><View style={styles.splash}><Ionicons name="server-outline" size={42} color={colors.aqua} /><Heading size={25}>Configuration requise</Heading><AppText style={[styles.splashText, { maxWidth: 520, textAlign: 'center' }]}>Renseignez EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_ANON_KEY, ou activez explicitement EXPO_PUBLIC_ENABLE_DEMO_MODE.</AppText></View></SafeAreaView>;
 }
 
 function PortalChooser({ onChoose }: { onChoose: (role: PortalRole) => void }) {
