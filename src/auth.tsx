@@ -4,10 +4,10 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, TextInpu
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Badge, Button, Card, Heading } from './components';
 import { colors, font } from './theme';
-import { PortalRole } from './types';
+import { BusinessMemberRole, PortalRole } from './types';
 import { supabase } from './lib/supabase';
 
-export type AuthProfile = { id: string; fullName: string; role: PortalRole };
+export type AuthProfile = { id: string; fullName: string; role: PortalRole; memberRole?: BusinessMemberRole; organizationId?: string };
 
 export function useAuthSession() {
   const [session, setSession] = useState<Session | null>(null);
@@ -37,13 +37,23 @@ export function useAuthSession() {
   }, []);
 
   useEffect(() => {
-    if (!supabase || !session) return;
+    const client = supabase;
+    if (!client || !session) return;
     let mounted = true;
     setLoading(true);
-    supabase.from('profiles').select('id, full_name, role').eq('id', session.user.id).single().then(({ data, error: profileError }) => {
+    client.from('profiles').select('id, full_name, role').eq('id', session.user.id).single().then(async ({ data, error: profileError }) => {
       if (!mounted) return;
       if (profileError) setError(profileError.message);
-      else setProfile({ id: data.id, fullName: data.full_name, role: data.role as PortalRole });
+      else {
+        const role = data.role as PortalRole;
+        let membership: { member_role: BusinessMemberRole; organization_id: string } | null = null;
+        if (role === 'business') {
+          const result = await client.from('organization_members').select('member_role, organization_id').eq('user_id', data.id).limit(1).maybeSingle();
+          if (result.error) setError(result.error.message);
+          membership = result.data as { member_role: BusinessMemberRole; organization_id: string } | null;
+        }
+        if (mounted) setProfile({ id: data.id, fullName: data.full_name, role, memberRole: membership?.member_role, organizationId: membership?.organization_id });
+      }
       setLoading(false);
     });
     return () => { mounted = false; };

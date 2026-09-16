@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookingInputSchema, canTransitionBooking, vehicleInputSchema } from './schemas';
+import { availabilitySlotInputSchema, bookingInputSchema, canTransitionBooking, manualWashInputSchema, vehicleInputSchema } from './schemas';
 
 describe('booking domain rules', () => {
   it('allows the operational happy path', () => {
@@ -17,5 +17,13 @@ describe('booking domain rules', () => {
   it('validates booking and vehicle inputs', () => {
     expect(bookingInputSchema.safeParse({ stationId: 'bad', serviceId: 'bad', vehicleId: 'bad', startsAt: 'today' }).success).toBe(false);
     expect(vehicleInputSchema.safeParse({ make: 'Kia', model: 'Rio', year: 2024, plate: '218 TUN 5420', color: 'Noir', category: 'Berline' }).success).toBe(true);
+  });
+
+  it('validates operator-created washes without customer identity', () => {
+    expect(manualWashInputSchema.safeParse({ stationId: '20000000-0000-4000-8000-000000000001', serviceId: '30000000-0000-4000-8000-000000000001', startsAt: '2027-09-16T14:30:00+01:00', plate: '218 TUN 5420', model: 'Golf 8', color: 'Gris' }).success).toBe(true);
+  });
+
+  it('rejects availability windows whose end is before their start', () => {
+    expect(availabilitySlotInputSchema.safeParse({ stationId: '20000000-0000-4000-8000-000000000001', startsAt: '2027-09-16T18:00:00+01:00', endsAt: '2027-09-16T09:00:00+01:00', visible: true }).success).toBe(false);
   });
 });

@@ -348,11 +348,20 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const dateOptions = bookingDateOptions();
+  const configuredSlots = station?.availabilitySlots?.filter((slot) => slot.visible) ?? [];
+  const selectedIsoDate = dateOptions.find((item) => item.label === date)?.isoDate;
+  const publishedTimes = configuredSlots.filter((slot) => slot.startsAt.slice(0, 10) === selectedIsoDate).map((slot) => new Intl.DateTimeFormat('fr-TN', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Tunis' }).format(new Date(slot.startsAt)));
+  const timeOptions = configuredSlots.length ? publishedTimes : ['14:30', '15:15', '16:00', '17:30'];
+  const timeOptionsKey = timeOptions.join('|');
   const total = service.price + (ceramic ? 10 : 0);
   useEffect(() => {
     const firstService = station?.serviceOptions?.[0] ?? demoServices[0];
     if (firstService) setService(firstService);
   }, [station]);
+  useEffect(() => {
+    const nextOptions = timeOptionsKey.split('|').filter(Boolean);
+    if (nextOptions.length && !nextOptions.includes(time)) setTime(nextOptions[0]!);
+  }, [time, timeOptionsKey]);
   const close = () => { setStep(1); setSubmitError(null); onClose(); };
   const submitBooking = async () => {
     if (!station) return;
@@ -388,7 +397,8 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
             {step === 2 ? <>
               <SectionTitle title="Date & créneau" subtitle="Fuseau horaire : Tunis (GMT+1)" />
               <View style={styles.choiceGrid}>{dateOptions.map((item) => <Pressable key={item.label} onPress={() => setDate(item.label)} style={[styles.dateChoice, date === item.label && styles.choiceActive]}><AppText style={{ fontWeight: '800' }}>{item.label}</AppText><AppText style={styles.muted}>{item.dateText}</AppText></Pressable>)}</View>
-              <View style={styles.choiceGrid}>{['14:30', '15:15', '16:00', '17:30'].map((item) => <Pressable key={item} onPress={() => setTime(item)} style={[styles.timeChoice, time === item && styles.choiceActive]}><Heading size={17}>{item}</Heading><AppText style={styles.muted}>{item === time ? 'Créneau choisi' : 'Disponible'}</AppText></Pressable>)}</View>
+              <View style={styles.choiceGrid}>{timeOptions.map((item) => <Pressable key={item} onPress={() => setTime(item)} style={[styles.timeChoice, time === item && styles.choiceActive]}><Heading size={17}>{item}</Heading><AppText style={styles.muted}>{item === time ? 'Créneau choisi' : 'Disponible'}</AppText></Pressable>)}</View>
+              {!timeOptions.length ? <Card><Heading size={18}>Aucun créneau publié</Heading><AppText style={styles.muted}>Choisissez une autre date ou revenez plus tard.</AppText></Card> : null}
               <Card style={styles.operator}><View style={styles.avatarSmall}><Text style={styles.avatarTextSmall}>AB</Text></View><View style={{ flex: 1 }}><AppText style={styles.eyebrow}>OPÉRATEUR RECOMMANDÉ</AppText><Heading size={18}>Anis B.</Heading><AppText style={styles.muted}>★ 4.95 · Expert céramique</AppText></View><Badge label="Disponible" tone="success" /></Card>
             </> : null}
             {step === 3 ? <>
@@ -408,7 +418,7 @@ function BookingFlow({ visible, station, vehicles, onClose, onConfirm }: { visib
           <View style={styles.modalFooter}>
             {step > 1 ? <Button label={step === 4 ? 'Non, modifier' : 'Retour'} kind="outline" onPress={() => setStep(step - 1)} /> : <Button label="Annuler" kind="ghost" onPress={close} />}
             {submitError ? <AppText style={{ color: colors.danger, flex: 1 }}>{submitError}</AppText> : null}
-            <Button label={submitting ? 'Confirmation…' : step === 4 ? 'Oui, confirmer le lavage' : step === 3 ? 'Continuer vers la confirmation' : 'Continuer'} icon={step === 4 ? 'checkmark-circle' : 'arrow-forward'} kind={step === 4 ? 'accent' : 'primary'} disabled={submitting} onPress={() => step < 4 ? setStep(step + 1) : void submitBooking()} />
+            <Button label={submitting ? 'Confirmation…' : step === 4 ? 'Oui, confirmer le lavage' : step === 3 ? 'Continuer vers la confirmation' : 'Continuer'} icon={step === 4 ? 'checkmark-circle' : 'arrow-forward'} kind={step === 4 ? 'accent' : 'primary'} disabled={submitting || (step === 2 && !timeOptions.length)} onPress={() => step < 4 ? setStep(step + 1) : void submitBooking()} />
           </View>
         </View>
       </View>

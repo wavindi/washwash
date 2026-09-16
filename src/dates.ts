@@ -22,6 +22,7 @@ export function bookingDateOptions() {
     return {
       label: offset === 0 ? "Aujourd’hui" : offset === 1 ? 'Demain' : weekday.charAt(0).toUpperCase() + weekday.slice(1),
       dateText: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(date),
+      isoDate: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
     };
   });
 }

@@ -8,12 +8,12 @@ import { AppText, Badge, Button, Card, Entrance, Heading, IconName, MotionPressa
 import { CustomerPortal } from './src/CustomerPortal';
 import { initialBookings, initialVehicles, stations as demoStations } from './src/data';
 import { colors } from './src/theme';
-import { Booking, PortalRole, Station, Vehicle } from './src/types';
+import { AvailabilitySlotDraft, Booking, ManualWashDraft, PortalRole, Station, Vehicle } from './src/types';
 import { bookingDisplayDateTime } from './src/dates';
 import { loadState, saveState } from './src/storage';
 import { AuthScreen, useAuthSession } from './src/auth';
 import { backendConfigured, config } from './src/config';
-import { cancelBooking as cancelRemoteBooking, createBooking as createRemoteBooking, createVehicle as createRemoteVehicle, loadBookings, loadStations, loadVehicles, rescheduleBooking as rescheduleRemoteBooking, transitionBooking } from './src/services/backend';
+import { cancelBooking as cancelRemoteBooking, createAvailabilitySlot as createRemoteAvailabilitySlot, createBooking as createRemoteBooking, createManualWash as createRemoteManualWash, createVehicle as createRemoteVehicle, inviteOrganizationMember, loadBookings, loadStations, loadVehicles, rescheduleBooking as rescheduleRemoteBooking, setAvailabilityVisibility as setRemoteAvailabilityVisibility, transitionBooking } from './src/services/backend';
 import { ErrorBoundary } from './src/ErrorBoundary';
 
 const roleOptions: { role: PortalRole; title: string; label: string; body: string; icon: IconName; color: string }[] = [
@@ -132,6 +132,47 @@ function AppContent() {
     showNotice('Nouveau créneau enregistré.');
   };
 
+  const createManualWash = async (input: ManualWashDraft) => {
+    if (config.demoMode) {
+      const station = stationCatalog.find((item) => item.id === input.stationId);
+      const service = station?.serviceOptions?.find((item) => item.id === input.serviceId);
+      const display = bookingDisplayDateTime(input.startsAt);
+      setBookings((current) => [{ id: `MAN-${Date.now().toString().slice(-6)}`, customer: '', station: station?.name ?? 'Station', stationId: input.stationId, vehicle: `${input.model} · ${input.plate.toUpperCase()}`, vehicleColor: input.color, service: service?.name ?? 'Lavage manuel', serviceId: input.serviceId, ...display, startsAt: input.startsAt, total: service?.price ?? 0, status: 'confirmed', walkIn: true }, ...current]);
+    } else {
+      await createRemoteManualWash(input);
+      await refreshRemoteData();
+    }
+    showNotice('Lavage manuel ajouté au planning.');
+  };
+
+  const createAvailability = async (input: AvailabilitySlotDraft) => {
+    if (config.demoMode) {
+      setStationCatalog((current) => current.map((station) => station.id === input.stationId ? { ...station, availabilitySlots: [...(station.availabilitySlots ?? []), { ...input, id: `slot-${Date.now()}` }] } : station));
+    } else {
+      await createRemoteAvailabilitySlot(input);
+      await refreshRemoteData();
+    }
+    showNotice('Créneau de disponibilité ajouté.');
+  };
+
+  const setAvailabilityVisibility = async (id: string, visible: boolean) => {
+    if (config.demoMode) {
+      setStationCatalog((current) => current.map((station) => ({ ...station, availabilitySlots: station.availabilitySlots?.map((slot) => slot.id === id ? { ...slot, visible } : slot) })));
+    } else {
+      await setRemoteAvailabilityVisibility(id, visible);
+      await refreshRemoteData();
+    }
+    showNotice(visible ? 'Créneau visible aux clients.' : 'Créneau masqué aux clients.');
+  };
+
+  const inviteMember = async (email: string, memberRole: 'manager' | 'worker') => {
+    if (!config.demoMode) {
+      if (!auth.profile?.organizationId) throw new Error('Organisation introuvable.');
+      await inviteOrganizationMember({ organizationId: auth.profile.organizationId, email, memberRole });
+    }
+    showNotice(memberRole === 'manager' ? 'Invitation du sous-propriétaire créée.' : 'Invitation du travailleur créée.');
+  };
+
   if (!hydrated || (!config.demoMode && (auth.loading || (auth.session && remoteLoading)))) return <AppSplash />;
   if (!config.demoMode && !backendConfigured) return <ConfigurationRequired />;
   if (!config.demoMode && !auth.session) return <AuthScreen />;
@@ -146,7 +187,7 @@ function AppContent() {
       <StatusBar style="dark" />
       {activeRole === null && config.demoMode ? <PortalChooser onChoose={chooseRole} /> : null}
       {activeRole === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} stationCatalog={stationCatalog} customerName={auth.profile?.fullName ?? undefined} onCreateBooking={createBooking} onCancelBooking={cancelBooking} onRescheduleBooking={rescheduleBooking} onAddVehicle={addVehicle} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
-      {activeRole === 'business' ? <BusinessPortal bookings={bookings} onUpdateBooking={updateBooking} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'business' ? <BusinessPortal bookings={bookings} stations={stationCatalog} memberRole={config.demoMode ? 'owner' : auth.profile?.memberRole ?? 'worker'} allowRolePreview={config.demoMode} onUpdateBooking={updateBooking} onCreateManualWash={createManualWash} onCreateAvailability={createAvailability} onSetAvailabilityVisibility={setAvailabilityVisibility} onInviteMember={inviteMember} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
       {activeRole === 'admin' ? <AdminPortal bookings={bookings} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
       {config.demoMode ? <RolePicker visible={rolePickerOpen} current={activeRole} onChoose={chooseRole} onClose={() => setRolePickerOpen(false)} /> : null}
       {notice ? <Toast key={notice.id} message={notice.message} onHide={hideNotice} /> : null}

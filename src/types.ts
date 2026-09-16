@@ -1,4 +1,24 @@
 export type PortalRole = 'customer' | 'business' | 'admin';
+export type BusinessMemberRole = 'owner' | 'manager' | 'worker';
+
+export type AvailabilitySlot = {
+  id: string;
+  stationId: string;
+  startsAt: string;
+  endsAt: string;
+  visible: boolean;
+};
+
+export type ManualWashDraft = {
+  stationId: string;
+  serviceId: string;
+  startsAt: string;
+  plate: string;
+  model: string;
+  color?: string;
+};
+
+export type AvailabilitySlotDraft = Omit<AvailabilitySlot, 'id'>;
 
 export type Station = {
   id: string;
@@ -13,6 +33,7 @@ export type Station = {
   tier: 'Gold' | 'Premium' | 'Express';
   services: string[];
   serviceOptions?: Service[];
+  availabilitySlots?: AvailabilitySlot[];
 };
 
 export type Service = {
@@ -51,4 +72,6 @@ export type Booking = {
   vehicleId?: string;
   startsAt?: string;
   version?: number;
+  vehicleColor?: string;
+  walkIn?: boolean;
 };

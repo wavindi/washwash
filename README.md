@@ -5,7 +5,9 @@ WashNow is a responsive Expo/React Native platform for customers, car-wash opera
 ## What is included
 
 - Customer station discovery, vehicle garage, four-step booking confirmation, QR passes, cancellation, rescheduling, and booking tracking
-- Operator booking queue and guarded status transitions
+- Privacy-safe operator queue that exposes vehicle model, plate, and color but never customer identity
+- Owner, sub-owner, and restricted worker access levels
+- Publishable station availability by date/time and manual walk-in wash creation
 - Administrator network dashboards
 - Supabase email/password authentication with database-backed roles
 - PostgreSQL schema, row-level security, audit history, collision-safe bay allocation, and optimistic concurrency
@@ -31,7 +33,7 @@ Demo mode is enabled by default and stores its sample state locally. Native deve
 
 Only the Supabase anonymous key belongs in the client. Keep service-role keys, payment credentials, webhook secrets, and messaging credentials in server-side functions or a secrets manager.
 
-New accounts begin as customers. Assign operator/admin membership through a trusted server-side administration flow, not from the client. The database intentionally prevents users from elevating their own role.
+New accounts begin as customers. Owners can create invitations for workers and sub-owners from the team screen; connect the invitation records to your transactional-email or Supabase Edge Function before launch. The database prevents users from elevating their own role. Workers cannot access revenue, team administration, or centre settings.
 
 ## Quality and release commands
 

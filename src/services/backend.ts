@@ -1,6 +1,6 @@
-import { bookingInputSchema, BookingInput, bookingStatusSchema, vehicleInputSchema, VehicleInput } from '../domain/schemas';
+import { availabilitySlotInputSchema, AvailabilitySlotInput, bookingInputSchema, BookingInput, bookingStatusSchema, manualWashInputSchema, ManualWashInput, memberInvitationSchema, MemberInvitationInput, vehicleInputSchema, VehicleInput } from '../domain/schemas';
 import { supabase } from '../lib/supabase';
-import { Booking, Station, Vehicle } from '../types';
+import { AvailabilitySlot, Booking, Station, Vehicle } from '../types';
 
 function requireClient() {
   if (!supabase) throw new Error('Le backend WashNow n’est pas configuré.');
@@ -16,7 +16,7 @@ export async function loadVehicles(): Promise<Vehicle[]> {
 
 export async function loadStations(): Promise<Station[]> {
   const client = requireClient();
-  const { data, error } = await client.from('stations').select('id,name,address,latitude,longitude,bays(id),services(id,name,description,duration_minutes,price_millimes)').eq('active', true).eq('services.active', true).eq('bays.active', true).order('name');
+  const { data, error } = await client.from('stations').select('id,name,address,latitude,longitude,bays(id),services(id,name,description,duration_minutes,price_millimes),availability_slots(id,starts_at,ends_at,visible)').eq('active', true).eq('services.active', true).eq('bays.active', true).order('name');
   if (error) throw error;
   return data.map((row: any, index: number) => ({
     id: row.id,
@@ -31,30 +31,74 @@ export async function loadStations(): Promise<Station[]> {
     tier: 'Premium' as const,
     services: (row.services ?? []).map((service: any) => service.name),
     serviceOptions: (row.services ?? []).map((service: any) => ({ id: service.id, name: service.name, description: service.description, duration: `${service.duration_minutes} min`, price: service.price_millimes / 1000 })),
+    availabilitySlots: (row.availability_slots ?? []).map((slot: any) => ({ id: slot.id, stationId: row.id, startsAt: slot.starts_at, endsAt: slot.ends_at, visible: slot.visible })),
   }));
 }
 
 export async function loadBookings(): Promise<Booking[]> {
   const client = requireClient();
-  const { data, error } = await client.from('bookings').select('id,status,starts_at,total_millimes,version,stations(name),vehicles(make,model,plate),services(name),profiles!bookings_customer_id_fkey(full_name),bays(name)').order('starts_at', { ascending: false });
+  const { data, error } = await client.rpc('get_visible_bookings');
   if (error) throw error;
   return data.map((row: any) => {
     const date = new Date(row.starts_at);
     return {
       id: row.id,
-      customer: row.profiles?.full_name ?? 'Client',
-      station: row.stations?.name ?? 'Station',
-      vehicle: `${row.vehicles?.make ?? ''} ${row.vehicles?.model ?? ''} · ${row.vehicles?.plate ?? ''}`.trim(),
-      service: row.services?.name ?? 'Lavage',
+      customer: row.customer_name ?? '',
+      station: row.station_name ?? 'Station',
+      vehicle: `${row.vehicle_make ?? ''} ${row.vehicle_model ?? ''} · ${row.vehicle_plate ?? ''}`.trim(),
+      vehicleColor: row.vehicle_color ?? 'Non renseignée',
+      walkIn: Boolean(row.walk_in),
+      service: row.service_name ?? 'Lavage',
       date: new Intl.DateTimeFormat('fr-TN', { day: 'numeric', month: 'short', timeZone: 'Africa/Tunis' }).format(date),
       time: new Intl.DateTimeFormat('fr-TN', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Tunis' }).format(date),
       startsAt: row.starts_at,
       total: row.total_millimes / 1000,
       status: bookingStatusSchema.parse(row.status),
-      bay: row.bays?.name,
+      bay: row.bay_name,
       version: row.version,
     };
   });
+}
+
+export async function createManualWash(input: ManualWashInput) {
+  const client = requireClient();
+  const parsed = manualWashInputSchema.parse(input);
+  const { data, error } = await client.rpc('create_manual_wash', {
+    p_station_id: parsed.stationId, p_service_id: parsed.serviceId, p_starts_at: parsed.startsAt,
+    p_plate: parsed.plate, p_model: parsed.model, p_color: parsed.color ?? null,
+  });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function createAvailabilitySlot(input: AvailabilitySlotInput) {
+  const client = requireClient();
+  const parsed = availabilitySlotInputSchema.parse(input);
+  const { data, error } = await client.rpc('create_availability_slot', {
+    p_station_id: parsed.stationId, p_starts_at: parsed.startsAt, p_ends_at: parsed.endsAt, p_visible: parsed.visible,
+  });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function setAvailabilityVisibility(id: string, visible: boolean) {
+  const client = requireClient();
+  const { error } = await client.rpc('set_availability_visibility', { p_slot_id: id, p_visible: visible });
+  if (error) throw error;
+}
+
+export async function inviteOrganizationMember(input: MemberInvitationInput) {
+  const client = requireClient();
+  const parsed = memberInvitationSchema.parse(input);
+  const { data, error } = await client.rpc('invite_organization_member', {
+    p_organization_id: parsed.organizationId, p_email: parsed.email, p_member_role: parsed.memberRole,
+  });
+  if (error) throw error;
+  return data as string;
+}
+
+export function stationSlots(stations: Station[]): AvailabilitySlot[] {
+  return stations.flatMap((station) => station.availabilitySlots ?? []);
 }
 
 export async function createBooking(input: BookingInput) {

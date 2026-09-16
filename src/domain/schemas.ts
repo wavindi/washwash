@@ -20,8 +20,33 @@ export const bookingInputSchema = z.object({
   notes: z.string().trim().max(500).optional(),
 });
 
+export const manualWashInputSchema = z.object({
+  stationId: z.string().uuid(),
+  serviceId: z.string().uuid(),
+  startsAt: z.string().datetime({ offset: true }),
+  plate: z.string().trim().min(3).max(24),
+  model: z.string().trim().min(2).max(80),
+  color: z.string().trim().max(30).optional(),
+});
+
+export const availabilitySlotInputSchema = z.object({
+  stationId: z.string().uuid(),
+  startsAt: z.string().datetime({ offset: true }),
+  endsAt: z.string().datetime({ offset: true }),
+  visible: z.boolean(),
+}).refine((value) => new Date(value.endsAt) > new Date(value.startsAt), { message: 'End time must follow start time', path: ['endsAt'] });
+
+export const memberInvitationSchema = z.object({
+  organizationId: z.string().uuid(),
+  email: z.string().trim().email(),
+  memberRole: z.enum(['manager', 'worker']),
+});
+
 export type BookingInput = z.infer<typeof bookingInputSchema>;
 export type VehicleInput = z.infer<typeof vehicleInputSchema>;
+export type ManualWashInput = z.infer<typeof manualWashInputSchema>;
+export type AvailabilitySlotInput = z.infer<typeof availabilitySlotInputSchema>;
+export type MemberInvitationInput = z.infer<typeof memberInvitationSchema>;
 
 const allowedTransitions: Record<z.infer<typeof bookingStatusSchema>, z.infer<typeof bookingStatusSchema>[]> = {
   pending: ['confirmed', 'declined', 'cancelled'],
