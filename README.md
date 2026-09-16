@@ -10,7 +10,7 @@ WashNow is a responsive Expo/React Native platform for customers, car-wash opera
 - Owner, sub-owner, and restricted worker access levels
 - Publishable station availability by date/time and manual walk-in wash creation
 - Administrator network dashboards
-- Complete Supabase authentication with sign-up, email verification, forgotten-password, secure password reset, and database-backed roles
+- Complete Supabase authentication with sign-up, animated OTP verification, passwordless OTP login, forgotten-password, secure password reset, and database-backed roles
 - PostgreSQL schema, row-level security, audit history, collision-safe bay allocation, and optimistic concurrency
 - Explicit local demo mode for design reviews without a backend
 - Responsive layouts, reduced-motion support, loading/error/empty states, linting, tests, and CI
@@ -30,7 +30,9 @@ Demo mode is enabled by default and stores its sample state locally. Native deve
 2. Apply every SQL file in `supabase/migrations/` in filename order, then optionally load `supabase/seed.sql`.
 3. Copy `.env.example` to `.env` and provide the project URL and public anonymous key.
 4. Set `EXPO_PUBLIC_ENABLE_DEMO_MODE=false`.
-5. Start the app with `npm run web`.
+5. In Supabase Authentication > Email Templates, include `{{ .Token }}` in both the **Confirm signup** and **Magic Link** templates so the app can display six-digit OTP verification.
+6. Add the deployed app URL to Supabase Authentication > URL Configuration > Redirect URLs.
+7. Start the app with `npm run web`.
 
 Only the Supabase anonymous key belongs in the client. Keep service-role keys, payment credentials, webhook secrets, and messaging credentials in server-side functions or a secrets manager.
 

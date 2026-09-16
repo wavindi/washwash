@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Session } from '@supabase/supabase-js';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Badge, Button, Card, Heading } from './components';
 import { colors, font } from './theme';
@@ -8,7 +8,8 @@ import { BusinessMemberRole, PortalRole } from './types';
 import { supabase } from './lib/supabase';
 
 export type AuthProfile = { id: string; fullName: string; role: PortalRole; memberRole?: BusinessMemberRole; organizationId?: string };
-type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'check-email';
+type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'check-email' | 'otp';
+type OtpType = 'signup' | 'email';
 
 export function useAuthSession() {
   const [session, setSession] = useState<Session | null>(null);
@@ -89,11 +90,13 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
   const [message, setMessage] = useState<string | null>(null);
   const [messageType, setMessageType] = useState<'error' | 'success'>('error');
   const [emailPurpose, setEmailPurpose] = useState<'signup' | 'recovery'>('signup');
+  const [otpType, setOtpType] = useState<OtpType>('signup');
 
   const normalizedEmail = email.trim().toLowerCase();
   const passwordValid = password.length >= 8;
   const formValid = useMemo(() => {
     if (mode === 'forgot') return /^\S+@\S+\.\S+$/.test(normalizedEmail);
+    if (mode === 'otp' || mode === 'check-email') return false;
     if (mode === 'reset') return passwordValid && password === confirmPassword;
     if (mode === 'signup') return fullName.trim().length >= 2 && phone.trim().length >= 8 && /^\S+@\S+\.\S+$/.test(normalizedEmail) && passwordValid && password === confirmPassword;
     return /^\S+@\S+\.\S+$/.test(normalizedEmail) && passwordValid;
@@ -124,7 +127,8 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
         if (error) throw error;
         if (!data.session) {
           setEmailPurpose('signup');
-          changeMode('check-email');
+          setOtpType('signup');
+          changeMode('otp');
         }
       } else if (mode === 'forgot') {
         const redirectTo = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : undefined;
@@ -144,6 +148,25 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
     } finally {
       setBusy(false);
     }
+  };
+
+  const sendLoginOtp = async () => {
+    if (!supabase || !/^\S+@\S+\.\S+$/.test(normalizedEmail) || busy) {
+      setMessageType('error');
+      setMessage('Saisissez d’abord une adresse e-mail valide.');
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    const { error } = await supabase.auth.signInWithOtp({ email: normalizedEmail, options: { shouldCreateUser: false } });
+    setBusy(false);
+    if (error) {
+      setMessageType('error');
+      setMessage(error.message);
+      return;
+    }
+    setOtpType('email');
+    changeMode('otp');
   };
 
   const resendEmail = async () => {
@@ -168,7 +191,7 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
         <Heading size={28} style={{ marginTop: 15 }}>{content.title}</Heading>
         <AppText style={styles.muted}>{content.subtitle}</AppText>
 
-        {mode === 'check-email' ? <View style={styles.checkEmail}>
+        {mode === 'otp' ? <OtpVerification email={normalizedEmail} type={otpType} onBack={() => changeMode(otpType === 'signup' ? 'signup' : 'signin')} /> : mode === 'check-email' ? <View style={styles.checkEmail}>
           <View style={styles.mailIcon}><Ionicons name="mail" size={33} color={colors.navy} /></View>
           <Heading size={20}>Consultez votre boîte mail</Heading>
           <AppText style={styles.centeredMuted}>Nous avons envoyé les instructions à{`\n`}<AppText style={styles.emailStrong}>{normalizedEmail}</AppText></AppText>
@@ -190,7 +213,7 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
           {message ? <Message type={messageType} text={message} /> : null}
           <Button label={busy ? content.busyLabel : content.action} icon={busy ? undefined : content.icon} kind="accent" disabled={busy || !formValid} onPress={submit} />
           {busy ? <ActivityIndicator color={colors.aqua} /> : null}
-          {mode === 'signin' ? <AuthSwitch prefix="Nouveau sur WashNow ?" action="Créer un compte" onPress={() => changeMode('signup')} /> : null}
+          {mode === 'signin' ? <><View style={styles.divider}><View style={styles.dividerLine} /><AppText style={styles.dividerText}>OU</AppText><View style={styles.dividerLine} /></View><Button label="Recevoir un code OTP" icon="keypad-outline" kind="outline" disabled={busy} onPress={sendLoginOtp} /><AuthSwitch prefix="Nouveau sur WashNow ?" action="Créer un compte" onPress={() => changeMode('signup')} /></> : null}
           {mode === 'signup' ? <><AppText style={styles.terms}>En créant un compte, vous acceptez les conditions d’utilisation et la politique de confidentialité.</AppText><AuthSwitch prefix="Déjà inscrit ?" action="Se connecter" onPress={() => changeMode('signin')} /></> : null}
           {mode === 'forgot' ? <Button label="Retour à la connexion" icon="arrow-back" kind="ghost" onPress={() => changeMode('signin')} /> : null}
         </View>}
@@ -206,7 +229,111 @@ const authCopy: Record<AuthMode, { title: string; subtitle: string; action: stri
   forgot: { title: 'Mot de passe oublié ?', subtitle: 'Saisissez votre e-mail. Nous vous enverrons un lien sécurisé.', action: 'Envoyer le lien', busyLabel: 'Envoi…', icon: 'mail-outline' },
   reset: { title: 'Nouveau mot de passe', subtitle: 'Choisissez un nouveau mot de passe sécurisé pour votre compte.', action: 'Enregistrer le mot de passe', busyLabel: 'Enregistrement…', icon: 'shield-checkmark-outline' },
   'check-email': { title: 'E-mail envoyé', subtitle: 'Une dernière étape est nécessaire pour sécuriser votre compte.', action: '', busyLabel: '', icon: 'mail-outline' },
+  otp: { title: 'Vérifiez votre e-mail', subtitle: 'Saisissez le code de sécurité reçu par e-mail.', action: '', busyLabel: '', icon: 'keypad-outline' },
 };
+
+function OtpVerification({ email, type, onBack }: { email: string; type: OtpType; onBack: () => void }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [verified, setVerified] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState(30);
+  const inputRef = useRef<TextInput>(null);
+  const lastSubmitted = useRef('');
+  const shakeX = useRef(new Animated.Value(0)).current;
+  const successScale = useRef(new Animated.Value(1)).current;
+  const digitScales = useRef(Array.from({ length: 6 }, () => new Animated.Value(1))).current;
+
+  useEffect(() => {
+    if (countdown <= 0) return;
+    const timer = setTimeout(() => setCountdown((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [countdown]);
+
+  useEffect(() => {
+    const index = Math.min(code.length, 5);
+    Animated.sequence([
+      Animated.timing(digitScales[index]!, { toValue: 1.1, duration: 90, useNativeDriver: true }),
+      Animated.spring(digitScales[index]!, { toValue: 1, friction: 5, tension: 130, useNativeDriver: true }),
+    ]).start();
+  }, [code, digitScales]);
+
+  const animateError = useCallback(() => {
+    Animated.sequence([
+      Animated.timing(shakeX, { toValue: -10, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: 10, duration: 80, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: -7, duration: 70, useNativeDriver: true }),
+      Animated.timing(shakeX, { toValue: 0, duration: 65, useNativeDriver: true }),
+    ]).start();
+  }, [shakeX]);
+
+  const verify = useCallback(async (token: string) => {
+    if (!supabase) return;
+    setBusy(true);
+    setError(null);
+    const { error: verifyError } = await supabase.auth.verifyOtp({ email, token, type });
+    setBusy(false);
+    if (verifyError) {
+      setError('Code incorrect ou expiré. Vérifiez le code et réessayez.');
+      animateError();
+      setTimeout(() => {
+        setCode('');
+        lastSubmitted.current = '';
+        inputRef.current?.focus();
+      }, 420);
+      return;
+    }
+    setVerified(true);
+    Animated.sequence([
+      Animated.spring(successScale, { toValue: 1.12, friction: 4, tension: 100, useNativeDriver: true }),
+      Animated.spring(successScale, { toValue: 1, friction: 5, tension: 100, useNativeDriver: true }),
+    ]).start();
+  }, [animateError, email, successScale, type]);
+
+  useEffect(() => {
+    if (code.length !== 6 || code === lastSubmitted.current || busy) return;
+    lastSubmitted.current = code;
+    void verify(code);
+  }, [busy, code, verify]);
+
+  const resend = async () => {
+    if (!supabase || countdown > 0 || busy) return;
+    setBusy(true);
+    setError(null);
+    const result = type === 'signup'
+      ? await supabase.auth.resend({ type: 'signup', email })
+      : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    setBusy(false);
+    if (result.error) {
+      setError(result.error.message);
+      animateError();
+      return;
+    }
+    setCode('');
+    lastSubmitted.current = '';
+    setCountdown(30);
+    inputRef.current?.focus();
+  };
+
+  return <View style={styles.otpSection}>
+    <Animated.View style={[styles.otpHeroIcon, verified && styles.otpHeroSuccess, { transform: [{ scale: successScale }] }]}><Ionicons name={verified ? 'checkmark' : 'keypad'} size={32} color={colors.navy} /></Animated.View>
+    <AppText style={styles.centeredMuted}>Code envoyé à{`\n`}<AppText style={styles.emailStrong}>{email}</AppText></AppText>
+    <Pressable accessibilityRole="button" accessibilityLabel="Saisir le code à six chiffres" onPress={() => inputRef.current?.focus()}>
+      <Animated.View style={[styles.otpRow, { transform: [{ translateX: shakeX }] }]}>
+        {Array.from({ length: 6 }, (_, index) => {
+          const value = code[index] ?? '';
+          const active = !verified && index === Math.min(code.length, 5);
+          return <Animated.View key={index} style={[styles.otpDigit, active && styles.otpDigitActive, value && styles.otpDigitFilled, verified && styles.otpDigitSuccess, { transform: [{ scale: digitScales[index]! }] }]}><AppText style={styles.otpDigitText}>{verified ? '✓' : value}</AppText></Animated.View>;
+        })}
+      </Animated.View>
+      <TextInput ref={inputRef} value={code} onChangeText={(value) => { setError(null); setCode(value.replace(/\D/g, '').slice(0, 6)); }} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={6} autoFocus caretHidden style={styles.otpHiddenInput} editable={!busy && !verified} />
+    </Pressable>
+    {busy ? <View style={styles.verifying}><ActivityIndicator color={colors.aqua} /><AppText style={styles.switchText}>Vérification du code…</AppText></View> : null}
+    {verified ? <Message type="success" text="Code validé. Connexion en cours…" /> : null}
+    {error ? <Message type="error" text={error} /> : null}
+    {!verified ? <><Pressable disabled={countdown > 0 || busy} onPress={resend} hitSlop={8}><AppText style={[styles.linkText, countdown > 0 && styles.linkDisabled]}>{countdown > 0 ? `Renvoyer le code dans ${countdown}s` : 'Renvoyer un nouveau code'}</AppText></Pressable><Button label="Modifier l’adresse e-mail" icon="arrow-back" kind="ghost" onPress={onBack} /></> : null}
+  </View>;
+}
 
 function AuthSwitch({ prefix, action, onPress }: { prefix: string; action: string; onPress: () => void }) {
   return <View style={styles.switchRow}><AppText style={styles.switchText}>{prefix}</AppText><Pressable onPress={onPress} hitSlop={8}><AppText style={styles.linkText}>{action}</AppText></Pressable></View>;
@@ -241,6 +368,9 @@ const styles = StyleSheet.create({
   linkText: { color: colors.aqua, fontWeight: '900', fontSize: 12 },
   switchRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 5, marginTop: 3 },
   switchText: { color: colors.muted, fontSize: 12 },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
+  dividerText: { color: colors.muted, fontSize: 10, fontWeight: '900' },
   terms: { color: colors.muted, fontSize: 10, lineHeight: 16, textAlign: 'center' },
   passwordRule: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -5 },
   ruleText: { color: colors.muted, fontSize: 11 },
@@ -250,5 +380,17 @@ const styles = StyleSheet.create({
   messageSuccess: { backgroundColor: colors.successSoft },
   checkEmail: { alignItems: 'center', gap: 14, paddingTop: 25 },
   mailIcon: { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cyanSoft },
+  otpSection: { alignItems: 'center', gap: 16, paddingTop: 22 },
+  otpHeroIcon: { width: 70, height: 70, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cyanSoft },
+  otpHeroSuccess: { backgroundColor: colors.successSoft },
+  otpRow: { width: '100%', flexDirection: 'row', justifyContent: 'center', gap: 5, marginVertical: 5 },
+  otpDigit: { flex: 1, minWidth: 30, maxWidth: 42, height: 56, borderRadius: 13, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
+  otpDigitActive: { borderWidth: 2, borderColor: colors.aqua, backgroundColor: colors.surface },
+  otpDigitFilled: { borderColor: colors.navy, backgroundColor: colors.surface },
+  otpDigitSuccess: { borderColor: colors.success, backgroundColor: colors.successSoft },
+  otpDigitText: { color: colors.navy, fontSize: 22, fontWeight: '900' },
+  otpHiddenInput: { position: 'absolute', width: 1, height: 1, opacity: 0 },
+  verifying: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  linkDisabled: { color: colors.muted },
   footer: { color: '#91A6BE', fontSize: 11, textAlign: 'center' },
 });
