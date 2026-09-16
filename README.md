@@ -10,7 +10,7 @@ WashNow is a responsive Expo/React Native platform for customers, car-wash opera
 - Owner, sub-owner, and restricted worker access levels
 - Publishable station availability by date/time and manual walk-in wash creation
 - Administrator network dashboards
-- Supabase email/password authentication with database-backed roles
+- Complete Supabase authentication with sign-up, email verification, forgotten-password, secure password reset, and database-backed roles
 - PostgreSQL schema, row-level security, audit history, collision-safe bay allocation, and optimistic concurrency
 - Explicit local demo mode for design reviews without a backend
 - Responsive layouts, reduced-motion support, loading/error/empty states, linting, tests, and CI

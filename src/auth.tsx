@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Session } from '@supabase/supabase-js';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText, Badge, Button, Card, Heading } from './components';
 import { colors, font } from './theme';
@@ -8,12 +8,14 @@ import { BusinessMemberRole, PortalRole } from './types';
 import { supabase } from './lib/supabase';
 
 export type AuthProfile = { id: string; fullName: string; role: PortalRole; memberRole?: BusinessMemberRole; organizationId?: string };
+type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'check-email';
 
 export function useAuthSession() {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<AuthProfile | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [error, setError] = useState<string | null>(null);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -24,8 +26,9 @@ export function useAuthSession() {
       setSession(data.session);
       if (!data.session) setLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (mounted) {
+        if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
         setSession(nextSession);
         if (!nextSession) {
           setProfile(null);
@@ -38,7 +41,7 @@ export function useAuthSession() {
 
   useEffect(() => {
     const client = supabase;
-    if (!client || !session) return;
+    if (!client || !session || passwordRecovery) return;
     let mounted = true;
     setLoading(true);
     client.from('profiles').select('id, full_name, role').eq('id', session.user.id).single().then(async ({ data, error: profileError }) => {
@@ -57,70 +60,195 @@ export function useAuthSession() {
       setLoading(false);
     });
     return () => { mounted = false; };
-  }, [session]);
+  }, [passwordRecovery, session]);
 
   return {
     session,
     profile,
     loading,
     error,
+    passwordRecovery,
     clearError: () => setError(null),
+    finishPasswordRecovery: async () => {
+      setPasswordRecovery(false);
+      await supabase?.auth.signOut();
+    },
     signOut: async () => { await supabase?.auth.signOut(); },
   };
 }
 
-export function AuthScreen() {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { initialMode?: AuthMode; onPasswordUpdated?: () => Promise<void> | void }) {
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [messageType, setMessageType] = useState<'error' | 'success'>('error');
+  const [emailPurpose, setEmailPurpose] = useState<'signup' | 'recovery'>('signup');
 
-  const submit = async () => {
-    if (!supabase || !email.trim() || password.length < 8 || (mode === 'signup' && fullName.trim().length < 2)) return;
-    setBusy(true);
+  const normalizedEmail = email.trim().toLowerCase();
+  const passwordValid = password.length >= 8;
+  const formValid = useMemo(() => {
+    if (mode === 'forgot') return /^\S+@\S+\.\S+$/.test(normalizedEmail);
+    if (mode === 'reset') return passwordValid && password === confirmPassword;
+    if (mode === 'signup') return fullName.trim().length >= 2 && phone.trim().length >= 8 && /^\S+@\S+\.\S+$/.test(normalizedEmail) && passwordValid && password === confirmPassword;
+    return /^\S+@\S+\.\S+$/.test(normalizedEmail) && passwordValid;
+  }, [confirmPassword, fullName, mode, normalizedEmail, password, passwordValid, phone]);
+
+  const changeMode = (nextMode: AuthMode) => {
+    setMode(nextMode);
     setMessage(null);
-    const result = mode === 'signin'
-      ? await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
-      : await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { full_name: fullName.trim() } } });
-    setBusy(false);
-    if (result.error) setMessage(result.error.message);
-    else if (mode === 'signup' && !result.data.session) setMessage('Compte créé. Vérifiez votre e-mail pour confirmer votre inscription.');
+    setPassword('');
+    setConfirmPassword('');
   };
 
+  const submit = async () => {
+    if (!supabase || !formValid || busy) return;
+    setBusy(true);
+    setMessage(null);
+    setMessageType('error');
+    try {
+      if (mode === 'signin') {
+        const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
+        if (error) throw error;
+      } else if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: { data: { full_name: fullName.trim(), phone: phone.trim() } },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          setEmailPurpose('signup');
+          changeMode('check-email');
+        }
+      } else if (mode === 'forgot') {
+        const redirectTo = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : undefined;
+        const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo });
+        if (error) throw error;
+        setEmailPurpose('recovery');
+        changeMode('check-email');
+      } else if (mode === 'reset') {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        setMessageType('success');
+        setMessage('Votre mot de passe a été modifié. Vous pouvez maintenant vous reconnecter.');
+        await onPasswordUpdated?.();
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Une erreur est survenue. Réessayez.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resendEmail = async () => {
+    if (!supabase || !normalizedEmail || busy) return;
+    setBusy(true);
+    setMessage(null);
+    const redirectTo = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : undefined;
+    const { error } = emailPurpose === 'signup'
+      ? await supabase.auth.resend({ type: 'signup', email: normalizedEmail })
+      : await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo });
+    setBusy(false);
+    setMessageType(error ? 'error' : 'success');
+    setMessage(error?.message ?? 'Un nouvel e-mail de confirmation a été envoyé.');
+  };
+
+  const content = authCopy[mode];
   return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.screen}>
-    <View style={styles.brand}><View style={styles.logo}><Ionicons name="water" size={27} color={colors.navy} /></View><View><Heading size={25} style={{ color: '#fff' }}>WashNow</Heading><AppText style={styles.caption}>Precision automotive</AppText></View></View>
-    <Card style={styles.card}>
-      <Badge label="ESPACE SÉCURISÉ" tone="success" />
-      <Heading size={28} style={{ marginTop: 15 }}>{mode === 'signin' ? 'Bon retour' : 'Créer votre compte'}</Heading>
-      <AppText style={styles.muted}>{mode === 'signin' ? 'Connectez-vous pour retrouver vos véhicules et réservations.' : 'Commencez à réserver vos lavages en quelques secondes.'}</AppText>
-      <View style={styles.form}>
-        {mode === 'signup' ? <Field label="Nom complet" value={fullName} onChangeText={setFullName} placeholder="Aymen Ben Salem" autoComplete="name" /> : null}
-        <Field label="Adresse e-mail" value={email} onChangeText={setEmail} placeholder="vous@exemple.tn" autoComplete="email" keyboardType="email-address" />
-        <Field label="Mot de passe" value={password} onChangeText={setPassword} placeholder="8 caractères minimum" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} secureTextEntry />
-        {message ? <View style={styles.message}><Ionicons name="information-circle" size={18} color={colors.aqua} /><AppText style={{ flex: 1 }}>{message}</AppText></View> : null}
-        <Button label={busy ? 'Connexion…' : mode === 'signin' ? 'Se connecter' : 'Créer mon compte'} icon={busy ? undefined : 'arrow-forward'} kind="accent" disabled={busy || !email.trim() || password.length < 8 || (mode === 'signup' && fullName.trim().length < 2)} onPress={submit} />
-        {busy ? <ActivityIndicator color={colors.aqua} /> : null}
-      </View>
-      <Button label={mode === 'signin' ? 'Pas encore de compte ? S’inscrire' : 'Déjà inscrit ? Se connecter'} kind="ghost" onPress={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setMessage(null); }} />
-    </Card>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
+      <View style={styles.brand}><View style={styles.logo}><Ionicons name="water" size={27} color={colors.navy} /></View><View><Heading size={25} style={{ color: '#fff' }}>WashNow</Heading><AppText style={styles.caption}>Precision automotive</AppText></View></View>
+      <Card style={styles.card}>
+        <View style={styles.secureRow}><Badge label="ESPACE SÉCURISÉ" tone="success" /><View style={styles.lock}><Ionicons name="lock-closed" size={14} color={colors.success} /><AppText style={styles.lockText}>Connexion protégée</AppText></View></View>
+        <Heading size={28} style={{ marginTop: 15 }}>{content.title}</Heading>
+        <AppText style={styles.muted}>{content.subtitle}</AppText>
+
+        {mode === 'check-email' ? <View style={styles.checkEmail}>
+          <View style={styles.mailIcon}><Ionicons name="mail" size={33} color={colors.navy} /></View>
+          <Heading size={20}>Consultez votre boîte mail</Heading>
+          <AppText style={styles.centeredMuted}>Nous avons envoyé les instructions à{`\n`}<AppText style={styles.emailStrong}>{normalizedEmail}</AppText></AppText>
+          {message ? <Message type={messageType} text={message} /> : null}
+          <Button label={busy ? 'Envoi…' : 'Renvoyer l’e-mail'} kind="outline" disabled={busy} onPress={resendEmail} />
+          <Button label="Retour à la connexion" kind="ghost" onPress={() => changeMode('signin')} />
+        </View> : <View style={styles.form}>
+          {mode === 'signup' ? <>
+            <Field label="Nom complet" value={fullName} onChangeText={setFullName} placeholder="Aymen Ben Salem" autoComplete="name" icon="person-outline" />
+            <Field label="Téléphone" value={phone} onChangeText={setPhone} placeholder="+216 20 000 000" autoComplete="tel" keyboardType="phone-pad" icon="call-outline" />
+          </> : null}
+          {mode !== 'reset' ? <Field label="Adresse e-mail" value={email} onChangeText={setEmail} placeholder="vous@exemple.tn" autoComplete="email" keyboardType="email-address" icon="mail-outline" /> : null}
+          {mode === 'signin' || mode === 'signup' || mode === 'reset' ? <>
+            <Field label={mode === 'reset' ? 'Nouveau mot de passe' : 'Mot de passe'} value={password} onChangeText={setPassword} placeholder="8 caractères minimum" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} secureTextEntry={!showPassword} icon="lock-closed-outline" rightAction={<Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShowPassword((current) => !current)} hitSlop={10}><Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={21} color={colors.muted} /></Pressable>} />
+            {mode !== 'signin' ? <Field label="Confirmer le mot de passe" value={confirmPassword} onChangeText={setConfirmPassword} placeholder="Répétez le mot de passe" autoComplete="new-password" secureTextEntry={!showPassword} icon="shield-checkmark-outline" /> : null}
+            {mode !== 'signin' ? <View style={styles.passwordRule}><Ionicons name={passwordValid ? 'checkmark-circle' : 'ellipse-outline'} size={16} color={passwordValid ? colors.success : colors.muted} /><AppText style={[styles.ruleText, passwordValid && styles.ruleValid]}>Au moins 8 caractères</AppText></View> : null}
+          </> : null}
+          {mode === 'signin' ? <Pressable onPress={() => changeMode('forgot')} style={styles.forgotLink}><AppText style={styles.linkText}>Mot de passe oublié ?</AppText></Pressable> : null}
+          {message ? <Message type={messageType} text={message} /> : null}
+          <Button label={busy ? content.busyLabel : content.action} icon={busy ? undefined : content.icon} kind="accent" disabled={busy || !formValid} onPress={submit} />
+          {busy ? <ActivityIndicator color={colors.aqua} /> : null}
+          {mode === 'signin' ? <AuthSwitch prefix="Nouveau sur WashNow ?" action="Créer un compte" onPress={() => changeMode('signup')} /> : null}
+          {mode === 'signup' ? <><AppText style={styles.terms}>En créant un compte, vous acceptez les conditions d’utilisation et la politique de confidentialité.</AppText><AuthSwitch prefix="Déjà inscrit ?" action="Se connecter" onPress={() => changeMode('signin')} /></> : null}
+          {mode === 'forgot' ? <Button label="Retour à la connexion" icon="arrow-back" kind="ghost" onPress={() => changeMode('signin')} /> : null}
+        </View>}
+      </Card>
+      <AppText style={styles.footer}>Vos informations sont chiffrées et protégées.</AppText>
+    </ScrollView>
   </KeyboardAvoidingView>;
 }
 
-function Field({ label, ...props }: React.ComponentProps<typeof TextInput> & { label: string }) {
-  return <View style={{ gap: 6 }}><AppText style={styles.label}>{label}</AppText><TextInput {...props} autoCapitalize="none" placeholderTextColor="#94A3B8" style={styles.input} /></View>;
+const authCopy: Record<AuthMode, { title: string; subtitle: string; action: string; busyLabel: string; icon: React.ComponentProps<typeof Ionicons>['name'] }> = {
+  signin: { title: 'Bon retour', subtitle: 'Connectez-vous pour retrouver vos véhicules et réservations.', action: 'Se connecter', busyLabel: 'Connexion…', icon: 'arrow-forward' },
+  signup: { title: 'Créer votre compte', subtitle: 'Réservez votre prochain lavage en quelques secondes.', action: 'Créer mon compte', busyLabel: 'Création…', icon: 'person-add-outline' },
+  forgot: { title: 'Mot de passe oublié ?', subtitle: 'Saisissez votre e-mail. Nous vous enverrons un lien sécurisé.', action: 'Envoyer le lien', busyLabel: 'Envoi…', icon: 'mail-outline' },
+  reset: { title: 'Nouveau mot de passe', subtitle: 'Choisissez un nouveau mot de passe sécurisé pour votre compte.', action: 'Enregistrer le mot de passe', busyLabel: 'Enregistrement…', icon: 'shield-checkmark-outline' },
+  'check-email': { title: 'E-mail envoyé', subtitle: 'Une dernière étape est nécessaire pour sécuriser votre compte.', action: '', busyLabel: '', icon: 'mail-outline' },
+};
+
+function AuthSwitch({ prefix, action, onPress }: { prefix: string; action: string; onPress: () => void }) {
+  return <View style={styles.switchRow}><AppText style={styles.switchText}>{prefix}</AppText><Pressable onPress={onPress} hitSlop={8}><AppText style={styles.linkText}>{action}</AppText></Pressable></View>;
+}
+
+function Message({ type, text }: { type: 'error' | 'success'; text: string }) {
+  return <View style={[styles.message, type === 'error' ? styles.messageError : styles.messageSuccess]}><Ionicons name={type === 'error' ? 'alert-circle' : 'checkmark-circle'} size={18} color={type === 'error' ? colors.danger : colors.success} /><AppText style={{ flex: 1 }}>{text}</AppText></View>;
+}
+
+function Field({ label, icon, rightAction, ...props }: React.ComponentProps<typeof TextInput> & { label: string; icon: React.ComponentProps<typeof Ionicons>['name']; rightAction?: React.ReactNode }) {
+  return <View style={{ gap: 6 }}><AppText style={styles.label}>{label}</AppText><View style={styles.inputShell}><Ionicons name={icon} size={19} color={colors.muted} /><TextInput {...props} autoCapitalize="none" placeholderTextColor="#94A3B8" style={styles.input} />{rightAction}</View></View>;
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 24, padding: 20, backgroundColor: colors.navyDeep },
+  screen: { flex: 1, backgroundColor: colors.navyDeep },
+  scrollContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 24, padding: 20, paddingVertical: 36 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   logo: { width: 48, height: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cyan },
   caption: { color: '#91A6BE', fontSize: 10, textTransform: 'uppercase', letterSpacing: 0.8 },
-  card: { width: '100%', maxWidth: 480, padding: 24 },
-  muted: { color: colors.muted, marginTop: 7 },
+  card: { width: '100%', maxWidth: 500, padding: 24 },
+  secureRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 9 },
+  lock: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  lockText: { color: colors.muted, fontSize: 11, fontWeight: '700' },
+  muted: { color: colors.muted, marginTop: 7, lineHeight: 20 },
+  centeredMuted: { color: colors.muted, textAlign: 'center', lineHeight: 22 },
+  emailStrong: { color: colors.text, fontWeight: '900' },
   form: { gap: 14, marginTop: 22 },
   label: { color: colors.text, fontSize: 12, fontWeight: '800' },
-  input: { minHeight: 50, borderWidth: 1, borderColor: colors.border, borderRadius: 13, paddingHorizontal: 14, color: colors.text, backgroundColor: colors.surface, fontFamily: font.body, fontSize: 14 },
-  message: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 11, borderRadius: 12, backgroundColor: colors.infoSoft },
+  inputShell: { minHeight: 52, borderWidth: 1, borderColor: colors.border, borderRadius: 13, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface },
+  input: { flex: 1, minWidth: 0, color: colors.text, fontFamily: font.body, fontSize: 14, paddingVertical: 13 },
+  forgotLink: { alignSelf: 'flex-end', marginTop: -4 },
+  linkText: { color: colors.aqua, fontWeight: '900', fontSize: 12 },
+  switchRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 5, marginTop: 3 },
+  switchText: { color: colors.muted, fontSize: 12 },
+  terms: { color: colors.muted, fontSize: 10, lineHeight: 16, textAlign: 'center' },
+  passwordRule: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -5 },
+  ruleText: { color: colors.muted, fontSize: 11 },
+  ruleValid: { color: colors.success },
+  message: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 11, borderRadius: 12 },
+  messageError: { backgroundColor: colors.dangerSoft },
+  messageSuccess: { backgroundColor: colors.successSoft },
+  checkEmail: { alignItems: 'center', gap: 14, paddingTop: 25 },
+  mailIcon: { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cyanSoft },
+  footer: { color: '#91A6BE', fontSize: 11, textAlign: 'center' },
 });

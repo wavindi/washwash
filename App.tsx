@@ -185,8 +185,9 @@ function AppContent() {
     showNotice('Profil enregistré.');
   };
 
-  if (!hydrated || (!config.demoMode && (auth.loading || (auth.session && remoteLoading)))) return <AppSplash />;
+  if (!hydrated || (!config.demoMode && !auth.passwordRecovery && (auth.loading || (auth.session && remoteLoading)))) return <AppSplash />;
   if (!config.demoMode && !backendConfigured) return <ConfigurationRequired />;
+  if (!config.demoMode && auth.passwordRecovery) return <AuthScreen initialMode="reset" onPasswordUpdated={auth.finishPasswordRecovery} />;
   if (!config.demoMode && !auth.session) return <AuthScreen />;
   if (!config.demoMode && auth.error) return <SafeAreaView style={styles.safe}><View style={styles.splash}><Ionicons name="warning-outline" size={38} color={colors.danger} /><Heading size={24}>Connexion impossible</Heading><AppText style={styles.splashText}>{auth.error}</AppText><Button label="Réessayer" onPress={auth.clearError} /></View></SafeAreaView>;
   if (!config.demoMode && backendError) return <SafeAreaView style={styles.safe}><View style={styles.splash}><Ionicons name="cloud-offline-outline" size={38} color={colors.danger} /><Heading size={24}>Synchronisation impossible</Heading><AppText style={styles.splashText}>{backendError}</AppText><Button label="Réessayer" onPress={() => void refreshRemoteData()} /></View></SafeAreaView>;
