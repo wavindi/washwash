@@ -15,8 +15,11 @@ export async function loadState(): Promise<Partial<PersistedState> | null> {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    const savedRole = (parsed as { role?: unknown }).role;
     return {
-      role: parsed.role === 'customer' || parsed.role === 'business' || parsed.role === 'admin' ? parsed.role : null,
+      role: savedRole === 'customer' || savedRole === 'worker' || savedRole === 'owner' || savedRole === 'super_admin'
+        ? savedRole
+        : savedRole === 'business' ? 'owner' : savedRole === 'admin' ? 'super_admin' : null,
       bookings: Array.isArray(parsed.bookings) ? parsed.bookings : undefined,
       vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : undefined,
       profile: parsed.profile && typeof parsed.profile.fullName === 'string' ? parsed.profile : undefined,

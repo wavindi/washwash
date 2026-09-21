@@ -6,10 +6,11 @@ import { stations } from './data';
 import { colors, font } from './theme';
 import { Booking } from './types';
 
-type AdminTab = 'overview' | 'users' | 'partners' | 'stations' | 'analytics';
+type AdminTab = 'overview' | 'bookings' | 'users' | 'partners' | 'stations' | 'analytics';
 
 const nav: NavItem<AdminTab>[] = [
   { key: 'overview', label: 'Vue globale', icon: 'pulse-outline' },
+  { key: 'bookings', label: 'Réservations', icon: 'calendar-outline' },
   { key: 'users', label: 'Utilisateurs', icon: 'people-outline' },
   { key: 'partners', label: 'Partenaires', icon: 'briefcase-outline' },
   { key: 'stations', label: 'Réseau', icon: 'map-outline' },
@@ -24,20 +25,29 @@ const initialPartners: Partner[] = [
   { id: 'p4', name: 'Sparkle Car Care', owner: 'Fares Ben Ali', stations: 3, status: 'review', revenue: '12 890 DT' },
 ];
 
-export function AdminPortal({ bookings, onChangeRole, sessionAction }: { bookings: Booking[]; onChangeRole: () => void; sessionAction?: 'switch' | 'logout' }) {
+export function AdminPortal({ bookings, onUpdateBooking, onChangeRole, sessionAction }: { bookings: Booking[]; onUpdateBooking: (id: string, status: Booking['status']) => Promise<void> | void; onChangeRole: () => void; sessionAction?: 'switch' | 'logout' }) {
   const [tab, setTab] = useState<AdminTab>('overview');
   const [partners, setPartners] = useState(initialPartners);
   const title = nav.find((item) => item.key === tab)?.label ?? 'Vue globale';
   const updatePartner = (id: string, status: Partner['status']) => setPartners((current) => current.map((item) => item.id === id ? { ...item, status } : item));
   return (
-    <PortalShell role="admin" title={title} subtitle="Pilotage de la plateforme WashNow Tunisie" nav={nav} active={tab} onNavigate={setTab} onChangeRole={onChangeRole} sessionAction={sessionAction} right={<Badge label="Système opérationnel" tone="success" />}>
+    <PortalShell role="super_admin" title={title} subtitle="Pilotage de la plateforme WashNow Tunisie" nav={nav} active={tab} onNavigate={setTab} onChangeRole={onChangeRole} sessionAction={sessionAction} right={<Badge label="Système opérationnel" tone="success" />}>
       {tab === 'overview' ? <Overview bookings={bookings} partners={partners} onNavigate={setTab} /> : null}
+      {tab === 'bookings' ? <AdminBookings bookings={bookings} onUpdateBooking={onUpdateBooking} /> : null}
       {tab === 'users' ? <Users /> : null}
       {tab === 'partners' ? <Partners partners={partners} onUpdate={updatePartner} /> : null}
       {tab === 'stations' ? <Network /> : null}
       {tab === 'analytics' ? <Analytics /> : null}
     </PortalShell>
   );
+}
+
+function AdminBookings({ bookings, onUpdateBooking }: { bookings: Booking[]; onUpdateBooking: (id: string, status: Booking['status']) => Promise<void> | void }) {
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const statuses: Booking['status'][] = ['pending', 'confirmed', 'washing', 'ready', 'completed', 'declined', 'cancelled'];
+  const override = async (id: string, status: Booking['status']) => { setBusyId(id); setError(null); try { await onUpdateBooking(id, status); } catch (nextError) { setError(nextError instanceof Error ? nextError.message : 'Modification impossible.'); } finally { setBusyId(null); } };
+  return <><SectionTitle title="Contrôle des réservations" subtitle="Vue non masquée et changement de statut réservé au super administrateur." />{error ? <Card style={{ backgroundColor: colors.dangerSoft }}><AppText style={{ color: colors.danger }}>{error}</AppText></Card> : null}<View style={{ gap: 12 }}>{bookings.map((booking) => <Card key={booking.id} style={{ gap: 11 }}><View style={styles.rowBetween}><View><Heading size={19}>{booking.customer || 'Client non renseigné'}</Heading><AppText style={styles.smallMuted}>{booking.vehicle} · {booking.vehicleColor}</AppText></View><Badge label={booking.status} tone={booking.status === 'cancelled' || booking.status === 'declined' ? 'danger' : 'info'} /></View><AppText style={styles.smallMuted}>{booking.station} · {booking.date} à {booking.time} · {booking.service}</AppText><View style={styles.inline}>{statuses.filter((status) => status !== booking.status).map((status) => <Button key={status} label={status} compact kind="outline" disabled={busyId === booking.id} onPress={() => void override(booking.id, status)} />)}</View></Card>)}</View></>;
 }
 
 function Overview({ bookings, partners, onNavigate }: { bookings: Booking[]; partners: Partner[]; onNavigate: (tab: AdminTab) => void }) {

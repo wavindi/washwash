@@ -1,6 +1,6 @@
 import { availabilitySlotInputSchema, AvailabilitySlotInput, bookingInputSchema, BookingInput, bookingStatusSchema, customerProfileSchema, CustomerProfileInput, manualWashInputSchema, ManualWashInput, memberInvitationSchema, MemberInvitationInput, vehicleInputSchema, VehicleInput } from '../domain/schemas';
 import { supabase } from '../lib/supabase';
-import { AvailabilitySlot, Booking, CustomerProfile, Station, Vehicle } from '../types';
+import { AvailabilitySlot, Booking, CustomerProfile, Station, Vehicle, WorkerOption } from '../types';
 
 function requireClient() {
   if (!supabase) throw new Error('Le backend WashNow n’est pas configuré.');
@@ -63,6 +63,8 @@ export async function loadStations(): Promise<Station[]> {
     image: ['https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=85', 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=1200&q=85'][index % 2]!,
     tier: 'Premium' as const,
     services: (row.services ?? []).map((service: any) => service.name),
+    latitude: row.latitude == null ? undefined : Number(row.latitude),
+    longitude: row.longitude == null ? undefined : Number(row.longitude),
     serviceOptions: (row.services ?? []).map((service: any) => ({ id: service.id, name: service.name, description: service.description, duration: `${service.duration_minutes} min`, price: service.price_millimes / 1000 })),
     availabilitySlots: (row.availability_slots ?? []).map((slot: any) => ({ id: slot.id, stationId: row.id, startsAt: slot.starts_at, endsAt: slot.ends_at, visible: slot.visible })),
   }));
@@ -89,8 +91,37 @@ export async function loadBookings(): Promise<Booking[]> {
       status: bookingStatusSchema.parse(row.status),
       bay: row.bay_name,
       version: row.version,
+      assignedWorkerId: row.assigned_worker_id ?? undefined,
     };
   });
+}
+
+export async function loadWorkerQueue(): Promise<Booking[]> {
+  const client = requireClient();
+  const { data, error } = await client.rpc('get_worker_queue');
+  if (error) throw error;
+  return data.map((row: any) => mapBookingRow(row));
+}
+
+function mapBookingRow(row: any): Booking {
+  const date = new Date(row.starts_at);
+  return {
+    id: row.id,
+    customer: '',
+    station: row.station_name ?? 'Station',
+    vehicle: `${row.vehicle_make ?? ''} ${row.vehicle_model ?? ''} · ${row.vehicle_plate ?? ''}`.trim(),
+    vehicleColor: row.vehicle_color ?? 'Non renseignée',
+    walkIn: Boolean(row.walk_in),
+    service: row.service_name ?? 'Lavage',
+    date: new Intl.DateTimeFormat('fr-TN', { day: 'numeric', month: 'short', timeZone: 'Africa/Tunis' }).format(date),
+    time: new Intl.DateTimeFormat('fr-TN', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Tunis' }).format(date),
+    startsAt: row.starts_at,
+    total: Number(row.total_millimes ?? 0) / 1000,
+    status: bookingStatusSchema.parse(row.status),
+    bay: row.bay_name,
+    version: row.version,
+    assignedWorkerId: row.assigned_worker_id ?? undefined,
+  };
 }
 
 export async function createManualWash(input: ManualWashInput) {
@@ -128,6 +159,19 @@ export async function inviteOrganizationMember(input: MemberInvitationInput) {
   });
   if (error) throw error;
   return data as string;
+}
+
+export async function loadOrganizationWorkers(organizationId: string): Promise<WorkerOption[]> {
+  const client = requireClient();
+  const { data, error } = await client.from('organization_members').select('user_id,profiles!organization_members_user_id_fkey(full_name)').eq('organization_id', organizationId).eq('member_role', 'worker');
+  if (error) throw error;
+  return data.map((row: any) => ({ id: row.user_id, fullName: row.profiles?.full_name ?? 'Travailleur' }));
+}
+
+export async function reassignBooking(id: string, workerId: string | null) {
+  const client = requireClient();
+  const { error } = await client.rpc('reassign_booking', { p_booking_id: id, p_worker_id: workerId });
+  if (error) throw error;
 }
 
 export function stationSlots(stations: Station[]): AvailabilitySlot[] {

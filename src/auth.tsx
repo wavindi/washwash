@@ -45,16 +45,18 @@ export function useAuthSession() {
     if (!client || !session || passwordRecovery) return;
     let mounted = true;
     setLoading(true);
-    client.from('profiles').select('id, full_name, role').eq('id', session.user.id).single().then(async ({ data, error: profileError }) => {
+    client.from('profiles').select('id, full_name, app_role, role').eq('id', session.user.id).single().then(async ({ data, error: profileError }) => {
       if (!mounted) return;
       if (profileError) setError(profileError.message);
       else {
-        const role = data.role as PortalRole;
+        const jwtRole = roleFromAccessToken(session.access_token) ?? normalizeRole(session.user.app_metadata?.app_role);
+        let role = jwtRole ?? normalizeRole(data.app_role) ?? normalizeRole(data.role) ?? 'customer';
         let membership: { member_role: BusinessMemberRole; organization_id: string } | null = null;
-        if (role === 'business') {
+        if (role === 'owner' || role === 'worker') {
           const result = await client.from('organization_members').select('member_role, organization_id').eq('user_id', data.id).limit(1).maybeSingle();
           if (result.error) setError(result.error.message);
           membership = result.data as { member_role: BusinessMemberRole; organization_id: string } | null;
+          if (membership?.member_role === 'owner' || membership?.member_role === 'worker') role = membership.member_role;
         }
         if (mounted) setProfile({ id: data.id, fullName: data.full_name, role, memberRole: membership?.member_role, organizationId: membership?.organization_id });
       }
@@ -76,6 +78,24 @@ export function useAuthSession() {
     },
     signOut: async () => { await supabase?.auth.signOut(); },
   };
+}
+
+function normalizeRole(value: unknown): PortalRole | undefined {
+  if (value === 'customer' || value === 'worker' || value === 'owner' || value === 'super_admin') return value;
+  if (value === 'business') return 'owner';
+  if (value === 'admin') return 'super_admin';
+  return undefined;
+}
+
+function roleFromAccessToken(token: string): PortalRole | undefined {
+  try {
+    const encoded = token.split('.')[1];
+    if (!encoded || typeof globalThis.atob !== 'function') return undefined;
+    const normalized = encoded.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(encoded.length / 4) * 4, '=');
+    return normalizeRole((JSON.parse(globalThis.atob(normalized)) as { app_role?: unknown }).app_role);
+  } catch {
+    return undefined;
+  }
 }
 
 export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { initialMode?: AuthMode; onPasswordUpdated?: () => Promise<void> | void }) {

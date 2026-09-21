@@ -24,6 +24,8 @@ export const stations: Station[] = [
     tier: 'Gold',
     image: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=85',
     services: ['Premium', 'Express', 'Céramique'],
+    latitude: 36.8782,
+    longitude: 10.3247,
   },
   {
     id: '20000000-0000-4000-8000-000000000002',
@@ -37,6 +39,8 @@ export const stations: Station[] = [
     tier: 'Premium',
     image: 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=1200&q=85',
     services: ['Intégral', 'Detailing', 'Habitacle'],
+    latitude: 36.8380,
+    longitude: 10.2395,
   },
   {
     id: '20000000-0000-4000-8000-000000000003',
@@ -50,6 +54,8 @@ export const stations: Station[] = [
     tier: 'Express',
     image: 'https://images.unsplash.com/photo-1552930294-6b595f4c2974?auto=format&fit=crop&w=1200&q=85',
     services: ['Express', 'Jantes', 'Séchage'],
+    latitude: 36.8665,
+    longitude: 10.1647,
   },
   {
     id: '20000000-0000-4000-8000-000000000004',
@@ -63,6 +69,8 @@ export const stations: Station[] = [
     tier: 'Gold',
     image: 'https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1200&q=85',
     services: ['Premium', 'Express', 'Flotte'],
+    latitude: 36.7674,
+    longitude: 10.2332,
   },
 ];
 

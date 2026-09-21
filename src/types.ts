@@ -1,5 +1,5 @@
-export type PortalRole = 'customer' | 'business' | 'admin';
-export type BusinessMemberRole = 'owner' | 'manager' | 'worker';
+export type PortalRole = 'customer' | 'worker' | 'owner' | 'super_admin';
+export type BusinessMemberRole = 'owner' | 'worker';
 
 export type CustomerProfile = {
   fullName: string;
@@ -29,6 +29,8 @@ export type ManualWashDraft = {
   color?: string;
 };
 
+export type WorkerOption = { id: string; fullName: string };
+
 export type AvailabilitySlotDraft = Omit<AvailabilitySlot, 'id'>;
 
 export type Station = {
@@ -43,6 +45,8 @@ export type Station = {
   image: string;
   tier: 'Gold' | 'Premium' | 'Express';
   services: string[];
+  latitude?: number;
+  longitude?: number;
   serviceOptions?: Service[];
   availabilitySlots?: AvailabilitySlot[];
 };
@@ -85,4 +89,6 @@ export type Booking = {
   version?: number;
   vehicleColor?: string;
   walkIn?: boolean;
+  assignedWorkerId?: string;
+  assignedWorkerName?: string;
 };

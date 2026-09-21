@@ -4,10 +4,10 @@ WashNow is a responsive Expo/React Native platform for customers, car-wash opera
 
 ## What is included
 
-- Customer station discovery, vehicle garage, four-step booking confirmation, QR passes, cancellation, rescheduling, and booking tracking
+- Customer station discovery, vehicle garage, single-screen smart booking, one-click rebooking, QR passes, cancellation, rescheduling, and booking tracking
 - Editable customer profiles with contact details, language, notification preferences, and optional business invoicing
 - Privacy-safe operator queue that exposes vehicle model, plate, and color but never customer identity
-- Owner, sub-owner, and restricted worker access levels
+- Physically separated customer, worker, owner, and super-admin portals
 - Publishable station availability by date/time and manual walk-in wash creation
 - Administrator network dashboards
 - Complete Supabase authentication with sign-up, animated OTP verification, passwordless OTP login, forgotten-password, secure password reset, and database-backed roles
@@ -34,9 +34,11 @@ Demo mode is enabled by default and stores its sample state locally. Native deve
 6. Add the deployed app URL to Supabase Authentication > URL Configuration > Redirect URLs.
 7. Start the app with `npm run web`.
 
+After applying `202609210007_role_segregation.sql`, enable `public.custom_access_token_hook` in Supabase Authentication > Hooks. New access tokens then include the `app_role` claim used by the router and database authorization helpers. Sign out and back in after changing a role so the token is refreshed.
+
 Only the Supabase anonymous key belongs in the client. Keep service-role keys, payment credentials, webhook secrets, and messaging credentials in server-side functions or a secrets manager.
 
-New accounts begin as customers. Owners can create invitations for workers and sub-owners from the team screen; connect the invitation records to your transactional-email or Supabase Edge Function before launch. The database prevents users from elevating their own role. Workers cannot access revenue, team administration, or centre settings.
+New accounts begin as customers. Owners can create invitations for workers and co-owners from the team screen; connect the invitation records to your transactional-email or Supabase Edge Function before launch. The database prevents users from elevating their own role. Workers receive their queue only through `get_worker_queue()`, which excludes customer identity and revenue, and cannot access team administration or centre settings.
 
 ## Quality and release commands
 

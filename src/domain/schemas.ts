@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const portalRoleSchema = z.enum(['customer', 'business', 'admin']);
+export const portalRoleSchema = z.enum(['customer', 'worker', 'owner', 'super_admin']);
 export const bookingStatusSchema = z.enum(['pending', 'confirmed', 'washing', 'ready', 'completed', 'declined', 'cancelled']);
 
 export const vehicleInputSchema = z.object({
@@ -39,7 +39,7 @@ export const availabilitySlotInputSchema = z.object({
 export const memberInvitationSchema = z.object({
   organizationId: z.string().uuid(),
   email: z.string().trim().email(),
-  memberRole: z.enum(['manager', 'worker']),
+  memberRole: z.enum(['owner', 'worker']),
 });
 
 export const customerProfileSchema = z.object({

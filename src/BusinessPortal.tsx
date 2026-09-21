@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions
 import { Ionicons } from '@expo/vector-icons';
 import { AnimatedBar, AnimatedProgress, AppText, Badge, Button, Card, Grid, Heading, LiveIndicator, Metric, NavItem, PortalShell, SectionTitle } from './components';
 import { colors, font } from './theme';
-import { AvailabilitySlotDraft, Booking, BusinessMemberRole, ManualWashDraft, Station } from './types';
+import { AvailabilitySlotDraft, Booking, BusinessMemberRole, ManualWashDraft, Station, WorkerOption } from './types';
 import { dashboardDate, liveTime } from './dates';
 import { services as demoServices } from './data';
 
@@ -29,12 +29,14 @@ type BusinessPortalProps = {
   onCreateManualWash: (input: ManualWashDraft) => Promise<void> | void;
   onCreateAvailability: (input: AvailabilitySlotDraft) => Promise<void> | void;
   onSetAvailabilityVisibility: (id: string, visible: boolean) => Promise<void> | void;
-  onInviteMember: (email: string, role: 'manager' | 'worker') => Promise<void> | void;
+  onInviteMember: (email: string, role: 'owner' | 'worker') => Promise<void> | void;
+  workers?: WorkerOption[];
+  onReassignBooking?: (bookingId: string, workerId: string | null) => Promise<void> | void;
   onChangeRole: () => void;
   sessionAction?: 'switch' | 'logout';
 };
 
-export function BusinessPortal({ bookings, stations, memberRole, allowRolePreview = false, onUpdateBooking, onCreateManualWash, onCreateAvailability, onSetAvailabilityVisibility, onInviteMember, onChangeRole, sessionAction }: BusinessPortalProps) {
+export function BusinessPortal({ bookings, stations, memberRole, allowRolePreview = false, onUpdateBooking, onCreateManualWash, onCreateAvailability, onSetAvailabilityVisibility, onInviteMember, workers = [], onReassignBooking, onChangeRole, sessionAction }: BusinessPortalProps) {
   const { width } = useWindowDimensions();
   const narrow = width < 600;
   const [tab, setTab] = useState<BusinessTab>('dashboard');
@@ -51,7 +53,7 @@ export function BusinessPortal({ bookings, stations, memberRole, allowRolePrevie
   const title = nav.find((item) => item.key === activeTab)?.label ?? 'Tableau de bord';
   return (
     <PortalShell
-      role="business"
+      role="owner"
       title={title}
       subtitle={`AutoShine Detailing Lac · ${roleLabel(effectiveRole)}`}
       nav={nav}
@@ -59,11 +61,11 @@ export function BusinessPortal({ bookings, stations, memberRole, allowRolePrevie
       onNavigate={setTab}
       onChangeRole={onChangeRole}
       sessionAction={sessionAction}
-      right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{allowRolePreview ? <Pressable accessibilityRole="button" accessibilityLabel="Changer le rôle de démonstration" onPress={() => setPreviewRole(effectiveRole === 'owner' ? 'manager' : effectiveRole === 'manager' ? 'worker' : 'owner')} style={styles.rolePreview}><AppText style={styles.rolePreviewText}>Vue {roleLabel(effectiveRole).toLowerCase()}</AppText></Pressable> : <Badge label={roleLabel(effectiveRole)} tone="info" />}<LiveIndicator label={narrow ? liveTime(now) : `Direct · ${liveTime(now)}`} />{pending && !narrow ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
+      right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{allowRolePreview ? <Pressable accessibilityRole="button" accessibilityLabel="Changer le rôle de démonstration" onPress={() => setPreviewRole(effectiveRole === 'owner' ? 'worker' : 'owner')} style={styles.rolePreview}><AppText style={styles.rolePreviewText}>Vue {roleLabel(effectiveRole).toLowerCase()}</AppText></Pressable> : <Badge label={roleLabel(effectiveRole)} tone="info" />}<LiveIndicator label={narrow ? liveTime(now) : `Direct · ${liveTime(now)}`} />{pending && !narrow ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
     >
       {activeTab === 'dashboard' ? <Dashboard bookings={bookings} memberRole={effectiveRole} onNavigate={setTab} /> : null}
       {activeTab === 'schedule' ? <Schedule bookings={bookings} stations={stations} canManage={effectiveRole !== 'worker'} onCreateAvailability={onCreateAvailability} onSetAvailabilityVisibility={onSetAvailabilityVisibility} /> : null}
-      {activeTab === 'requests' ? <Requests bookings={bookings} onUpdateBooking={onUpdateBooking} /> : null}
+      {activeTab === 'requests' ? <Requests bookings={bookings} workers={workers} onUpdateBooking={onUpdateBooking} onReassignBooking={onReassignBooking} /> : null}
       {activeTab === 'manual' ? <ManualWash stations={stations} onCreate={onCreateManualWash} /> : null}
       {activeTab === 'staff' && effectiveRole !== 'worker' ? <Staff canInvite={effectiveRole === 'owner'} onInviteMember={onInviteMember} /> : null}
       {activeTab === 'settings' && effectiveRole !== 'worker' ? <CentreSettings /> : null}
@@ -159,7 +161,7 @@ function Schedule({ bookings, stations, canManage, onCreateAvailability, onSetAv
   </>;
 }
 
-function Requests({ bookings, onUpdateBooking }: { bookings: Booking[]; onUpdateBooking: (id: string, status: Booking['status']) => Promise<void> | void }) {
+function Requests({ bookings, workers, onUpdateBooking, onReassignBooking }: { bookings: Booking[]; workers: WorkerOption[]; onUpdateBooking: (id: string, status: Booking['status']) => Promise<void> | void; onReassignBooking?: (bookingId: string, workerId: string | null) => Promise<void> | void }) {
   const [filter, setFilter] = useState<'pending' | 'all'>('pending');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -170,10 +172,17 @@ function Requests({ bookings, onUpdateBooking }: { bookings: Booking[]; onUpdate
     catch (nextError) { setError(nextError instanceof Error ? nextError.message : 'Mise à jour impossible.'); }
     finally { setBusyId(null); }
   };
+  const assign = async (bookingId: string, workerId: string | null) => {
+    if (!onReassignBooking) return;
+    setBusyId(bookingId); setError(null);
+    try { await onReassignBooking(bookingId, workerId); }
+    catch (nextError) { setError(nextError instanceof Error ? nextError.message : 'Réaffectation impossible.'); }
+    finally { setBusyId(null); }
+  };
   return <>
     <View style={styles.rowBetween}><View style={styles.segmented}><Pressable onPress={() => setFilter('pending')} style={[styles.segment, filter === 'pending' && styles.segmentActive]}><Text style={[styles.segmentText, filter === 'pending' && styles.segmentTextActive]}>À traiter</Text></Pressable><Pressable onPress={() => setFilter('all')} style={[styles.segment, filter === 'all' && styles.segmentActive]}><Text style={[styles.segmentText, filter === 'all' && styles.segmentTextActive]}>Toutes</Text></Pressable></View><Badge label={`${items.length} demandes`} tone="info" /></View>
     {error ? <Card style={{ backgroundColor: colors.dangerSoft }}><AppText style={{ color: colors.danger }}>{error}</AppText></Card> : null}
-    <View style={{ gap: 12 }}>{items.map((booking) => <Card key={booking.id} style={styles.requestCard}><View style={styles.requestTime}><Heading size={23}>{booking.time}</Heading><AppText style={styles.smallMuted}>{booking.date}</AppText></View><View style={{ flex: 1, minWidth: 220 }}><View style={styles.row}><Heading size={18}>{booking.vehicle}</Heading><Badge label={statusLabel(booking.status)} tone={booking.status === 'pending' ? 'warning' : booking.status === 'declined' ? 'danger' : 'success'} />{booking.walkIn ? <Badge label="Comptoir" tone="info" /> : null}</View><AppText style={styles.muted}>Couleur : {booking.vehicleColor ?? 'Non renseignée'}</AppText><AppText style={{ marginTop: 5, fontWeight: '700' }}>{booking.service} · {booking.total.toFixed(3)} DT</AppText></View>{booking.status === 'pending' ? <View style={styles.requestActions}><Button label="Refuser" kind="danger" compact disabled={busyId === booking.id} onPress={() => void update(booking.id, 'declined')} /><Button label={busyId === booking.id ? 'Traitement…' : 'Accepter'} icon="checkmark" kind="accent" compact disabled={busyId === booking.id} onPress={() => void update(booking.id, 'confirmed')} /></View> : null}</Card>)}</View>
+    <View style={{ gap: 12 }}>{items.map((booking) => <Card key={booking.id} style={styles.requestCard}><View style={styles.requestTime}><Heading size={23}>{booking.time}</Heading><AppText style={styles.smallMuted}>{booking.date}</AppText></View><View style={{ flex: 1, minWidth: 220 }}><View style={styles.row}><Heading size={18}>{booking.vehicle}</Heading><Badge label={statusLabel(booking.status)} tone={booking.status === 'pending' ? 'warning' : booking.status === 'declined' ? 'danger' : 'success'} />{booking.walkIn ? <Badge label="Comptoir" tone="info" /> : null}</View><AppText style={styles.muted}>Couleur : {booking.vehicleColor ?? 'Non renseignée'}</AppText><AppText style={{ marginTop: 5, fontWeight: '700' }}>{booking.service} · {booking.total.toFixed(3)} DT</AppText>{workers.length && !['completed', 'cancelled', 'declined'].includes(booking.status) ? <View style={styles.assignmentRow}><AppText style={styles.smallMuted}>Affecter :</AppText>{workers.map((worker) => <Pressable key={worker.id} disabled={busyId === booking.id} onPress={() => void assign(booking.id, worker.id)} style={[styles.assignmentChip, booking.assignedWorkerId === worker.id && styles.assignmentChipActive]}><AppText style={[styles.assignmentText, booking.assignedWorkerId === worker.id && { color: '#fff' }]}>{worker.fullName}</AppText></Pressable>)}</View> : null}</View>{booking.status === 'pending' ? <View style={styles.requestActions}><Button label="Refuser" kind="danger" compact disabled={busyId === booking.id} onPress={() => void update(booking.id, 'declined')} /><Button label={busyId === booking.id ? 'Traitement…' : 'Accepter'} icon="checkmark" kind="accent" compact disabled={busyId === booking.id} onPress={() => void update(booking.id, 'confirmed')} /></View> : booking.status === 'confirmed' ? <Button compact label="Démarrer" onPress={() => void update(booking.id, 'washing')} /> : booking.status === 'washing' ? <Button compact label="Marquer prêt" onPress={() => void update(booking.id, 'ready')} /> : booking.status === 'ready' ? <Button compact kind="accent" label="Terminer" onPress={() => void update(booking.id, 'completed')} /> : null}</Card>)}</View>
   </>;
 }
 
@@ -210,19 +219,19 @@ function ManualWash({ stations, onCreate }: { stations: Station[]; onCreate: (in
   </View>;
 }
 
-function Staff({ canInvite, onInviteMember }: { canInvite: boolean; onInviteMember: (email: string, role: 'manager' | 'worker') => Promise<void> | void }) {
+function Staff({ canInvite, onInviteMember }: { canInvite: boolean; onInviteMember: (email: string, role: 'owner' | 'worker') => Promise<void> | void }) {
   const [email, setEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState<'manager' | 'worker'>('worker');
+  const [inviteRole, setInviteRole] = useState<'owner' | 'worker'>('worker');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const staff = [
     { initials: 'KM', name: 'Kais M.', role: 'Propriétaire', score: '4.95', state: 'En service' },
-    { initials: 'SB', name: 'Sonia B.', role: 'Sous-propriétaire', score: '4.91', state: 'En service' },
+    { initials: 'SB', name: 'Sonia B.', role: 'Co-propriétaire', score: '4.91', state: 'En service' },
     { initials: 'AB', name: 'Anis B.', role: 'Expert céramique', score: '4.93', state: 'Baie 1' },
     { initials: 'MK', name: 'Mehdi K.', role: 'Soins habitacle', score: '4.88', state: 'Baie 2' },
   ];
   const invite = async () => { if (!email.includes('@')) return; setBusy(true); setMessage(null); try { await onInviteMember(email, inviteRole); setMessage('Invitation créée.'); setEmail(''); } catch (error) { setMessage(error instanceof Error ? error.message : 'Invitation impossible.'); } finally { setBusy(false); } };
-  return <>{canInvite ? <Card style={{ gap: 14 }}><SectionTitle title="Ajouter un membre" subtitle="Invitez un sous-propriétaire ou un travailleur avec des permissions séparées." /><Field label="Adresse e-mail" value={email} onChangeText={setEmail} placeholder="equipe@station.tn" keyboardType="email-address" autoCapitalize="none" /><View style={styles.stationPicker}><Pressable onPress={() => setInviteRole('worker')} style={[styles.stationChip, inviteRole === 'worker' && styles.stationChipActive]}><AppText style={{ fontWeight: '800', color: inviteRole === 'worker' ? '#fff' : colors.navy }}>Travailleur</AppText></Pressable><Pressable onPress={() => setInviteRole('manager')} style={[styles.stationChip, inviteRole === 'manager' && styles.stationChipActive]}><AppText style={{ fontWeight: '800', color: inviteRole === 'manager' ? '#fff' : colors.navy }}>Sous-propriétaire</AppText></Pressable></View>{message ? <AppText style={{ color: message === 'Invitation créée.' ? colors.success : colors.danger }}>{message}</AppText> : null}<Button label={busy ? 'Invitation…' : 'Envoyer l’invitation'} icon="person-add-outline" disabled={busy || !email.includes('@')} onPress={() => void invite()} /></Card> : null}<SectionTitle title="Équipe du jour" subtitle="Les travailleurs ont uniquement accès au planning et aux opérations de lavage." /><Grid min={250}>{staff.map((person) => <Card key={person.name} style={{ gap: 12 }}><View style={styles.rowBetween}><View style={styles.staffAvatar}><Text style={styles.staffInitials}>{person.initials}</Text></View><Badge label={person.state} tone="success" /></View><View><Heading size={20}>{person.name}</Heading><AppText style={styles.muted}>{person.role}</AppText></View><View style={styles.rowBetween}><AppText style={styles.smallMuted}>Satisfaction client</AppText><AppText style={{ fontWeight: '900' }}>★ {person.score}</AppText></View></Card>)}</Grid></>;
+  return <>{canInvite ? <Card style={{ gap: 14 }}><SectionTitle title="Ajouter un membre" subtitle="Invitez un co-propriétaire ou un travailleur avec des permissions séparées." /><Field label="Adresse e-mail" value={email} onChangeText={setEmail} placeholder="equipe@station.tn" keyboardType="email-address" autoCapitalize="none" /><View style={styles.stationPicker}><Pressable onPress={() => setInviteRole('worker')} style={[styles.stationChip, inviteRole === 'worker' && styles.stationChipActive]}><AppText style={{ fontWeight: '800', color: inviteRole === 'worker' ? '#fff' : colors.navy }}>Travailleur</AppText></Pressable><Pressable onPress={() => setInviteRole('owner')} style={[styles.stationChip, inviteRole === 'owner' && styles.stationChipActive]}><AppText style={{ fontWeight: '800', color: inviteRole === 'owner' ? '#fff' : colors.navy }}>Co-propriétaire</AppText></Pressable></View>{message ? <AppText style={{ color: message === 'Invitation créée.' ? colors.success : colors.danger }}>{message}</AppText> : null}<Button label={busy ? 'Invitation…' : 'Envoyer l’invitation'} icon="person-add-outline" disabled={busy || !email.includes('@')} onPress={() => void invite()} /></Card> : null}<SectionTitle title="Équipe du jour" subtitle="Les travailleurs ont uniquement accès au planning et aux opérations de lavage." /><Grid min={250}>{staff.map((person) => <Card key={person.name} style={{ gap: 12 }}><View style={styles.rowBetween}><View style={styles.staffAvatar}><Text style={styles.staffInitials}>{person.initials}</Text></View><Badge label={person.state} tone="success" /></View><View><Heading size={20}>{person.name}</Heading><AppText style={styles.muted}>{person.role}</AppText></View><View style={styles.rowBetween}><AppText style={styles.smallMuted}>Satisfaction client</AppText><AppText style={{ fontWeight: '900' }}>★ {person.score}</AppText></View></Card>)}</Grid></>;
 }
 
 function CentreSettings() {
@@ -249,7 +258,7 @@ function formatTime(date: Date) {
 }
 
 function roleLabel(role: BusinessMemberRole) {
-  return role === 'owner' ? 'Propriétaire' : role === 'manager' ? 'Sous-propriétaire' : 'Travailleur';
+  return role === 'owner' ? 'Propriétaire' : 'Travailleur';
 }
 
 function statusLabel(status: Booking['status']) { return ({ pending: 'En attente', confirmed: 'Confirmée', washing: 'En lavage', ready: 'Prête', completed: 'Terminée', declined: 'Refusée', cancelled: 'Annulée' })[status]; }
@@ -299,6 +308,10 @@ const styles = StyleSheet.create({
   requestCard: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
   requestTime: { width: 85, alignItems: 'center', paddingRight: 14, borderRightWidth: 1, borderRightColor: colors.border },
   requestActions: { flexDirection: 'row', gap: 8 },
+  assignmentRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 10 },
+  assignmentChip: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 99, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt },
+  assignmentChipActive: { backgroundColor: colors.navy, borderColor: colors.navy },
+  assignmentText: { color: colors.navy, fontSize: 10, fontWeight: '800' },
   formGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flex: 1, minWidth: 165, gap: 6 },
   fieldLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.6 },

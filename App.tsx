@@ -3,23 +3,25 @@ import { ActivityIndicator, Modal, Platform, Pressable, SafeAreaView, ScrollView
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { AdminPortal } from './src/AdminPortal';
-import { BusinessPortal } from './src/BusinessPortal';
+import { OwnerPortal } from './src/OwnerPortal';
+import { WorkerPortal } from './src/WorkerPortal';
 import { AppText, Badge, Button, Card, Entrance, Heading, IconName, MotionPressable, Toast } from './src/components';
 import { CustomerPortal } from './src/CustomerPortal';
 import { initialBookings, initialCustomerProfile, initialVehicles, stations as demoStations } from './src/data';
 import { colors } from './src/theme';
-import { AvailabilitySlotDraft, Booking, CustomerProfile, ManualWashDraft, PortalRole, Station, Vehicle } from './src/types';
+import { AvailabilitySlotDraft, Booking, CustomerProfile, ManualWashDraft, PortalRole, Station, Vehicle, WorkerOption } from './src/types';
 import { bookingDisplayDateTime } from './src/dates';
 import { loadState, saveState } from './src/storage';
 import { AuthScreen, useAuthSession } from './src/auth';
 import { backendConfigured, config } from './src/config';
-import { cancelBooking as cancelRemoteBooking, createAvailabilitySlot as createRemoteAvailabilitySlot, createBooking as createRemoteBooking, createManualWash as createRemoteManualWash, createVehicle as createRemoteVehicle, inviteOrganizationMember, loadBookings, loadCustomerProfile, loadStations, loadVehicles, rescheduleBooking as rescheduleRemoteBooking, setAvailabilityVisibility as setRemoteAvailabilityVisibility, transitionBooking, updateCustomerProfile as updateRemoteCustomerProfile } from './src/services/backend';
+import { cancelBooking as cancelRemoteBooking, createAvailabilitySlot as createRemoteAvailabilitySlot, createBooking as createRemoteBooking, createManualWash as createRemoteManualWash, createVehicle as createRemoteVehicle, inviteOrganizationMember, loadBookings, loadCustomerProfile, loadOrganizationWorkers, loadStations, loadVehicles, loadWorkerQueue, reassignBooking as reassignRemoteBooking, rescheduleBooking as rescheduleRemoteBooking, setAvailabilityVisibility as setRemoteAvailabilityVisibility, transitionBooking, updateCustomerProfile as updateRemoteCustomerProfile } from './src/services/backend';
 import { ErrorBoundary } from './src/ErrorBoundary';
 
 const roleOptions: { role: PortalRole; title: string; label: string; body: string; icon: IconName; color: string }[] = [
   { role: 'customer', title: 'Client', label: 'Réserver un lavage', body: 'Trouvez une station, gérez vos véhicules et suivez vos réservations.', icon: 'water-outline', color: colors.aqua },
-  { role: 'business', title: 'Propriétaire', label: 'Gérer mon centre', body: 'Pilotez les baies, l’équipe, les demandes et la performance quotidienne.', icon: 'construct-outline', color: colors.cyan },
-  { role: 'admin', title: 'Administrateur', label: 'Administrer WashNow', body: 'Supervisez les utilisateurs, partenaires, stations et indicateurs réseau.', icon: 'shield-checkmark-outline', color: colors.warning },
+  { role: 'worker', title: 'Travailleur', label: 'Gérer les lavages', body: 'Pilotez la file des baies sans accéder aux données personnelles ou financières.', icon: 'construct-outline', color: colors.success },
+  { role: 'owner', title: 'Propriétaire', label: 'Gérer mon centre', body: 'Pilotez les baies, l’équipe, les demandes et la performance quotidienne.', icon: 'business-outline', color: colors.cyan },
+  { role: 'super_admin', title: 'Super administrateur', label: 'Administrer WashNow', body: 'Supervisez les utilisateurs, partenaires, stations et indicateurs réseau.', icon: 'shield-checkmark-outline', color: colors.warning },
 ];
 
 function AppContent() {
@@ -30,6 +32,7 @@ function AppContent() {
   const [vehicles, setVehicles] = useState<Vehicle[]>(initialVehicles);
   const [stationCatalog, setStationCatalog] = useState<Station[]>(demoStations);
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile>(initialCustomerProfile);
+  const [workers, setWorkers] = useState<WorkerOption[]>([{ id: 'worker-anis', fullName: 'Anis B.' }, { id: 'worker-mehdi', fullName: 'Mehdi K.' }]);
   const [notice, setNotice] = useState<{ id: number; message: string } | null>(null);
   const [hydrated, setHydrated] = useState(!config.demoMode);
   const [remoteLoading, setRemoteLoading] = useState(!config.demoMode);
@@ -59,7 +62,7 @@ function AppContent() {
     setRemoteLoading(true);
     setBackendError(null);
     try {
-      const [nextBookings, nextStations] = await Promise.all([loadBookings(), loadStations()]);
+      const [nextBookings, nextStations] = await Promise.all([auth.profile.role === 'worker' ? loadWorkerQueue() : loadBookings(), loadStations()]);
       setBookings(nextBookings);
       setStationCatalog(nextStations);
       if (auth.profile.role === 'customer') {
@@ -67,6 +70,7 @@ function AppContent() {
         setVehicles(nextVehicles);
         setCustomerProfile(nextProfile);
       }
+      if (auth.profile.role === 'owner' && auth.profile.organizationId) setWorkers(await loadOrganizationWorkers(auth.profile.organizationId));
     } catch (error) {
       setBackendError(error instanceof Error ? error.message : 'Impossible de synchroniser les données.');
     } finally {
@@ -171,12 +175,18 @@ function AppContent() {
     showNotice(visible ? 'Créneau visible aux clients.' : 'Créneau masqué aux clients.');
   };
 
-  const inviteMember = async (email: string, memberRole: 'manager' | 'worker') => {
+  const inviteMember = async (email: string, memberRole: 'owner' | 'worker') => {
     if (!config.demoMode) {
       if (!auth.profile?.organizationId) throw new Error('Organisation introuvable.');
       await inviteOrganizationMember({ organizationId: auth.profile.organizationId, email, memberRole });
     }
-    showNotice(memberRole === 'manager' ? 'Invitation du sous-propriétaire créée.' : 'Invitation du travailleur créée.');
+    showNotice(memberRole === 'owner' ? 'Invitation du co-propriétaire créée.' : 'Invitation du travailleur créée.');
+  };
+
+  const reassignBooking = async (bookingId: string, workerId: string | null) => {
+    if (config.demoMode) setBookings((current) => current.map((booking) => booking.id === bookingId ? { ...booking, assignedWorkerId: workerId ?? undefined } : booking));
+    else { await reassignRemoteBooking(bookingId, workerId); await refreshRemoteData(); }
+    showNotice('Lavage réaffecté.');
   };
 
   const updateCustomerProfile = async (profile: CustomerProfile) => {
@@ -200,8 +210,9 @@ function AppContent() {
       <StatusBar style="dark" />
       {activeRole === null && config.demoMode ? <PortalChooser onChoose={chooseRole} /> : null}
       {activeRole === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} stationCatalog={stationCatalog} profile={customerProfile} onUpdateProfile={updateCustomerProfile} onCreateBooking={createBooking} onCancelBooking={cancelBooking} onRescheduleBooking={rescheduleBooking} onAddVehicle={addVehicle} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
-      {activeRole === 'business' ? <BusinessPortal bookings={bookings} stations={stationCatalog} memberRole={config.demoMode ? 'owner' : auth.profile?.memberRole ?? 'worker'} allowRolePreview={config.demoMode} onUpdateBooking={updateBooking} onCreateManualWash={createManualWash} onCreateAvailability={createAvailability} onSetAvailabilityVisibility={setAvailabilityVisibility} onInviteMember={inviteMember} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
-      {activeRole === 'admin' ? <AdminPortal bookings={bookings} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'worker' ? <WorkerPortal bookings={bookings} stations={stationCatalog} onUpdateBooking={updateBooking} onCreateManualWash={createManualWash} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'owner' ? <OwnerPortal bookings={bookings} stations={stationCatalog} workers={workers} onReassignBooking={reassignBooking} onUpdateBooking={updateBooking} onCreateManualWash={createManualWash} onCreateAvailability={createAvailability} onSetAvailabilityVisibility={setAvailabilityVisibility} onInviteMember={inviteMember} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'super_admin' ? <AdminPortal bookings={bookings} onUpdateBooking={updateBooking} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
       {config.demoMode ? <RolePicker visible={rolePickerOpen} current={activeRole} onChoose={chooseRole} onClose={() => setRolePickerOpen(false)} /> : null}
       {notice ? <Toast key={notice.id} message={notice.message} onHide={hideNotice} /> : null}
     </SafeAreaView>
@@ -228,7 +239,7 @@ function PortalChooser({ onChoose }: { onChoose: (role: PortalRole) => void }) {
       <View style={styles.glowOne} /><View style={styles.glowTwo} />
       <View style={[styles.chooserContent, { width: Math.max(0, Math.min(width - 48, 1212)) }]}>
         <Entrance distance={8}><View style={styles.brand}><View style={styles.brandMark}><Ionicons name="water" size={28} color={colors.navy} /></View><View><Heading size={27} style={{ color: '#fff' }}>WashNow</Heading><AppText style={styles.brandCaption}>Precision automotive</AppText></View></View></Entrance>
-        <Entrance delay={80} style={{ width: '100%' }}><View style={styles.intro}><Badge label="UNE EXPÉRIENCE, TROIS PORTAILS" tone="success" /><Heading size={compact ? 28 : 42} style={[styles.heroTitle, compact && { width: Math.max(0, width - 48) }]}>Le lavage automobile,{`\n`}simplement orchestré.</Heading><AppText style={[styles.heroBody, compact && styles.heroBodyMobile, compact && { width: Math.max(0, width - 48) }]}>Une plateforme fluide pour les automobilistes, les centres de lavage et l’équipe WashNow — sur mobile comme sur le web.</AppText></View></Entrance>
+        <Entrance delay={80} style={{ width: '100%' }}><View style={styles.intro}><Badge label="UNE EXPÉRIENCE, QUATRE PORTAILS" tone="success" /><Heading size={compact ? 28 : 42} style={[styles.heroTitle, compact && { width: Math.max(0, width - 48) }]}>Le lavage automobile,{`\n`}simplement orchestré.</Heading><AppText style={[styles.heroBody, compact && styles.heroBodyMobile, compact && { width: Math.max(0, width - 48) }]}>Une plateforme fluide pour les automobilistes, les centres de lavage et l’équipe WashNow — sur mobile comme sur le web.</AppText></View></Entrance>
         <View style={styles.roleGrid}>
           {roleOptions.map((option, index) => <Entrance key={option.role} delay={160 + index * 80} style={[styles.roleCardWrap, compact && styles.roleCardWrapMobile]}><MotionPressable accessibilityLabel={`Ouvrir le portail ${option.title}`} onPress={() => onChoose(option.role)} style={[styles.roleCard, compact && { width: Math.max(0, width - 94) }]}><View style={[styles.roleIcon, { backgroundColor: `${option.color}22` }]}><Ionicons name={option.icon} size={28} color={option.color} /></View><AppText style={styles.roleKicker}>{option.title}</AppText><Heading size={21} style={{ color: '#fff' }}>{option.label}</Heading><AppText style={styles.roleBody}>{option.body}</AppText><View style={styles.openRole}><AppText style={{ color: option.color, fontWeight: '900' }}>Ouvrir le portail</AppText><Ionicons name="arrow-forward" size={18} color={option.color} /></View></MotionPressable></Entrance>)}
         </View>

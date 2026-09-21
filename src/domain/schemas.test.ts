@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availabilitySlotInputSchema, bookingInputSchema, canTransitionBooking, customerProfileSchema, manualWashInputSchema, vehicleInputSchema } from './schemas';
+import { availabilitySlotInputSchema, bookingInputSchema, canTransitionBooking, customerProfileSchema, manualWashInputSchema, memberInvitationSchema, portalRoleSchema, vehicleInputSchema } from './schemas';
 
 describe('booking domain rules', () => {
   it('allows the operational happy path', () => {
@@ -30,5 +30,18 @@ describe('booking domain rules', () => {
   it('validates editable customer profile settings', () => {
     expect(customerProfileSchema.safeParse({ fullName: 'Aymen Ben Salem', email: 'aymen@example.com', phone: '+216 20 000 000', language: 'fr', bookingReminders: true, marketingUpdates: false, invoiceName: '', taxId: '' }).success).toBe(true);
     expect(customerProfileSchema.safeParse({ fullName: 'A', email: 'invalid', phone: '12', language: 'fr', bookingReminders: true, marketingUpdates: false, invoiceName: '', taxId: '' }).success).toBe(false);
+  });
+
+  it('accepts only the segregated application roles', () => {
+    expect(['customer', 'worker', 'owner', 'super_admin'].every((role) => portalRoleSchema.safeParse(role).success)).toBe(true);
+    expect(portalRoleSchema.safeParse('business').success).toBe(false);
+    expect(portalRoleSchema.safeParse('admin').success).toBe(false);
+  });
+
+  it('allows owner and worker invitations but rejects the legacy manager role', () => {
+    const base = { organizationId: '10000000-0000-4000-8000-000000000001', email: 'team@example.com' };
+    expect(memberInvitationSchema.safeParse({ ...base, memberRole: 'owner' }).success).toBe(true);
+    expect(memberInvitationSchema.safeParse({ ...base, memberRole: 'worker' }).success).toBe(true);
+    expect(memberInvitationSchema.safeParse({ ...base, memberRole: 'manager' }).success).toBe(false);
   });
 });

@@ -245,8 +245,9 @@ export function PortalShell<T extends string>({
   const tablet = width >= breakpoint.tablet;
   const roleMeta = {
     customer: { label: 'Espace client', icon: 'water-outline' as IconName },
-    business: { label: 'Centre partenaire', icon: 'construct-outline' as IconName },
-    admin: { label: 'Administration', icon: 'shield-checkmark-outline' as IconName },
+    worker: { label: 'Poste opérateur', icon: 'construct-outline' as IconName },
+    owner: { label: 'Centre partenaire', icon: 'business-outline' as IconName },
+    super_admin: { label: 'Super administration', icon: 'shield-checkmark-outline' as IconName },
   }[role];
 
   const navigation = (
