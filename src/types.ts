@@ -31,6 +31,16 @@ export type ManualWashDraft = {
 
 export type WorkerOption = { id: string; fullName: string };
 
+export type AppNotification = {
+  id: string;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  bookingId?: string;
+  recipientRole?: 'owner' | 'worker';
+};
+
 export type AvailabilitySlotDraft = Omit<AvailabilitySlot, 'id'>;
 
 export type Station = {

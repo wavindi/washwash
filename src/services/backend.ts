@@ -1,6 +1,6 @@
 import { availabilitySlotInputSchema, AvailabilitySlotInput, bookingInputSchema, BookingInput, bookingStatusSchema, customerProfileSchema, CustomerProfileInput, manualWashInputSchema, ManualWashInput, memberInvitationSchema, MemberInvitationInput, vehicleInputSchema, VehicleInput } from '../domain/schemas';
 import { supabase } from '../lib/supabase';
-import { AvailabilitySlot, Booking, CustomerProfile, Station, Vehicle, WorkerOption } from '../types';
+import { AppNotification, AvailabilitySlot, Booking, CustomerProfile, Station, Vehicle, WorkerOption } from '../types';
 
 function requireClient() {
   if (!supabase) throw new Error('Le backend WashNow n’est pas configuré.');
@@ -171,6 +171,19 @@ export async function loadOrganizationWorkers(organizationId: string): Promise<W
 export async function reassignBooking(id: string, workerId: string | null) {
   const client = requireClient();
   const { error } = await client.rpc('reassign_booking', { p_booking_id: id, p_worker_id: workerId });
+  if (error) throw error;
+}
+
+export async function loadNotifications(): Promise<AppNotification[]> {
+  const client = requireClient();
+  const { data, error } = await client.from('notifications').select('id,title,body,created_at,read_at,booking_id').order('created_at', { ascending: false }).limit(40);
+  if (error) throw error;
+  return data.map((row) => ({ id: row.id, title: row.title, body: row.body, createdAt: row.created_at, read: Boolean(row.read_at), bookingId: row.booking_id ?? undefined }));
+}
+
+export async function markNotificationRead(id: string) {
+  const client = requireClient();
+  const { error } = await client.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
   if (error) throw error;
 }
 

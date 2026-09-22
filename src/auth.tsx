@@ -7,7 +7,7 @@ import { colors, font } from './theme';
 import { BusinessMemberRole, PortalRole } from './types';
 import { supabase } from './lib/supabase';
 
-export type AuthProfile = { id: string; fullName: string; role: PortalRole; memberRole?: BusinessMemberRole; organizationId?: string };
+export type AuthProfile = { id: string; fullName: string; role: PortalRole; memberRole?: BusinessMemberRole; organizationId?: string; onboardingCompleted: boolean };
 type AuthMode = 'signin' | 'signup' | 'forgot' | 'reset' | 'check-email' | 'otp';
 type OtpType = 'signup' | 'email';
 
@@ -45,7 +45,7 @@ export function useAuthSession() {
     if (!client || !session || passwordRecovery) return;
     let mounted = true;
     setLoading(true);
-    client.from('profiles').select('id, full_name, app_role, role').eq('id', session.user.id).single().then(async ({ data, error: profileError }) => {
+    client.from('profiles').select('id, full_name, app_role, role, onboarding_completed').eq('id', session.user.id).single().then(async ({ data, error: profileError }) => {
       if (!mounted) return;
       if (profileError) setError(profileError.message);
       else {
@@ -58,7 +58,7 @@ export function useAuthSession() {
           membership = result.data as { member_role: BusinessMemberRole; organization_id: string } | null;
           if (membership?.member_role === 'owner' || membership?.member_role === 'worker') role = membership.member_role;
         }
-        if (mounted) setProfile({ id: data.id, fullName: data.full_name, role, memberRole: membership?.member_role, organizationId: membership?.organization_id });
+        if (mounted) setProfile({ id: data.id, fullName: data.full_name, role, memberRole: membership?.member_role, organizationId: membership?.organization_id, onboardingCompleted: Boolean(data.onboarding_completed) });
       }
       setLoading(false);
     });
@@ -72,6 +72,12 @@ export function useAuthSession() {
     error,
     passwordRecovery,
     clearError: () => setError(null),
+    completeOnboarding: async () => {
+      if (!supabase || !profile) return;
+      const { error: updateError } = await supabase.from('profiles').update({ onboarding_completed: true }).eq('id', profile.id);
+      if (updateError) throw updateError;
+      setProfile((current) => current ? { ...current, onboardingCompleted: true } : current);
+    },
     finishPasswordRecovery: async () => {
       setPasswordRecovery(false);
       await supabase?.auth.signOut();

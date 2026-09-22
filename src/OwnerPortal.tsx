@@ -1,6 +1,6 @@
 import React from 'react';
 import { BusinessPortal } from './BusinessPortal';
-import { AvailabilitySlotDraft, Booking, ManualWashDraft, Station, WorkerOption } from './types';
+import { AppNotification, AvailabilitySlotDraft, Booking, ManualWashDraft, Station, WorkerOption } from './types';
 
 type OwnerPortalProps = {
   bookings: Booking[];
@@ -12,6 +12,8 @@ type OwnerPortalProps = {
   onInviteMember: (email: string, role: 'owner' | 'worker') => Promise<void> | void;
   workers: WorkerOption[];
   onReassignBooking: (bookingId: string, workerId: string | null) => Promise<void> | void;
+  notifications?: AppNotification[];
+  onMarkNotificationRead?: (id: string) => Promise<void> | void;
   onChangeRole: () => void;
   sessionAction?: 'switch' | 'logout';
 };

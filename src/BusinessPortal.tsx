@@ -3,11 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions
 import { Ionicons } from '@expo/vector-icons';
 import { AnimatedBar, AnimatedProgress, AppText, Badge, Button, Card, Grid, Heading, LiveIndicator, Metric, NavItem, PortalShell, SectionTitle } from './components';
 import { colors, font } from './theme';
-import { AvailabilitySlotDraft, Booking, BusinessMemberRole, ManualWashDraft, Station, WorkerOption } from './types';
+import { AppNotification, AvailabilitySlotDraft, Booking, BusinessMemberRole, ManualWashDraft, Station, WorkerOption } from './types';
 import { dashboardDate, liveTime } from './dates';
 import { services as demoServices } from './data';
 
-type BusinessTab = 'dashboard' | 'schedule' | 'requests' | 'manual' | 'staff' | 'settings';
+type BusinessTab = 'dashboard' | 'schedule' | 'requests' | 'manual' | 'staff' | 'notifications' | 'settings';
 
 const ownerNav: NavItem<BusinessTab>[] = [
   { key: 'dashboard', label: 'Tableau de bord', icon: 'grid-outline' },
@@ -15,6 +15,7 @@ const ownerNav: NavItem<BusinessTab>[] = [
   { key: 'requests', label: 'Demandes', icon: 'file-tray-full-outline' },
   { key: 'manual', label: 'Lavage manuel', icon: 'add-circle-outline' },
   { key: 'staff', label: 'Équipe', icon: 'people-outline' },
+  { key: 'notifications', label: 'Notifications', icon: 'notifications-outline' },
   { key: 'settings', label: 'Centre', icon: 'storefront-outline' },
 ];
 
@@ -32,11 +33,13 @@ type BusinessPortalProps = {
   onInviteMember: (email: string, role: 'owner' | 'worker') => Promise<void> | void;
   workers?: WorkerOption[];
   onReassignBooking?: (bookingId: string, workerId: string | null) => Promise<void> | void;
+  notifications?: AppNotification[];
+  onMarkNotificationRead?: (id: string) => Promise<void> | void;
   onChangeRole: () => void;
   sessionAction?: 'switch' | 'logout';
 };
 
-export function BusinessPortal({ bookings, stations, memberRole, allowRolePreview = false, onUpdateBooking, onCreateManualWash, onCreateAvailability, onSetAvailabilityVisibility, onInviteMember, workers = [], onReassignBooking, onChangeRole, sessionAction }: BusinessPortalProps) {
+export function BusinessPortal({ bookings, stations, memberRole, allowRolePreview = false, onUpdateBooking, onCreateManualWash, onCreateAvailability, onSetAvailabilityVisibility, onInviteMember, workers = [], onReassignBooking, notifications = [], onMarkNotificationRead, onChangeRole, sessionAction }: BusinessPortalProps) {
   const { width } = useWindowDimensions();
   const narrow = width < 600;
   const [tab, setTab] = useState<BusinessTab>('dashboard');
@@ -50,6 +53,7 @@ export function BusinessPortal({ bookings, stations, memberRole, allowRolePrevie
     return () => clearInterval(timer);
   }, []);
   const pending = bookings.filter((booking) => booking.status === 'pending').length;
+  const unread = notifications.filter((item) => !item.read).length;
   const title = nav.find((item) => item.key === activeTab)?.label ?? 'Tableau de bord';
   return (
     <PortalShell
@@ -61,16 +65,21 @@ export function BusinessPortal({ bookings, stations, memberRole, allowRolePrevie
       onNavigate={setTab}
       onChangeRole={onChangeRole}
       sessionAction={sessionAction}
-      right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{allowRolePreview ? <Pressable accessibilityRole="button" accessibilityLabel="Changer le rôle de démonstration" onPress={() => setPreviewRole(effectiveRole === 'owner' ? 'worker' : 'owner')} style={styles.rolePreview}><AppText style={styles.rolePreviewText}>Vue {roleLabel(effectiveRole).toLowerCase()}</AppText></Pressable> : <Badge label={roleLabel(effectiveRole)} tone="info" />}<LiveIndicator label={narrow ? liveTime(now) : `Direct · ${liveTime(now)}`} />{pending && !narrow ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
+      right={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{allowRolePreview ? <Pressable accessibilityRole="button" accessibilityLabel="Changer le rôle de démonstration" onPress={() => setPreviewRole(effectiveRole === 'owner' ? 'worker' : 'owner')} style={styles.rolePreview}><AppText style={styles.rolePreviewText}>Vue {roleLabel(effectiveRole).toLowerCase()}</AppText></Pressable> : <Badge label={roleLabel(effectiveRole)} tone="info" />}<LiveIndicator label={narrow ? liveTime(now) : `Direct · ${liveTime(now)}`} />{unread ? <Badge label={`${unread} alertes`} tone="warning" /> : pending && !narrow ? <Badge label={`${pending} demandes`} tone="warning" /> : null}</View>}
     >
       {activeTab === 'dashboard' ? <Dashboard bookings={bookings} memberRole={effectiveRole} onNavigate={setTab} /> : null}
       {activeTab === 'schedule' ? <Schedule bookings={bookings} stations={stations} canManage={effectiveRole !== 'worker'} onCreateAvailability={onCreateAvailability} onSetAvailabilityVisibility={onSetAvailabilityVisibility} /> : null}
       {activeTab === 'requests' ? <Requests bookings={bookings} workers={workers} onUpdateBooking={onUpdateBooking} onReassignBooking={onReassignBooking} /> : null}
       {activeTab === 'manual' ? <ManualWash stations={stations} onCreate={onCreateManualWash} /> : null}
       {activeTab === 'staff' && effectiveRole !== 'worker' ? <Staff canInvite={effectiveRole === 'owner'} onInviteMember={onInviteMember} /> : null}
+      {activeTab === 'notifications' && effectiveRole !== 'worker' ? <Notifications items={notifications} onRead={onMarkNotificationRead} /> : null}
       {activeTab === 'settings' && effectiveRole !== 'worker' ? <CentreSettings /> : null}
     </PortalShell>
   );
+}
+
+function Notifications({ items, onRead }: { items: AppNotification[]; onRead?: (id: string) => Promise<void> | void }) {
+  return <><SectionTitle title="Notifications du centre" subtitle="Approbations effectuées par l’équipe et événements importants." /><View style={{ gap: 10 }}>{items.map((item) => <Card key={item.id} onPress={() => !item.read && void onRead?.(item.id)} style={[styles.notification, !item.read && styles.notificationUnread]}><View style={styles.notificationIcon}><Ionicons name={item.read ? 'notifications-outline' : 'checkmark-circle'} size={22} color={item.read ? colors.muted : colors.success} /></View><View style={{ flex: 1 }}><View style={styles.rowBetween}><Heading size={17}>{item.title}</Heading>{!item.read ? <Badge label="Nouveau" tone="warning" /> : null}</View><AppText style={styles.smallMuted}>{item.body}</AppText></View></Card>)}</View>{!items.length ? <Card style={{ alignItems: 'center', gap: 8, padding: 30 }}><Ionicons name="notifications-off-outline" size={32} color={colors.muted} /><Heading size={19}>Aucune notification</Heading></Card> : null}</>;
 }
 
 function Dashboard({ bookings, memberRole, onNavigate }: { bookings: Booking[]; memberRole: BusinessMemberRole; onNavigate: (tab: BusinessTab) => void }) {
@@ -312,6 +321,9 @@ const styles = StyleSheet.create({
   assignmentChip: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 99, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceAlt },
   assignmentChipActive: { backgroundColor: colors.navy, borderColor: colors.navy },
   assignmentText: { color: colors.navy, fontSize: 10, fontWeight: '800' },
+  notification: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  notificationUnread: { borderColor: colors.aqua, backgroundColor: colors.cyanSoft },
+  notificationIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
   formGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flex: 1, minWidth: 165, gap: 6 },
   fieldLabel: { color: colors.muted, fontSize: 10, fontWeight: '900', letterSpacing: 0.6 },

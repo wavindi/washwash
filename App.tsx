@@ -9,13 +9,14 @@ import { AppText, Badge, Button, Card, Entrance, Heading, IconName, MotionPressa
 import { CustomerPortal } from './src/CustomerPortal';
 import { initialBookings, initialCustomerProfile, initialVehicles, stations as demoStations } from './src/data';
 import { colors } from './src/theme';
-import { AvailabilitySlotDraft, Booking, CustomerProfile, ManualWashDraft, PortalRole, Station, Vehicle, WorkerOption } from './src/types';
+import { AppNotification, AvailabilitySlotDraft, Booking, CustomerProfile, ManualWashDraft, PortalRole, Station, Vehicle, WorkerOption } from './src/types';
 import { bookingDisplayDateTime } from './src/dates';
 import { loadState, saveState } from './src/storage';
 import { AuthScreen, useAuthSession } from './src/auth';
 import { backendConfigured, config } from './src/config';
-import { cancelBooking as cancelRemoteBooking, createAvailabilitySlot as createRemoteAvailabilitySlot, createBooking as createRemoteBooking, createManualWash as createRemoteManualWash, createVehicle as createRemoteVehicle, inviteOrganizationMember, loadBookings, loadCustomerProfile, loadOrganizationWorkers, loadStations, loadVehicles, loadWorkerQueue, reassignBooking as reassignRemoteBooking, rescheduleBooking as rescheduleRemoteBooking, setAvailabilityVisibility as setRemoteAvailabilityVisibility, transitionBooking, updateCustomerProfile as updateRemoteCustomerProfile } from './src/services/backend';
+import { cancelBooking as cancelRemoteBooking, createAvailabilitySlot as createRemoteAvailabilitySlot, createBooking as createRemoteBooking, createManualWash as createRemoteManualWash, createVehicle as createRemoteVehicle, inviteOrganizationMember, loadBookings, loadCustomerProfile, loadNotifications, loadOrganizationWorkers, loadStations, loadVehicles, loadWorkerQueue, markNotificationRead as markRemoteNotificationRead, reassignBooking as reassignRemoteBooking, rescheduleBooking as rescheduleRemoteBooking, setAvailabilityVisibility as setRemoteAvailabilityVisibility, transitionBooking, updateCustomerProfile as updateRemoteCustomerProfile } from './src/services/backend';
 import { ErrorBoundary } from './src/ErrorBoundary';
+import { OnboardingScreen } from './src/OnboardingScreen';
 
 const roleOptions: { role: PortalRole; title: string; label: string; body: string; icon: IconName; color: string }[] = [
   { role: 'customer', title: 'Client', label: 'Réserver un lavage', body: 'Trouvez une station, gérez vos véhicules et suivez vos réservations.', icon: 'water-outline', color: colors.aqua },
@@ -33,6 +34,7 @@ function AppContent() {
   const [stationCatalog, setStationCatalog] = useState<Station[]>(demoStations);
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile>(initialCustomerProfile);
   const [workers, setWorkers] = useState<WorkerOption[]>([{ id: 'worker-anis', fullName: 'Anis B.' }, { id: 'worker-mehdi', fullName: 'Mehdi K.' }]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [notice, setNotice] = useState<{ id: number; message: string } | null>(null);
   const [hydrated, setHydrated] = useState(!config.demoMode);
   const [remoteLoading, setRemoteLoading] = useState(!config.demoMode);
@@ -62,9 +64,15 @@ function AppContent() {
     setRemoteLoading(true);
     setBackendError(null);
     try {
-      const [nextBookings, nextStations] = await Promise.all([auth.profile.role === 'worker' ? loadWorkerQueue() : loadBookings(), loadStations()]);
+      const shouldLoadNotifications = auth.profile.role === 'owner' || auth.profile.role === 'worker';
+      const [nextBookings, nextStations, nextNotifications] = await Promise.all([
+        auth.profile.role === 'worker' ? loadWorkerQueue() : loadBookings(),
+        loadStations(),
+        shouldLoadNotifications ? loadNotifications() : Promise.resolve([]),
+      ]);
       setBookings(nextBookings);
       setStationCatalog(nextStations);
+      setNotifications(nextNotifications);
       if (auth.profile.role === 'customer') {
         const [nextVehicles, nextProfile] = await Promise.all([loadVehicles(), loadCustomerProfile()]);
         setVehicles(nextVehicles);
@@ -94,6 +102,10 @@ function AppContent() {
       return;
     }
     setBookings((current) => current.map((item) => item.id === id ? { ...item, status } : item));
+    if (role === 'worker' && status === 'confirmed') {
+      const booking = bookings.find((item) => item.id === id);
+      setNotifications((current) => [{ id: `notice-${Date.now()}`, title: 'Réservation approuvée', body: `Un travailleur a approuvé ${booking?.vehicle ?? 'une réservation'} pour ${booking?.time ?? 'le prochain créneau'}.`, createdAt: new Date().toISOString(), read: false, bookingId: id, recipientRole: 'owner' }, ...current]);
+    }
     showNotice(status === 'confirmed' ? 'Réservation acceptée et client informé.' : 'Statut de la réservation mis à jour.');
   };
 
@@ -186,7 +198,16 @@ function AppContent() {
   const reassignBooking = async (bookingId: string, workerId: string | null) => {
     if (config.demoMode) setBookings((current) => current.map((booking) => booking.id === bookingId ? { ...booking, assignedWorkerId: workerId ?? undefined } : booking));
     else { await reassignRemoteBooking(bookingId, workerId); await refreshRemoteData(); }
+    if (config.demoMode && workerId) {
+      const booking = bookings.find((item) => item.id === bookingId);
+      setNotifications((current) => [{ id: `assignment-${Date.now()}`, title: 'Nouveau lavage affecté', body: `${booking?.vehicle ?? 'Un véhicule'} vous a été affecté à ${booking?.time ?? 'venir'}.`, createdAt: new Date().toISOString(), read: false, bookingId, recipientRole: 'worker' }, ...current]);
+    }
     showNotice('Lavage réaffecté.');
+  };
+
+  const markNotificationRead = async (id: string) => {
+    if (!config.demoMode) await markRemoteNotificationRead(id);
+    setNotifications((current) => current.map((item) => item.id === id ? { ...item, read: true } : item));
   };
 
   const updateCustomerProfile = async (profile: CustomerProfile) => {
@@ -201,17 +222,19 @@ function AppContent() {
   if (!config.demoMode && !auth.session) return <AuthScreen />;
   if (!config.demoMode && auth.error) return <SafeAreaView style={styles.safe}><View style={styles.splash}><Ionicons name="warning-outline" size={38} color={colors.danger} /><Heading size={24}>Connexion impossible</Heading><AppText style={styles.splashText}>{auth.error}</AppText><Button label="Réessayer" onPress={auth.clearError} /></View></SafeAreaView>;
   if (!config.demoMode && backendError) return <SafeAreaView style={styles.safe}><View style={styles.splash}><Ionicons name="cloud-offline-outline" size={38} color={colors.danger} /><Heading size={24}>Synchronisation impossible</Heading><AppText style={styles.splashText}>{backendError}</AppText><Button label="Réessayer" onPress={() => void refreshRemoteData()} /></View></SafeAreaView>;
+  if (!config.demoMode && auth.profile && !auth.profile.onboardingCompleted) return <OnboardingScreen name={auth.profile.fullName} role={auth.profile.role} onComplete={auth.completeOnboarding} />;
 
   const handlePortalAction = () => config.demoMode ? setRolePickerOpen(true) : void auth.signOut();
   const activeRole = config.demoMode ? role : auth.profile?.role ?? null;
+  const roleNotifications = notifications.filter((item) => !item.recipientRole || item.recipientRole === activeRole);
 
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       {activeRole === null && config.demoMode ? <PortalChooser onChoose={chooseRole} /> : null}
       {activeRole === 'customer' ? <CustomerPortal bookings={bookings} vehicles={vehicles} stationCatalog={stationCatalog} profile={customerProfile} onUpdateProfile={updateCustomerProfile} onCreateBooking={createBooking} onCancelBooking={cancelBooking} onRescheduleBooking={rescheduleBooking} onAddVehicle={addVehicle} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
-      {activeRole === 'worker' ? <WorkerPortal bookings={bookings} stations={stationCatalog} onUpdateBooking={updateBooking} onCreateManualWash={createManualWash} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
-      {activeRole === 'owner' ? <OwnerPortal bookings={bookings} stations={stationCatalog} workers={workers} onReassignBooking={reassignBooking} onUpdateBooking={updateBooking} onCreateManualWash={createManualWash} onCreateAvailability={createAvailability} onSetAvailabilityVisibility={setAvailabilityVisibility} onInviteMember={inviteMember} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'worker' ? <WorkerPortal bookings={bookings} stations={stationCatalog} notifications={roleNotifications} onMarkNotificationRead={markNotificationRead} onUpdateBooking={updateBooking} onCreateManualWash={createManualWash} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
+      {activeRole === 'owner' ? <OwnerPortal bookings={bookings} stations={stationCatalog} workers={workers} notifications={roleNotifications} onMarkNotificationRead={markNotificationRead} onReassignBooking={reassignBooking} onUpdateBooking={updateBooking} onCreateManualWash={createManualWash} onCreateAvailability={createAvailability} onSetAvailabilityVisibility={setAvailabilityVisibility} onInviteMember={inviteMember} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
       {activeRole === 'super_admin' ? <AdminPortal bookings={bookings} onUpdateBooking={updateBooking} onChangeRole={handlePortalAction} sessionAction={config.demoMode ? 'switch' : 'logout'} /> : null}
       {config.demoMode ? <RolePicker visible={rolePickerOpen} current={activeRole} onChoose={chooseRole} onClose={() => setRolePickerOpen(false)} /> : null}
       {notice ? <Toast key={notice.id} message={notice.message} onHide={hideNotice} /> : null}
