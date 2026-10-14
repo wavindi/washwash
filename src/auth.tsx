@@ -80,7 +80,9 @@ export function useAuthSession() {
     },
     finishPasswordRecovery: async () => {
       setPasswordRecovery(false);
-      await supabase?.auth.signOut();
+      // Global scope so a token stolen on another device dies with the reset,
+      // not just the session that happened to perform it.
+      await supabase?.auth.signOut({ scope: 'global' });
     },
     signOut: async () => { await supabase?.auth.signOut(); },
   };
@@ -92,6 +94,26 @@ function normalizeRole(value: unknown): PortalRole | undefined {
   if (value === 'admin') return 'super_admin';
   return undefined;
 }
+
+/**
+ * Account existence is never confirmed or denied. Supabase reports "User already
+ * registered" and "Signups not allowed for otp" verbatim, which turns signup and
+ * passwordless login into an oracle for which addresses hold a WashNow account.
+ * Both paths collapse to the same neutral copy; transport failures still surface
+ * their real message so genuine outages remain debuggable.
+ */
+function safeAuthMessage(error: unknown, neutral: string): string {
+  if (!(error instanceof Error)) return neutral;
+  const revealsExistence = /already registered|already exists|signups not allowed|user not found|invalid login credentials|email not confirmed/i.test(error.message);
+  return revealsExistence ? neutral : error.message;
+}
+
+const neutralAuthCopy = {
+  signup: 'Si cette adresse peut être utilisée, vous recevrez un e-mail de confirmation.',
+  otp: 'Si un compte existe pour cette adresse, vous recevrez un code dans quelques instants. Vérifiez aussi vos courriers indésirables.',
+  signin: 'Identifiants incorrects. Vérifiez votre adresse e-mail et votre mot de passe.',
+  forgot: 'Si cette adresse correspond à un compte, la procédure de réinitialisation a été envoyée.',
+} as const;
 
 function roleFromAccessToken(token: string): PortalRole | undefined {
   try {
@@ -117,6 +139,15 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
   const [messageType, setMessageType] = useState<'error' | 'success'>('error');
   const [emailPurpose, setEmailPurpose] = useState<'signup' | 'recovery'>('signup');
   const [otpType, setOtpType] = useState<OtpType>('signup');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  const cooldownLocked = busy || resendCooldown > 0;
 
   const normalizedEmail = email.trim().toLowerCase();
   const passwordValid = password.length >= 8;
@@ -170,14 +201,15 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
         await onPasswordUpdated?.();
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Une erreur est survenue. Réessayez.');
+      const neutral = mode === 'signup' ? neutralAuthCopy.signup : mode === 'forgot' ? neutralAuthCopy.forgot : mode === 'signin' ? neutralAuthCopy.signin : 'Une erreur est survenue. Réessayez.';
+      setMessage(safeAuthMessage(error, neutral));
     } finally {
       setBusy(false);
     }
   };
 
   const sendLoginOtp = async () => {
-    if (!supabase || !/^\S+@\S+\.\S+$/.test(normalizedEmail) || busy) {
+    if (!supabase || !/^\S+@\S+\.\S+$/.test(normalizedEmail) || cooldownLocked) {
       setMessageType('error');
       setMessage('Saisissez d’abord une adresse e-mail valide.');
       return;
@@ -188,24 +220,26 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
     setBusy(false);
     if (error) {
       setMessageType('error');
-      setMessage(error.message);
+      setMessage(safeAuthMessage(error, neutralAuthCopy.otp));
       return;
     }
     setOtpType('email');
+    setResendCooldown(30);
     changeMode('otp');
   };
 
   const resendEmail = async () => {
-    if (!supabase || !normalizedEmail || busy) return;
+    if (!supabase || !normalizedEmail || cooldownLocked) return;
     setBusy(true);
     setMessage(null);
+    setResendCooldown(30);
     const redirectTo = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : undefined;
     const { error } = emailPurpose === 'signup'
       ? await supabase.auth.resend({ type: 'signup', email: normalizedEmail })
       : await supabase.auth.resetPasswordForEmail(normalizedEmail, { redirectTo });
     setBusy(false);
     setMessageType(error ? 'error' : 'success');
-    setMessage(error?.message ?? 'Un nouvel e-mail de confirmation a été envoyé.');
+    setMessage(error ? safeAuthMessage(error, neutralAuthCopy.forgot) : 'Un nouvel e-mail de confirmation a été envoyé.');
   };
 
   const content = authCopy[mode];
@@ -222,7 +256,7 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
           <Heading size={20}>Consultez votre boîte mail</Heading>
           <AppText style={styles.centeredMuted}>Nous avons envoyé les instructions à{`\n`}<AppText style={styles.emailStrong}>{normalizedEmail}</AppText></AppText>
           {message ? <Message type={messageType} text={message} /> : null}
-          <Button label={busy ? 'Envoi…' : 'Renvoyer l’e-mail'} kind="outline" disabled={busy} onPress={resendEmail} />
+          <Button label={resendCooldown > 0 ? `Renvoyer dans ${resendCooldown}s` : busy ? 'Envoi…' : 'Renvoyer l’e-mail'} kind="outline" disabled={cooldownLocked} onPress={resendEmail} />
           <Button label="Retour à la connexion" kind="ghost" onPress={() => changeMode('signin')} />
         </View> : <View style={styles.form}>
           {mode === 'signup' ? <>
@@ -239,7 +273,7 @@ export function AuthScreen({ initialMode = 'signin', onPasswordUpdated }: { init
           {message ? <Message type={messageType} text={message} /> : null}
           <Button label={busy ? content.busyLabel : content.action} icon={busy ? undefined : content.icon} kind="accent" disabled={busy || !formValid} onPress={submit} />
           {busy ? <ActivityIndicator color={colors.aqua} /> : null}
-          {mode === 'signin' ? <><View style={styles.divider}><View style={styles.dividerLine} /><AppText style={styles.dividerText}>OU</AppText><View style={styles.dividerLine} /></View><Button label="Recevoir un code OTP" icon="keypad-outline" kind="outline" disabled={busy} onPress={sendLoginOtp} /><AuthSwitch prefix="Nouveau sur WashNow ?" action="Créer un compte" onPress={() => changeMode('signup')} /></> : null}
+          {mode === 'signin' ? <><View style={styles.divider}><View style={styles.dividerLine} /><AppText style={styles.dividerText}>OU</AppText><View style={styles.dividerLine} /></View><Button label={resendCooldown > 0 ? `Code dans ${resendCooldown}s` : 'Recevoir un code OTP'} icon="keypad-outline" kind="outline" disabled={cooldownLocked} onPress={sendLoginOtp} /><AuthSwitch prefix="Nouveau sur WashNow ?" action="Créer un compte" onPress={() => changeMode('signup')} /></> : null}
           {mode === 'signup' ? <><AppText style={styles.terms}>En créant un compte, vous acceptez les conditions d’utilisation et la politique de confidentialité.</AppText><AuthSwitch prefix="Déjà inscrit ?" action="Se connecter" onPress={() => changeMode('signin')} /></> : null}
           {mode === 'forgot' ? <Button label="Retour à la connexion" icon="arrow-back" kind="ghost" onPress={() => changeMode('signin')} /> : null}
         </View>}
@@ -331,7 +365,7 @@ function OtpVerification({ email, type, onBack }: { email: string; type: OtpType
       : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     setBusy(false);
     if (result.error) {
-      setError(result.error.message);
+      setError(safeAuthMessage(result.error, 'Impossible de renvoyer le code pour le moment. Réessayez dans quelques instants.'));
       animateError();
       return;
     }
