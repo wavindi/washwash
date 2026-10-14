@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
-import { AppText, Badge, Button, Card, Entrance, Grid, Heading, LiveIndicator, NavItem, PortalShell, SearchField, SectionTitle, StationImage } from './components';
+import { AppText, Badge, Button, Card, EmptyState, Entrance, Grid, Heading, LiveIndicator, NavItem, PortalShell, SearchField, SectionTitle, StationImage } from './components';
 import { services as demoServices, stations as demoStations } from './data';
 import { breakpoint, colors, font } from './theme';
 import { Booking, CustomerProfile, Service, Station, Vehicle } from './types';
@@ -187,7 +187,7 @@ function StationDirectory({ search, setSearch, onBook, stationCatalog }: { searc
         <View><AppText style={styles.eyebrow}>RÉSEAU AGRÉÉ GRAND TUNIS</AppText><Heading size={25}>28 stations partenaires</Heading><AppText style={styles.muted}>Disponibilité et temps d’attente actualisés.</AppText></View>
         <View style={styles.mapPin}><Ionicons name="map" size={34} color={colors.cyan} /></View>
       </View>
-      <Grid min={300}>{filtered.map((station) => <StationCard key={station.id} station={station} onBook={onBook} />)}</Grid>
+      {!filtered.length ? <EmptyState icon="search-outline" title={search ? 'Aucune station ne correspond' : 'Aucune station disponible'} body={search ? `Aucun centre ne correspond à « ${search} ». Essayez un autre nom, quartier ou service.` : 'Le réseau WashNow se prépare. Revenez bientôt pour découvrir les stations partenaires.'} action={search ? <Button label="Réinitialiser la recherche" kind="outline" icon="refresh" onPress={() => setSearch('')} /> : undefined} /> : <Grid min={300}>{filtered.map((station) => <StationCard key={station.id} station={station} onBook={onBook} />)}</Grid>}
     </>
   );
 }
@@ -195,7 +195,7 @@ function StationDirectory({ search, setSearch, onBook, stationCatalog }: { searc
 function StationCard({ station, onBook }: { station: Station; onBook: (station: Station) => void }) {
   return (
     <Card style={{ padding: 10 }}>
-      <StationImage source={station.image} />
+      <StationImage source={station.image} accessibilityLabel={`Photographie du centre ${station.name} à ${station.area}`} />
       <View style={{ padding: 8, gap: 9 }}>
         <View style={styles.rowBetween}><Badge label={station.tier} tone={station.tier === 'Express' ? 'info' : 'success'} /><AppText style={styles.rating}>★ {station.rating} <Text style={styles.review}>({station.reviews})</Text></AppText></View>
         <View><Heading size={18}>{station.name}</Heading><AppText style={styles.muted}>{station.area} · {station.distance}</AppText></View>
@@ -342,7 +342,7 @@ function Garage({ vehicles, onAddVehicle, onBook }: { vehicles: Vehicle[]; onAdd
     <>
       <SectionTitle title="Mon Garage" subtitle="Plaques, préférences et historique d’entretien." action={<Button label="Ajouter" icon="add" compact onPress={() => setFormOpen(!formOpen)} />} />
       {formOpen ? <Card><Heading size={18}>Ajouter un véhicule</Heading><AppText style={styles.muted}>Ces informations permettent à la station de préparer la baie adaptée.</AppText><View style={styles.vehicleForm}><InputGroup label="Marque" value={make} onChangeText={setMake} placeholder="Kia" /><InputGroup label="Modèle" value={model} onChangeText={setModel} placeholder="Sportage" /><InputGroup label="Année" value={year} onChangeText={setYear} placeholder="2024" keyboardType="number-pad" /><InputGroup label="Plaque" value={plate} onChangeText={setPlate} placeholder="218 تونس 5420" /><InputGroup label="Couleur" value={color} onChangeText={setColor} placeholder="Noir" /><InputGroup label="Catégorie" value={category} onChangeText={setCategory} placeholder="SUV" /></View>{error ? <AppText style={{ color: colors.danger, marginTop: 10 }}>{error}</AppText> : null}<View style={[styles.actionRow, { marginTop: 14 }]}><Button label="Annuler" kind="ghost" onPress={() => setFormOpen(false)} /><Button label={saving ? 'Enregistrement…' : 'Enregistrer'} onPress={add} disabled={!valid || saving} /></View></Card> : null}
-      <Grid min={300}>{vehicles.map((vehicle) => <Card key={vehicle.id} style={styles.vehicleCard}><View style={styles.rowBetween}><View style={styles.largeVehicleIcon}><Ionicons name="car-sport" size={34} color={colors.navy} /></View><Badge label={vehicle.status === 'due' ? 'Lavage requis' : vehicle.status === 'washing' ? 'En lavage' : 'Propre'} tone={vehicle.status === 'due' ? 'warning' : vehicle.status === 'washing' ? 'info' : 'success'} /></View><Heading size={21}>{vehicle.make} {vehicle.model}</Heading><AppText style={styles.plate}>{vehicle.plate}</AppText><AppText style={styles.muted}>{vehicle.year} · {vehicle.color} · {vehicle.category}</AppText><View style={styles.divider} /><Button label="Réserver un lavage" kind="outline" onPress={onBook} /></Card>)}</Grid>
+      {!vehicles.length ? <EmptyState icon="car-sport-outline" title="Votre garage est vide" body="Ajoutez votre véhicule pour réserver un lavage. Les stations ont besoin de la marque, de la plaque et de la couleur pour préparer la bonne baie." action={<Button label="Ajouter un véhicule" icon="add" kind="accent" onPress={() => setFormOpen(true)} />} /> : <Grid min={300}>{vehicles.map((vehicle) => <Card key={vehicle.id} style={styles.vehicleCard}><View style={styles.rowBetween}><View style={styles.largeVehicleIcon}><Ionicons name="car-sport" size={34} color={colors.navy} /></View><Badge label={vehicle.status === 'due' ? 'Lavage requis' : vehicle.status === 'washing' ? 'En lavage' : 'Propre'} tone={vehicle.status === 'due' ? 'warning' : vehicle.status === 'washing' ? 'info' : 'success'} /></View><Heading size={21}>{vehicle.make} {vehicle.model}</Heading><AppText style={styles.plate}>{vehicle.plate}</AppText><AppText style={styles.muted}>{vehicle.year} · {vehicle.color} · {vehicle.category}</AppText><View style={styles.divider} /><Button label="Réserver un lavage" kind="outline" onPress={onBook} /></Card>)}</Grid>}
     </>
   );
 }

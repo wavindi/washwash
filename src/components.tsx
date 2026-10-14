@@ -43,8 +43,8 @@ export function AppText({ children, style, numberOfLines }: { children: ReactNod
   return <Text numberOfLines={numberOfLines} style={[styles.text, style]}>{children}</Text>;
 }
 
-export function Heading({ children, size = 28, style }: { children: ReactNode; size?: number; style?: StyleProp<TextStyle> }) {
-  return <Text style={[styles.heading, { fontSize: size, lineHeight: size * 1.18 }, style]}>{children}</Text>;
+export function Heading({ children, size = 28, style, accessibilityRole }: { children: ReactNode; size?: number; style?: StyleProp<TextStyle>; accessibilityRole?: 'header' | 'text' }) {
+  return <Text accessibilityRole={accessibilityRole} style={[styles.heading, { fontSize: size, lineHeight: size * 1.18 }, style]}>{children}</Text>;
 }
 
 export function Entrance({ children, delay = 0, distance = 14, style }: { children: ReactNode; delay?: number; distance?: number; style?: StyleProp<ViewStyle> }) {
@@ -213,8 +213,8 @@ export function EmptyState({ icon, title, body, action }: { icon: IconName; titl
   );
 }
 
-export function StationImage({ source, style }: { source: string | ImageSourcePropType; style?: StyleProp<ViewStyle> }) {
-  return <Image source={typeof source === 'string' ? { uri: source } : source} style={[styles.stationImage, style as object]} resizeMode="cover" />;
+export function StationImage({ source, style, accessibilityLabel }: { source: string | ImageSourcePropType; style?: StyleProp<ViewStyle>; accessibilityLabel?: string }) {
+  return <Image source={typeof source === 'string' ? { uri: source } : source} style={[styles.stationImage, style as object]} resizeMode="cover" accessible accessibilityLabel={accessibilityLabel} />;
 }
 
 export function PortalShell<T extends string>({
@@ -286,7 +286,7 @@ export function PortalShell<T extends string>({
               <Ionicons name={roleMeta.icon} size={14} color={colors.aqua} />
               <AppText style={styles.roleLabel}>{roleMeta.label}</AppText>
             </View>
-            <Heading size={tablet ? 27 : 22}>{title}</Heading>
+            <Heading size={tablet ? 27 : 22} accessibilityRole="header">{title}</Heading>
             <AppText style={styles.muted} numberOfLines={1}>{subtitle}</AppText>
           </View>
           {right}
