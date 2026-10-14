@@ -1,0 +1,27 @@
+/*
+ * WashNow web export security headers.
+ * Honoured by Netlify and Cloudflare Pages. Vercel reads vercel.json instead.
+ *
+ * CSP notes:
+ * - connect-src uses a subdomain wildcard so every Supabase project ref is covered
+ *   without templating the deploy URL into this file.
+ * - style-src needs 'unsafe-inline': react-native-web applies styles as inline
+ *   attributes, which CSP cannot express otherwise. Tighten only if the web
+ *   renderer changes.
+ * - images.unsplash.com serves the station photography in src/data.ts and
+ *   loadStations(). Removing it breaks every station card.
+ * - camera=(self) is unused today and reserved for the plate/registration
+ *   scanner screens in screens/. Narrow it if those never ship.
+ */
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.unsplash.com; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=(), payment=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: no-cache

@@ -40,6 +40,34 @@ Only the Supabase anonymous key belongs in the client. Keep service-role keys, p
 
 New accounts begin as customers. Owners can create invitations for workers and co-owners from the team screen; connect the invitation records to your transactional-email or Supabase Edge Function before launch. The database prevents users from elevating their own role. Workers receive their queue only through `get_worker_queue()`, which excludes customer identity and revenue, and cannot access team administration or centre settings.
 
+## Web hosting and security headers
+
+`npm run build:web` produces a static `dist/`. The export itself emits no HTTP
+security headers, so they are supplied by the host:
+
+| Host | Configuration | Status |
+|---|---|---|
+| Netlify, Cloudflare Pages | `public/_headers` | copied into `dist/` automatically |
+| Vercel | `vercel.json` | read at build time |
+| nginx, Apache, Firebase | see below | must be added by hand |
+
+nginx equivalent:
+
+```nginx
+add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://images.unsplash.com; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+add_header X-Frame-Options "DENY" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+```
+
+The policy allows `https://*.supabase.co` and `wss://*.supabase.co` so every
+project ref is covered without templating the deploy URL into the file.
+`style-src` needs `'unsafe-inline'` because react-native-web applies styles as
+inline attributes. Verify the policy against a real deploy after changing the
+web renderer, and drop `camera=(self)` from `Permissions-Policy` if the plate
+scanner screens in `screens/` never ship.
+
 ## Quality and release commands
 
 ```bash
